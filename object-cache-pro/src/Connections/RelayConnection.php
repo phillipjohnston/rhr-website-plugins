@@ -69,6 +69,12 @@ class RelayConnection extends PhpRedisConnection implements ConnectionInterface
      */
     protected function setRelayOptions()
     {
+        if ($this->config->database && RelayConnector::supports('retries')) {
+            if (\version_compare((string) \phpversion('relay'), '0.50.2', '<=')) {
+                $this->client->setOption($this->client::OPT_MAX_RETRIES, 0);
+            }
+        }
+
         if ($this->config->relay->invalidations === false) {
             $this->client->setOption($this->client::OPT_CLIENT_INVALIDATIONS, false);
         }
@@ -205,6 +211,17 @@ class RelayConnection extends PhpRedisConnection implements ConnectionInterface
     }
 
     /**
+     * Execute callback without read timeout.
+     *
+     * @param  callable  $callback
+     * @return mixed
+     */
+    public function withoutTimeout(callable $callback)
+    {
+        return $this->withTimeout($callback, 0);
+    }
+
+    /**
      * Flush the selected Redis database.
      *
      * Relay will always use asynchronous flushing, regardless of
@@ -298,11 +315,24 @@ class RelayConnection extends PhpRedisConnection implements ConnectionInterface
     public function keysInMemory()
     {
         $stats = $this->memoize('stats');
-        $endpointId = $this->endpointId();
+        $endpoints = (array) $this->endpointId();
+        $keys = 0;
 
-        return array_sum(array_map(function ($connection) {
-            return $connection['keys'][$this->config->database] ?? 0;
-        }, $stats['endpoints'][$endpointId]['connections'] ?? [])) ?: 0;
+        foreach ($stats['endpoints'] ?? [] as $id => $endpoint) {
+            if (! in_array($id, $endpoints, true)) {
+                continue;
+            }
+
+            if (isset($endpoint['keys'])) { // Relay v0.60.0+
+                $keys += $endpoint['keys'][$this->config->database] ?? 0;
+            } else {
+                foreach ($endpoint['connections'] ?? [] as $connection) {
+                    $keys += $connection['keys'][$this->config->database] ?? 0;
+                }
+            }
+        }
+
+        return $keys;
     }
 
     /**
@@ -314,6 +344,10 @@ class RelayConnection extends PhpRedisConnection implements ConnectionInterface
      */
     public function maybeFlushRelayMemory($flushRequestedAt, $database)
     {
+        if (! $this->hasInMemoryCache()) {
+            return;
+        }
+
         $endpoint = $this->endpointId() ?: null;
         $flushedAt = $this->lastMemoryFlush($endpoint, $database);
 

@@ -75,7 +75,7 @@ jQuery.extend(window.objectcache, {
                 var $postbox = jQuery(postbox);
                 var name = $postbox.find('.objectcache\\:chart').first().data('chart');
 
-                if ($postbox.is(':visible')) {
+                if ($postbox.is(':visible') && this.charts[name]) {
                     this.charts[name].render();
                 }
             }.bind(this));

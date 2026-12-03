@@ -75,11 +75,11 @@ $adminNonceUrl = function ($action) {
     <div class="actions">
 
         <?php if ($usingRelay) : ?>
-            <?php if (\RedisCachePro\Connectors\RelayConnector::supports('last-memory-flush')) : ?>
+            <?php if ($usingCache && \RedisCachePro\Connectors\RelayConnector::supports('last-memory-flush')) : ?>
                 <a class="button button-secondary" href="<?php echo $adminNonceUrl('flush-relay'); ?>">
                     Flush Memory
                 </a>
-            <?php else: ?>
+            <?php elseif ($usingCache) : ?>
                 <a class="button button-secondary" href="#" title="Relay extension upgrade required" disabled>
                     Flush Memory
                 </a>

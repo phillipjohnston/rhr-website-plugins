@@ -12,6 +12,9 @@ if ( class_exists( 'PgCache_ContentGrabber' ) ) {
 	return;
 }
 
+require_once __DIR__ . '/PgCache_UriAnchor.php';
+require_once __DIR__ . '/Util_CacheControl.php';
+
 /**
  * Class PgCache_ContentGrabber
  *
@@ -77,6 +80,16 @@ class PgCache_ContentGrabber {
 	 * @var boolean
 	 */
 	private $_debug = false;
+
+	/**
+	 * Worker authentication already accepted for this request.
+	 *
+	 * The one-time proof row is deleted on first use. Later checks in the
+	 * same request must reuse that result.
+	 *
+	 * @var bool
+	 */
+	private $_alwayscached_worker_request = false;
 
 	/**
 	 * Request URI
@@ -280,7 +293,7 @@ class PgCache_ContentGrabber {
 			$this->cache_reject_reason = $this->_page_key_extension['cache_reject_reason'];
 		}
 
-		if ( ! empty( $_SERVER['HTTP_W3TCALWAYSCACHED'] ) ) {
+		if ( $this->_is_alwayscached_worker_request() ) {
 			$this->_page_key_extension['alwayscached'] = true;
 		}
 
@@ -592,7 +605,7 @@ class PgCache_ContentGrabber {
 								array( 'compression' => $_compression )
 							)
 						);
-						$cache->hard_delete( $_page_key );
+						$cache->hard_delete( $_page_key, $this->_page_group );
 					}
 				}
 			}
@@ -633,11 +646,76 @@ class PgCache_ContentGrabber {
 	}
 
 	/**
+	 * Whether REST response caching is active.
+	 *
+	 * Calls the 2.11.0 helper when it is loaded. A stale Util_Environment
+	 * from 2.10.7 does not define that method, and an unguarded call fatals.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @param object|null $config Config.
+	 * @return bool
+	 */
+	public static function rest_cache_is_active( $config ) {
+		if ( \method_exists( Util_Environment::class, 'is_rest_cache_active' ) ) {
+			return Util_Environment::is_rest_cache_active( $config );
+		}
+
+		return self::rest_cache_active_legacy( $config );
+	}
+
+	/**
+	 * REST flush/cache decision when the 2.11.0 helper is not loaded.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @param object|null $config Config.
+	 * @return bool
+	 */
+	public static function rest_cache_active_legacy( $config ) {
+		if ( ! \is_object( $config ) || 'cache' !== $config->get_string( 'pgcache.rest' ) ) {
+			return false;
+		}
+
+		if ( \method_exists( Util_Environment::class, 'is_w3tc_pro' ) ) {
+			return Util_Environment::is_w3tc_pro( $config );
+		}
+
+		return true;
+	}
+
+	/**
 	 * Determines if the cache can be read for the current request.
 	 *
 	 * @return bool True if cache can be read, false otherwise.
 	 */
 	private function _can_read_cache() {
+		if ( $this->_has_request_credentials() ) {
+			$this->cache_reject_reason = 'Request has credentials';
+			$this->process_status      = 'miss_logged_in';
+			return false;
+		}
+
+		if (
+			! self::rest_cache_is_active( $this->_config ) &&
+			Util_Environment::is_rest_request( $this->_request_uri )
+		) {
+			$this->cache_reject_reason = 'REST request';
+			$this->process_status      = 'miss_api_call';
+			return false;
+		}
+
+		/**
+		 * Same logged-in REST check as writes. Runs even when
+		 * pgcache.reject.logged is off, so a stored anonymous REST
+		 * response is not read for a logged-in caller.
+		 */
+		if ( $this->_is_authenticated_rest_cache_request() ) {
+			$this->cache_reject_reason = 'User is logged in';
+			$this->process_status      = 'miss_logged_in';
+			return false;
+		}
+
 		// Don't cache in console mode.
 		if ( PHP_SAPI === 'cli' ) {
 			$this->cache_reject_reason = 'Console mode';
@@ -645,7 +723,11 @@ class PgCache_ContentGrabber {
 		}
 
 		// Skip if session defined.
-		if ( defined( 'SID' ) && ! empty( SID ) ) {
+		if (
+			session_status() === PHP_SESSION_ACTIVE &&
+			! (bool) ini_get( 'session.use_only_cookies' ) &&
+			! ( (bool) ini_get( 'session.use_cookies' ) && isset( $_COOKIE[ session_name() ] ) )
+		) {
 			$this->cache_reject_reason = 'Session started';
 			return false;
 		}
@@ -685,7 +767,7 @@ class PgCache_ContentGrabber {
 
 			if (
 				$should_reject_qs &&
-				'cache' === $this->_config->get_string( 'pgcache.rest' ) &&
+				self::rest_cache_is_active( $this->_config ) &&
 				Util_Environment::is_rest_request( $this->_request_uri )
 			) {
 				$should_reject_qs = false;
@@ -759,6 +841,12 @@ class PgCache_ContentGrabber {
 			return false;
 		}
 
+		if ( $this->_has_request_credentials() ) {
+			$this->cache_reject_reason = 'Request has credentials';
+			$this->process_status      = 'miss_logged_in';
+			return false;
+		}
+
 		if ( $this->_config->get_boolean( 'pgcache.reject.logged_roles' ) ) {
 			$roles = $this->_config->get_array( 'pgcache.reject.roles' );
 			if ( Util_Cookie::current_user_has_rejected_role( $roles ) ) {
@@ -775,7 +863,7 @@ class PgCache_ContentGrabber {
 			return false;
 		}
 
-		if ( 'cache' !== $this->_config->get_string( 'pgcache.rest' ) ) {
+		if ( ! self::rest_cache_is_active( $this->_config ) ) {
 			if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 				$this->cache_reject_reason = 'REST request';
 				$this->process_status      = 'miss_api_call';
@@ -787,6 +875,13 @@ class PgCache_ContentGrabber {
 		if ( ! $this->_config->get_boolean( 'pgcache.cache.404' ) && function_exists( 'is_404' ) && is_404() ) {
 			$this->cache_reject_reason = 'Page is 404';
 			$this->process_status      = 'miss_404';
+			return false;
+		}
+
+		// Don't cache 403 pages.
+		if ( function_exists( 'http_response_code' ) && 403 === http_response_code() ) {
+			$this->cache_reject_reason = 'Page is 403';
+			$this->process_status      = 'miss_third_party';
 			return false;
 		}
 
@@ -874,10 +969,120 @@ class PgCache_ContentGrabber {
 		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'HEAD' === $_SERVER['REQUEST_METHOD'] ) {
 			$this->cache_reject_reason = 'HEAD request';
 			$this->process_status      = 'miss_request_method';
-			return;
+			return false;
+		}
+
+		if ( $this->_is_authenticated_rest_cache_request() ) {
+			$this->cache_reject_reason = 'User is logged in';
+			$this->process_status      = 'miss_logged_in';
+			return false;
+		}
+
+		if ( ! $this->_passed_accept_files() && ! $this->_passed_reject_uri() ) {
+			$this->cache_reject_reason = 'Requested URI is rejected';
+			$this->process_status      = 'miss_configuration';
+			return false;
+		}
+
+		if ( ! $this->_check_cookies() ) {
+			$this->cache_reject_reason = 'Cookie is rejected';
+			$this->process_status      = 'miss_configuration';
+			return false;
+		}
+
+		if ( $this->_response_cache_control_disallows_store( $response_headers ) ) {
+			$this->cache_reject_reason = 'Response Cache-Control disallows storing';
+			$this->process_status      = 'miss_configuration';
+			return false;
+		}
+
+		if ( $this->_response_sets_session( $response_headers ) ) {
+			$this->cache_reject_reason = 'Response sets a cookie or cart token';
+			$this->process_status      = 'miss_configuration';
+			return false;
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whether the response sends a Set-Cookie or WooCommerce Cart-Token header.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @param array $response_headers Response headers from the current request.
+	 *
+	 * @return bool
+	 */
+	private function _response_sets_session( $response_headers ) {
+		$names = array( 'set-cookie', 'cart-token' );
+
+		if ( ! empty( $response_headers['plain'] ) && \is_array( $response_headers['plain'] ) ) {
+			foreach ( $response_headers['plain'] as $header ) {
+				if (
+					\is_array( $header ) &&
+					isset( $header['name'], $header['value'] ) &&
+					\is_string( $header['name'] ) &&
+					\is_string( $header['value'] ) &&
+					'' !== \trim( $header['value'] ) &&
+					\in_array( \strtolower( $header['name'] ), $names, true )
+				) {
+					return true;
+				}
+			}
+		}
+
+		foreach ( $names as $name ) {
+			if (
+				isset( $response_headers['kv'][ $name ] ) &&
+				\is_string( $response_headers['kv'][ $name ] ) &&
+				'' !== \trim( $response_headers['kv'][ $name ] )
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether Cache-Control tells a shared cache not to store the response.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @param array $response_headers Response headers from the current request.
+	 *
+	 * @return bool
+	 */
+	private function _response_cache_control_disallows_store( $response_headers ) {
+		$values = array();
+
+		if ( ! empty( $response_headers['plain'] ) && \is_array( $response_headers['plain'] ) ) {
+			foreach ( $response_headers['plain'] as $header ) {
+				if (
+					! \is_array( $header ) ||
+					! isset( $header['name'], $header['value'] ) ||
+					! \is_string( $header['name'] ) ||
+					! \is_string( $header['value'] ) ||
+					'' === $header['value'] ||
+					0 !== \strcasecmp( $header['name'], 'Cache-Control' )
+				) {
+					continue;
+				}
+
+				$values[] = $header['value'];
+			}
+		}
+
+		if ( empty( $values ) ) {
+			if ( empty( $response_headers['kv']['cache-control'] ) || ! \is_string( $response_headers['kv']['cache-control'] ) ) {
+				return false;
+			}
+
+			$values[] = $response_headers['kv']['cache-control'];
+		}
+
+		return Util_CacheControl::disallows_shared_store( \implode( ', ', $values ) );
 	}
 
 	/**
@@ -1061,23 +1266,60 @@ class PgCache_ContentGrabber {
 			'wp-register',
 		);
 
+		$path = $this->_request_uri_path();
+
 		foreach ( $auto_reject_uri as $uri ) {
-			if ( strstr( $this->_request_uri, $uri ) !== false ) {
+			if ( false !== \strstr( $path, $uri ) ) {
 				return false;
 			}
 		}
 
+		if ( $this->_is_rest_cache_request() ) {
+			foreach ( array( \rawurldecode( $path ), $this->_request_rest_route() ) as $route ) {
+				if ( \preg_match( '~(?:^|/)wc/store(?:/|$)~i', $route ) ) {
+					return false;
+				}
+			}
+		}
+
 		$reject_uri = $this->_config->get_array( 'pgcache.reject.uri' );
-		$reject_uri = array_map( array( '\W3TC\Util_Environment', 'parse_path' ), $reject_uri );
+		$reject_uri = \array_map( array( '\W3TC\Util_Environment', 'parse_path' ), $reject_uri );
 
 		foreach ( $reject_uri as $expr ) {
-			$expr = trim( $expr );
-			if ( '' !== $expr && preg_match( '~' . $expr . '~i', $this->_request_uri ) ) {
+			$expr = $this->_anchor_uri_expr( $expr );
+			if ( '' !== $expr && @\preg_match( '~' . $expr . '~i', $path ) ) {
 				return false;
 			}
 		}
 
 		return true;
+	}
+
+	/**
+	 * Request path used by page-cache URI rules.
+	 *
+	 * The query string is excluded so a rule cannot match a query value.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @return string
+	 */
+	private function _request_uri_path() {
+		$parts = \explode( '?', (string) $this->_request_uri, 2 );
+		return $parts[0];
+	}
+
+	/**
+	 * Anchors one URI expression to a path segment.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @param string $expr URI expression.
+	 *
+	 * @return string
+	 */
+	private function _anchor_uri_expr( $expr ) {
+		return PgCache_UriAnchor::apply( $expr );
 	}
 
 	/**
@@ -1087,20 +1329,17 @@ class PgCache_ContentGrabber {
 	 */
 	public function _passed_accept_files() {
 		$accept_uri = $this->_config->get_array( 'pgcache.accept.files' );
-		$accept_uri = array_map( array( '\W3TC\Util_Environment', 'parse_path' ), $accept_uri );
+		$accept_uri = \array_map( array( '\W3TC\Util_Environment', 'parse_path' ), $accept_uri );
 
-		foreach ( $accept_uri as &$val ) {
-			$val = trim( str_replace( '~', '\~', $val ) );
+		$parts = array();
+		foreach ( $accept_uri as $expr ) {
+			$anchored = $this->_anchor_uri_expr( $expr );
+			if ( '' !== $anchored ) {
+				$parts[] = $anchored;
+			}
 		}
 
-		$accept_uri = array_filter(
-			$accept_uri,
-			function ( $val ) {
-				return '' !== $val;
-			}
-		);
-
-		if ( ! empty( $accept_uri ) && @preg_match( '~' . implode( '|', $accept_uri ) . '~i', $this->_request_uri ) ) {
+		if ( ! empty( $parts ) && @\preg_match( '~' . \implode( '|', $parts ) . '~i', $this->_request_uri_path() ) ) {
 			return true;
 		}
 
@@ -1233,8 +1472,16 @@ class PgCache_ContentGrabber {
 				continue;
 			}
 
-			if ( preg_match( '/^(wp-postpass|comment_author)/', $cookie_name ) ) {
+			if ( \preg_match( '/^(wp-postpass|comment_author|wp-resetpass|wp-activate)/', $cookie_name ) ) {
 				return false;
+			}
+		}
+
+		if ( $this->_is_rest_cache_request() ) {
+			foreach ( \array_keys( $_COOKIE ) as $cookie_name ) {
+				if ( \preg_match( '/^(?:wp_woocommerce_session_|woocommerce_items_in_cart$|woocommerce_cart_hash$)/', (string) $cookie_name ) ) {
+					return false;
+				}
 			}
 		}
 
@@ -1252,18 +1499,171 @@ class PgCache_ContentGrabber {
 	}
 
 	/**
+	 * Whether this REST request should skip the shared REST cache.
+	 *
+	 * @since 2.11.0
+	 *
+	 * @return bool
+	 */
+	private function _is_authenticated_rest_cache_request() {
+		return $this->_is_rest_cache_request() && ! $this->_check_logged_in();
+	}
+
+	/**
+	 * Whether REST caching is active and this is a REST request.
+	 *
+	 * A plain-permalink request routes through ?rest_route= and is not
+	 * flagged as REST until WordPress defines REST_REQUEST.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @return bool
+	 */
+	private function _is_rest_cache_request() {
+		if ( ! self::rest_cache_is_active( $this->_config ) ) {
+			return false;
+		}
+
+		return Util_Environment::is_rest_request( $this->_request_uri ) || '' !== $this->_request_rest_route();
+	}
+
+	/**
+	 * The rest_route query value of the request, or an empty string.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @return string
+	 */
+	private function _request_rest_route() {
+		$parts = \explode( '?', (string) $this->_request_uri, 2 );
+		if ( ! isset( $parts[1] ) ) {
+			return '';
+		}
+
+		\parse_str( $parts[1], $query );
+
+		return isset( $query['rest_route'] ) && \is_string( $query['rest_route'] ) ? $query['rest_route'] : '';
+	}
+
+	/**
 	 * Checks if the user is logged in and rejects the request if true.
 	 *
 	 * @return bool True if the user is not logged in, false otherwise.
 	 */
 	public function _check_logged_in() {
+		if ( $this->_has_request_credentials() ) {
+			return false;
+		}
+
 		foreach ( array_keys( $_COOKIE ) as $cookie_name ) {
 			if ( strpos( $cookie_name, 'wordpress_logged_in' ) === 0 ) {
 				return false;
 			}
 		}
 
+		if ( \function_exists( 'is_user_logged_in' ) && \is_user_logged_in() ) {
+			return false;
+		}
+
+		if (
+			$this->_is_rest_cache_request() &&
+			! $this->_is_alwayscached_worker_request()
+		) {
+			if ( ! empty( $_SERVER['HTTP_AUTHORIZATION'] ) || ! empty( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) ) {
+				return false;
+			}
+		}
+
 		return true;
+	}
+
+	/**
+	 * Whether the request carries credentials that must not share page cache.
+	 *
+	 * The Always Cached worker authenticates with the worker secret and is
+	 * excluded so it can still regenerate a public entry. Cookie sessions are
+	 * handled separately by the logged-in cache setting.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @return bool
+	 */
+	private function _has_request_credentials() {
+		if ( $this->_is_alwayscached_worker_request() ) {
+			return false;
+		}
+
+		if (
+			( isset( $_SERVER['HTTP_AUTHORIZATION'] ) && \is_string( $_SERVER['HTTP_AUTHORIZATION'] ) && '' !== \trim( $_SERVER['HTTP_AUTHORIZATION'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Non-empty only.
+			|| ( isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) && \is_string( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) && '' !== \trim( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Non-empty only.
+			|| ( isset( $_SERVER['HTTP_CART_TOKEN'] ) && \is_string( $_SERVER['HTTP_CART_TOKEN'] ) && '' !== \trim( $_SERVER['HTTP_CART_TOKEN'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Non-empty only.
+		) {
+			return true;
+		}
+
+		foreach ( \array_keys( $_SERVER ) as $server_key ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Key names only.
+			if ( 0 === \strpos( $server_key, 'PHP_AUTH_' ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Checks whether the request was made by the Always Cached worker.
+	 *
+	 * When `W3TC_WORKER_SECRET` is set, the worker must present it as a Bearer
+	 * token. Otherwise the worker presents a one-time proof minted for this
+	 * callback. The proof is consumed once; later checks in the same request
+	 * reuse that result. The callback uses the public site URL, so the peer
+	 * address is not loopback and is not treated as authentication.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @return bool True if the request is an authenticated worker request.
+	 */
+	private function _is_alwayscached_worker_request() {
+		if ( $this->_alwayscached_worker_request ) {
+			return true;
+		}
+
+		$matched = $this->_match_alwayscached_worker_request();
+		if ( $matched ) {
+			$this->_alwayscached_worker_request = true;
+		}
+
+		return $matched;
+	}
+
+	/**
+	 * Matches the current request against the worker secret or a one-time proof.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @return bool
+	 */
+	private function _match_alwayscached_worker_request() {
+		if ( empty( $_SERVER['HTTP_W3TCALWAYSCACHED'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Presence only.
+			return false;
+		}
+
+		$authorization = '';
+		if ( isset( $_SERVER['HTTP_AUTHORIZATION'] ) && \is_string( $_SERVER['HTTP_AUTHORIZATION'] ) && '' !== \trim( $_SERVER['HTTP_AUTHORIZATION'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared with hash_equals.
+			$authorization = $_SERVER['HTTP_AUTHORIZATION'];
+		} elseif ( isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) && \is_string( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) && '' !== \trim( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared with hash_equals.
+			$authorization = $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+		}
+
+		if ( ! \preg_match( '/^\s*Bearer\s+(\S+)\s*$/i', $authorization, $matches ) ) {
+			return false;
+		}
+
+		if ( \defined( 'W3TC_WORKER_SECRET' ) && '' !== W3TC_WORKER_SECRET ) {
+			return \hash_equals( (string) W3TC_WORKER_SECRET, $matches[1] );
+		}
+
+		return Util_Environment::alwayscached_consume_proof( $matches[1] );
 	}
 
 
@@ -1289,11 +1689,19 @@ class PgCache_ContentGrabber {
 	/**
 	 * Ensures that the required cache rules are present.
 	 *
+	 * Server rules are only restored from a frontend request made by a user
+	 * who can manage options. Anonymous cache misses never write rules
+	 * files; admin settings saves and plugin activation regenerate them.
+	 *
 	 * @return void
 	 */
 	public function _check_rules_present() {
 		if ( Util_Environment::is_nginx() ) {
 			return; // nginx store it in a single file.
+		}
+
+		if ( ! $this->can_restore_rules() ) {
+			return;
 		}
 
 		$filename = Util_Rule::get_pgcache_rules_cache_path();
@@ -1315,6 +1723,21 @@ class PgCache_ContentGrabber {
 		} catch ( \Exception $ex ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
 			// Exception.
 		}
+	}
+
+	/**
+	 * Determines whether the current request may restore server rules.
+	 *
+	 * @since 2.11.1
+	 *
+	 * @return bool True when the current user can manage options.
+	 */
+	private function can_restore_rules() {
+		if ( ! function_exists( 'current_user_can' ) || ! function_exists( 'is_user_logged_in' ) ) {
+			return false;
+		}
+
+		return is_user_logged_in() && current_user_can( 'manage_options' );
 	}
 
 	/**
@@ -1413,11 +1836,12 @@ class PgCache_ContentGrabber {
 					$cookie = trim( $cookie );
 					if ( ! empty( $cookie ) ) {
 						$cookie = str_replace( '+', ' ', $cookie );
-						if ( strpos( $cookie, '=' ) === false ) {
-							$cookie .= '=.*';
-						}
 
-						$cookies[] = $cookie;
+						// Skip an entry that is not a valid regex, exactly as the Apache and Nginx rules do.
+						$cookie = Util_Rule::cookie_group_entry( $cookie );
+						if ( null !== $cookie ) {
+							$cookies[] = $cookie;
+						}
 					}
 				}
 
@@ -1460,9 +1884,8 @@ class PgCache_ContentGrabber {
 		}
 
 		if (
-			'cache' === $this->_config->get_string( 'pgcache.rest' ) &&
-			Util_Environment::is_rest_request( $uri ) &&
-			Util_Environment::is_w3tc_pro( $this->_config )
+			self::rest_cache_is_active( $this->_config ) &&
+			Util_Environment::is_rest_request( $uri )
 		) {
 			return 'rest';
 		}
@@ -1717,18 +2140,7 @@ class PgCache_ContentGrabber {
 		// key postfix.
 		$key_postfix = '';
 		if ( $this->_enhanced_mode && empty( $page_key_extension['group'] ) ) {
-			$key_postfix = '.html';
-			if ( $this->_config->get_boolean( 'pgcache.cache.nginx_handle_xml' ) ) {
-				$content_type = isset( $page_key_extension['content_type'] ) ? $page_key_extension['content_type'] : '';
-
-				if (
-					@preg_match( '~(text/xml|text/xsl|application/xhtml\+xml|application/rdf\+xml|application/rss\+xml|application/atom\+xml|application/xml)~i', $content_type ) ||
-					preg_match( W3TC_FEED_REGEXP, $request_url_fragments['path'] ) ||
-					false !== strpos( $request_url_fragments['path'], '.xsl' )
-				) {
-					$key_postfix = '.xml';
-				}
-			}
+			$key_postfix = $this->_enhanced_key_postfix( $page_key_extension, $request_url_fragments );
 		}
 
 		// key compression.
@@ -1752,6 +2164,42 @@ class PgCache_ContentGrabber {
 		);
 
 		return implode( '', $w3tc_key['key'] );
+	}
+
+	/**
+	 * File extension for a Disk Enhanced cache entry with no cache group.
+	 *
+	 * JSON uses its own extension. The HTML extension is what the web server
+	 * serves as HTML. A read that does not yet know the media type keeps
+	 * `.html` so existing HTML entries still match.
+	 *
+	 * @since 2.11.0
+	 *
+	 * @param array $page_key_extension     Page key extension.
+	 * @param array $request_url_fragments  URL fragments for the request.
+	 *
+	 * @return string
+	 */
+	private function _enhanced_key_postfix( $page_key_extension, $request_url_fragments ) {
+		$content_type = isset( $page_key_extension['content_type'] ) ? (string) $page_key_extension['content_type'] : '';
+		$media_type   = strtolower( trim( explode( ';', $content_type, 2 )[0] ) );
+
+		if ( 'application/json' === $media_type || \substr( $media_type, -5 ) === '+json' ) {
+			return '.json';
+		}
+
+		$key_postfix = '.html';
+		if ( $this->_config->get_boolean( 'pgcache.cache.nginx_handle_xml' ) ) {
+			if (
+				@preg_match( '~(text/xml|text/xsl|application/xhtml\+xml|application/rdf\+xml|application/rss\+xml|application/atom\+xml|application/xml)~i', $content_type ) ||
+				preg_match( W3TC_FEED_REGEXP, $request_url_fragments['path'] ) ||
+				false !== strpos( $request_url_fragments['path'], '.xsl' )
+			) {
+				$key_postfix = '.xml';
+			}
+		}
+
+		return $key_postfix;
 	}
 
 	/**
@@ -1905,6 +2353,45 @@ class PgCache_ContentGrabber {
 	}
 
 	/**
+	 * Adds a nosniff header when a cached body is not HTML.
+	 *
+	 * @since 2.11.0
+	 *
+	 * @param array $headers Headers about to be sent.
+	 *
+	 * @return array
+	 */
+	public function _ensure_cached_media_headers( $headers ) {
+		if ( ! is_array( $headers ) ) {
+			return array();
+		}
+
+		$media_type = '';
+		foreach ( $headers as $name => $value ) {
+			if ( ! is_string( $name ) || 0 !== strcasecmp( $name, 'Content-Type' ) || ! is_string( $value ) ) {
+				continue;
+			}
+
+			$media_type = strtolower( trim( explode( ';', $value, 2 )[0] ) );
+		}
+
+		$group = '';
+		if (
+			is_array( $this->_page_key_extension ) &&
+			isset( $this->_page_key_extension['group'] ) &&
+			is_string( $this->_page_key_extension['group'] )
+		) {
+			$group = $this->_page_key_extension['group'];
+		}
+
+		if ( 'rest' === $group || ( '' !== $media_type && 'text/html' !== $media_type ) ) {
+			$headers['X-Content-Type-Options'] = 'nosniff';
+		}
+
+		return $headers;
+	}
+
+	/**
 	 * Sends caching-related headers.
 	 *
 	 * @param bool   $is_404         Whether the current request is a 404 error.
@@ -1922,7 +2409,11 @@ class PgCache_ContentGrabber {
 
 		$bc_lifetime = $this->_config->get_integer( 'browsercache.html.lifetime' );
 
-		$expires = ( is_null( $time ) ? $curr_time : $time ) + $bc_lifetime;
+		/**
+		 * The browser lifetime counts from this response. $time is still the cache creation time for Last-Modified and the 304 check.
+		 * Disk: Enhanced under Apache differs: its ExpiresByType M rule counts from file modification time (PgCache_Environment).
+		 */
+		$expires = $curr_time + $bc_lifetime;
 		$max_age = ( $expires > $curr_time ? $expires - $curr_time : 0 );
 
 		if ( $is_404 ) {
@@ -1993,6 +2484,7 @@ class PgCache_ContentGrabber {
 			$headers,
 			$this->_get_common_headers( $compression )
 		);
+		$headers = $this->_ensure_cached_media_headers( $headers );
 
 		// Send headers to client.
 		$w3tc_result = $this->_headers( $headers );
@@ -2935,7 +3427,7 @@ class PgCache_ContentGrabber {
 							)
 						)
 					);
-					$cache->hard_delete( $_page_key );
+					$cache->hard_delete( $_page_key, $this->_page_group );
 				}
 
 				return $buffer;

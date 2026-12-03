@@ -30,7 +30,8 @@ use RedisCachePro\Configuration\Configuration;
  */
 class RelayClusterConnection extends RelayConnection
 {
-    use Concerns\ClusterConnection;
+    use Concerns\RedisCommands,
+        Concerns\ClusterConnection;
 
     /**
      * The Redis cluster instance.
@@ -74,29 +75,6 @@ class RelayClusterConnection extends RelayConnection
     }
 
     /**
-     * Returns the number of keys cached in memory for the current connection.
-     *
-     * @return int|float
-     */
-    public function keysInMemory()
-    {
-        $stats = $this->memoize('stats');
-        $endpoints = (array) $this->endpointId();
-
-        $keys = 0;
-
-        foreach ($stats['endpoints'] as $id => $data) {
-            if (in_array($id, $endpoints)) {
-                $keys += array_sum(array_map(function ($connection) {
-                    return $connection['keys'][$this->config->database] ?? 0;
-                }, $data['connections'] ?? [])) ?: 0;
-            }
-        }
-
-        return $keys;
-    }
-
-    /**
      * Flushes the Relay memory for the current FPM pool if needed.
      *
      * @param  float  $flushRequestedAt
@@ -105,6 +83,10 @@ class RelayClusterConnection extends RelayConnection
      */
     public function maybeFlushRelayMemory($flushRequestedAt, $database)
     {
+        if (! $this->hasInMemoryCache()) {
+            return;
+        }
+
         $endpoints = (array) $this->endpointId();
 
         foreach ($endpoints as $endpoint) {

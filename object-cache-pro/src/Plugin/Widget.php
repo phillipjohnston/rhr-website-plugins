@@ -183,6 +183,7 @@ trait Widget
                 $status = $wp_object_cache->flush() ? 'cache-flushed' : 'cache-not-flushed';
                 break;
             case 'flush-site-cache':
+                $this->logFlush('Flushed site #' . get_current_blog_id());
                 $status = $wp_object_cache->flushBlog() ? 'site-cache-flushed' : 'site-cache-not-flushed';
                 break;
             case 'flush-network-cache':
@@ -375,7 +376,7 @@ trait Widget
     {
         global $wp_object_cache;
 
-        if (! $this->diagnostics()->usingRelay()) {
+        if (! $this->diagnostics()->usingRelayCache()) {
             return false;
         }
 

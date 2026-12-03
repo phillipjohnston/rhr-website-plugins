@@ -228,6 +228,15 @@ class Latency extends Controller
             $connection->replicas()
         );
 
+        $servers = [];
+
+        foreach ($wp_object_cache->config()->servers ?? [] as $server) {
+            /** @var Configuration $config */
+            $config = clone $wp_object_cache->config();
+            $config->setUrl($server);
+            $servers["{$config->host}:{$config->port}"] = $config;
+        }
+
         $results = [];
 
         foreach ($nodes as $node) {
@@ -235,7 +244,7 @@ class Latency extends Controller
             $config->setHost($node->getHost());
             $config->setPort($node->getPort());
 
-            $results[] = $this->ping($config);
+            $results[] = $this->ping($servers["{$config->host}:{$config->port}"] ?? $config);
         }
 
         return $results;

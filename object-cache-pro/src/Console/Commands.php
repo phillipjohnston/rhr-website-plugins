@@ -416,6 +416,7 @@ class Commands extends WP_CLI_Command
 
         foreach ($arguments as $siteId) {
             try {
+                $GLOBALS['ObjectCachePro']->logFlush('Flushed site #' . (int) $siteId);
                 $result = $wp_object_cache->flushBlog((int) $siteId);
             } catch (Throwable $exception) {
                 WP_CLI::error($exception->getMessage());
@@ -467,6 +468,8 @@ class Commands extends WP_CLI_Command
         $this->abortIfNotConnected();
 
         foreach ($arguments as $group) {
+            $group = trim($group) ?: 'default';
+
             try {
                 $GLOBALS['ObjectCachePro']->logGroupFlush($group);
 
@@ -556,7 +559,8 @@ class Commands extends WP_CLI_Command
         if (is_array($config->cluster)) {
             $command .= ' -c';
 
-            $primary = parse_url(reset($config->cluster)); // @phpstan-ignore-line
+            $seeds = $config->cluster;
+            $primary = parse_url(reset($seeds)); // @phpstan-ignore-line
             $host = $primary['host']; // @phpstan-ignore-line
             $port = $primary['port']; // @phpstan-ignore-line
 
@@ -585,6 +589,25 @@ class Commands extends WP_CLI_Command
             $info->server = "%y{$host}%n:%y{$port}%n";
             if ($scheme === 'tls') {
                 $command .= ' --tls';
+
+                $tlsFlags = [
+                    'cafile' => '--cacert',
+                    'capath' => '--cacertdir',
+                    'local_cert' => '--cert',
+                    'local_pk' => '--key',
+                    'peer_name' => '--sni',
+                ];
+
+                foreach ($tlsFlags as $option => $flag) {
+                    if (! empty($config->tls_options[$option])) {
+                        $command .= " {$flag} %s";
+                        $arguments[] = $config->tls_options[$option];
+                    }
+                }
+
+                if (isset($config->tls_options['verify_peer']) && ! $config->tls_options['verify_peer']) {
+                    $command .= ' --insecure';
+                }
             }
         }
 
@@ -848,9 +871,6 @@ class Commands extends WP_CLI_Command
      *     # Compute analytics for the last 30 minutes in 60 second intervals
      *     $ wp redis analytics
      *
-     *     # Raw measurements for the last 30 minutes in 60 second intervals
-     *     $ wp redis analytics --context=raw
-     *
      *     # Compute hits and misses for the last hour
      *     $ wp redis analytics --interval=3600 --per_page=1 --fields=hits,misses --pretty
      *
@@ -873,7 +893,6 @@ class Commands extends WP_CLI_Command
 
         $options = array_merge([
             'pretty' => false,
-            'context' => $defaults['context'],
             'interval' => $defaults['interval'],
             'page' => $defaults['page'],
             'per_page' => $defaults['per_page'],
@@ -882,7 +901,7 @@ class Commands extends WP_CLI_Command
         $pretty = $options['pretty'] ? \JSON_PRETTY_PRINT : 0;
 
         $request = new WP_REST_Request;
-        $request->set_param('context', (string) $options['context']);
+        $request->set_param('context', (string) $defaults['context']);
         $request->set_param('interval', (int) $options['interval']);
         $request->set_param('page', (int) $options['page']);
         $request->set_param('per_page', (int) $options['per_page']);

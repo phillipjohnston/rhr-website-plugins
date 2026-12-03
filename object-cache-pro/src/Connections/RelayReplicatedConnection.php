@@ -138,4 +138,16 @@ class RelayReplicatedConnection extends RelayConnection implements ConnectionInt
     {
         return $this->replicas;
     }
+
+    /**
+     * Returns the last server error message, if any.
+     *
+     * Bypasses the `command()` method to avoid log spam.
+     *
+     * @return string|null
+     */
+    public function getLastError()
+    {
+        return $this->primary->getLastError();
+    }
 }

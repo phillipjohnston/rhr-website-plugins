@@ -420,7 +420,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 		if ( $order->get_total() * 100 < WC_Stripe_Helper::get_minimum_amount() ) {
 			/* translators: 1) amount (including currency symbol) */
-			throw new WC_Stripe_Exception( 'Did not meet minimum amount', sprintf( __( 'Sorry, the minimum allowed order total is %1$s to use this payment method.', 'woocommerce-gateway-stripe' ), wc_price( WC_Stripe_Helper::get_minimum_amount() / 100 ) ) );
+			throw new WC_Stripe_Exception( 'Did not meet minimum amount', sprintf( __( 'Sorry, the minimum allowed order total is %1$s to use this payment method.', 'woocommerce-gateway-stripe' ), wc_price( WC_Stripe_Helper::get_minimum_amount() / 100 ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 	}
 
@@ -607,11 +607,76 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 			]
 		);
 
-		$potential_order = WC_Stripe_Helper::get_order_by_charge_id( $response->id );
-		if ( $potential_order && $potential_order->get_id() !== $order->get_id() ) {
+		// A missing or unsuccessful charge cannot authorize an order. Reject it before
+		// recording capture metadata or reserving its transaction ID for processing.
+		if ( ! isset( $response->captured ) || ( ! $response->captured && 'succeeded' !== ( $response->status ?? '' ) ) ) {
+			$localized_message = __( 'Payment processing failed. Please retry.', 'woocommerce-gateway-stripe' );
+			$order->add_order_note( $response->outcome->seller_message ?? $localized_message );
+
+			throw new WC_Stripe_Exception( 'invalid_charge_response', $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+		}
+
+		$transaction_id = $response->id;
+		$lock_name      = 'wc_stripe_transaction_lock_' . $transaction_id;
+
+		// Different orders have different payment locks, so guard the charge from the ownership lookup
+		// through the transaction ID write. An empty ID cannot identify a shared charge.
+		$lock_owner = ! empty( $transaction_id ) ? WC_Stripe_Option_Lock::acquire( $lock_name, 5 * MINUTE_IN_SECONDS ) : null;
+		if ( ! empty( $transaction_id ) && null === $lock_owner ) {
+			WC_Stripe_Logger::error( 'Aborting, transaction is being processed by another request.' );
+			$localized_message = __( 'Payment processing failed. Please retry.', 'woocommerce-gateway-stripe' );
+			throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+		}
+
+		// Earlier charges have no lock row, so the persisted mapping remains authoritative.
+		$linked_order = WC_Stripe_Helper::get_order_by_charge_id( $transaction_id );
+
+		try {
+			return $this->process_locked_response( $response, $order, $linked_order );
+		} finally {
+			// A failed attempt with no persisted owner must keep the lock until its lease expires.
+			if ( null !== $lock_owner && ( $order->get_transaction_id() === $transaction_id || $linked_order ) ) {
+				WC_Stripe_Option_Lock::release( $lock_name, $lock_owner );
+			}
+		}
+	}
+
+	/**
+	 * Refunds and disputes can invalidate a charge while its payment status remains succeeded.
+	 *
+	 * @since 11.2.0
+	 * @param mixed $charge The charge, or an absent or unexpanded charge reference.
+	 * @return bool
+	 */
+	protected function is_charge_refunded_or_disputed( $charge ): bool {
+		// A partial capture can report its released remainder as amount_refunded.
+		return is_object( $charge ) && ( ! empty( $charge->refunded ) || ! empty( $charge->disputed ) );
+	}
+
+	/**
+	 * Stores the charge data on the order while the Stripe transaction lock is held.
+	 *
+	 * @param object $response The Charge response from Stripe.
+	 * @param WC_Order $order The Order object.
+	 * @param WC_Order|false $linked_order The order the transaction is already linked to, if any.
+	 *
+	 * @return object The Charge response from Stripe.
+	 *
+	 * @throws WC_Stripe_Exception
+	 */
+	private function process_locked_response( $response, $order, $linked_order ) {
+		if ( $linked_order && $linked_order->get_id() !== $order->get_id() ) {
 			WC_Stripe_Logger::error( 'Aborting, transaction already consumed by another order.' );
 			$localized_message = __( 'Payment processing failed. Please retry.', 'woocommerce-gateway-stripe' );
-			throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message );
+			throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+		}
+
+		// A succeeded charge can remain captured after a refund or dispute, so its status
+		// alone cannot authorize fulfilment or the payment hooks below.
+		if ( $this->is_charge_refunded_or_disputed( $response ) ) {
+			WC_Stripe_Logger::error( 'Aborting, charge has been refunded or disputed.' );
+			$localized_message = __( 'Payment processing failed. Please retry.', 'woocommerce-gateway-stripe' );
+			throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		/**
@@ -707,7 +772,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 						: $localized_message
 				);
 
-				throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message );
+				throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 		} else {
 			$order->set_transaction_id( $response->id );
@@ -859,7 +924,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 		$source_object = WC_Stripe_API::get_payment_method( $source_id );
 
 		if ( ! empty( $source_object->error ) ) {
-			throw new WC_Stripe_Exception( print_r( $source_object, true ), $source_object->error->message );
+			throw new WC_Stripe_Exception( print_r( $source_object, true ), $source_object->error->message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		return $source_object;
@@ -883,7 +948,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 		$charge_object = WC_Stripe_API::request( $params, 'charges/' . $charge_id, 'GET' );
 
 		if ( ! empty( $charge_object->error ) ) {
-			throw new WC_Stripe_Exception( print_r( $charge_object, true ), $charge_object->error->message );
+			throw new WC_Stripe_Exception( print_r( $charge_object, true ), $charge_object->error->message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		return $charge_object;
@@ -947,7 +1012,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 		}
 
 		$localized_message = __( 'Sorry, we\'re not accepting prepaid cards at this time. Your credit card has not been charged. Please try with alternative payment method.', 'woocommerce-gateway-stripe' );
-		throw new WC_Stripe_Exception( print_r( $payment_method, true ), $localized_message );
+		throw new WC_Stripe_Exception( print_r( $payment_method, true ), $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 	}
 
 	/**
@@ -1003,7 +1068,13 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 			$customer->set_id( $existing_customer_id );
 		}
 
-		$force_save_source = apply_filters( 'wc_stripe_force_save_source', $force_save_source, $customer );
+		$force_save_source = apply_filters_deprecated(
+			'wc_stripe_force_save_source',
+			[ $force_save_source, $customer ],
+			'9.6.0',
+			'',
+			'This filter has no direct replacement in legacy payment flows.'
+		);
 		$source_object     = '';
 		$source_id         = '';
 		$wc_token_id       = false;
@@ -1033,7 +1104,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 			if ( ! $wc_token || $wc_token->get_user_id() !== get_current_user_id() ) {
 				WC()->session->set( 'refresh_totals', true );
-				throw new WC_Stripe_Exception( 'Invalid payment method', __( 'Invalid payment method. Please input a new card number.', 'woocommerce-gateway-stripe' ) );
+				throw new WC_Stripe_Exception( 'Invalid payment method', __( 'Invalid payment method. Please input a new card number.', 'woocommerce-gateway-stripe' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 
 			$source_id = $wc_token->get_token();
@@ -1050,10 +1121,10 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 				$response = $customer->attach_source( $stripe_token );
 
 				if ( ! empty( $response->error ) ) {
-					throw new WC_Stripe_Exception( print_r( $response, true ), $response->error->message );
+					throw new WC_Stripe_Exception( print_r( $response, true ), $response->error->message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 				}
 				if ( is_wp_error( $response ) ) {
-					throw new WC_Stripe_Exception( $response->get_error_message(), $response->get_error_message() );
+					throw new WC_Stripe_Exception( $response->get_error_message(), $response->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 				}
 				$source_id = $response->id;
 			} else {
@@ -1156,7 +1227,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 	public function check_source( $prepared_source ) {
 		if ( empty( $prepared_source->source ) ) {
 			$localized_message = __( 'Payment processing failed. Please retry.', 'woocommerce-gateway-stripe' );
-			throw new WC_Stripe_Exception( print_r( $prepared_source, true ), $localized_message );
+			throw new WC_Stripe_Exception( print_r( $prepared_source, true ), $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 	}
 
@@ -1415,7 +1486,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 				// If amount is set, that means this function was called from the manual refund form.
 				if ( ! is_null( $amount ) ) {
 					// Throw an exception to provide a custom message on why the refund failed.
-					throw new Exception( __( 'The authorization was voided and the order cancelled. Click okay to continue, then refresh the page.', 'woocommerce-gateway-stripe' ) );
+					throw new Exception( __( 'The authorization was voided and the order cancelled. Click okay to continue, then refresh the page.', 'woocommerce-gateway-stripe' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 				} else {
 					// If refund was initiaded by changing order status, prevent refund without errors.
 					return false;
@@ -1536,8 +1607,8 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 		if ( null === $synced ) {
 			throw new WC_Stripe_Exception(
-				"Charge {$charge_id} carries no captured state.",
-				__( 'The captured state of the charge could not be determined from Stripe.', 'woocommerce-gateway-stripe' )
+				"Charge {$charge_id} carries no captured state.", // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				__( 'The captured state of the charge could not be determined from Stripe.', 'woocommerce-gateway-stripe' ) // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			);
 		}
 
@@ -1687,7 +1758,13 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 		$request = WC_Stripe_Helper::add_payment_method_to_request_array( $prepared_source->source, $request );
 
-		$force_save_source = apply_filters( 'wc_stripe_force_save_source', false, $prepared_source->source );
+		$force_save_source = apply_filters_deprecated(
+			'wc_stripe_force_save_source',
+			[ false, $prepared_source->source ],
+			'9.6.0',
+			'',
+			'This filter has no direct replacement in legacy payment flows.'
+		);
 
 		if ( $this->save_payment_method_requested() || $this->has_subscription( $order->get_id() ) || $force_save_source ) {
 			$request['setup_future_usage']              = 'off_session';
@@ -1751,7 +1828,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 				if ( ! $quantity ) {
 					$error_msg = "Stripe Level 3 data: Order item with ID {$item->get_id()} from order ID {$order_id} has no quantity set.";
 					WC_Stripe_Logger::error( $error_msg );
-					throw new WC_Stripe_Exception( $error_msg );
+					throw new WC_Stripe_Exception( $error_msg ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 				}
 				$total_tax  = $item->get_total_tax();
 				$item_total = $item->get_total();
@@ -2010,7 +2087,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 	 */
 	private function get_intent( $intent_type, $intent_id ) {
 		if ( ! in_array( $intent_type, [ 'payment_intents', 'setup_intents' ], true ) ) {
-			throw new Exception( "Failed to get intent of type $intent_type. Type is not allowed" );
+			throw new Exception( "Failed to get intent of type $intent_type. Type is not allowed" ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		$response = WC_Stripe_API::request( [], "$intent_type/$intent_id?expand[]=payment_method", 'GET' );
@@ -2332,6 +2409,47 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 	}
 
 	/**
+	 * Whether WooCommerce is still asking the visitor to verify the order's billing email
+	 * before showing the pay-for-order form.
+	 *
+	 * @since 11.2.0
+	 *
+	 * @param WC_Order $order The order being paid.
+	 * @return bool True when verification is still pending, or cannot be determined for a guest.
+	 */
+	protected function is_pay_for_order_email_verification_pending( WC_Order $order ): bool {
+		if ( ! $this->is_order_email_verification_helper_available() ) {
+			// Fail closed
+			WC_Stripe_Logger::error( 'WooCommerce order email verification helper is unavailable; withholding order data from guest pay-for-order pages.' );
+
+			$customer_id = $order->get_customer_id();
+			return ! ( $customer_id && get_current_user_id() === $customer_id );
+		}
+
+		$supplied_email = null;
+		$nonce          = isset( $_POST['check_submission'] ) ? sanitize_text_field( wp_unslash( $_POST['check_submission'] ) ) : '';
+		if ( '' !== $nonce && wp_verify_nonce( $nonce, 'wc_verify_email' ) && isset( $_POST['email'] ) ) {
+			$supplied_email = sanitize_email( wp_unslash( $_POST['email'] ) );
+		}
+
+		return (bool) \Automattic\WooCommerce\Internal\Utilities\Users::should_user_verify_order_email( $order->get_id(), $supplied_email, 'order-pay' );
+	}
+
+	/**
+	 * Whether WooCommerce's order email verification helper can be called.
+	 *
+	 * The helper lives in WooCommerce's internal namespace, which carries no stability
+	 * guarantee, so its presence is checked rather than assumed.
+	 *
+	 * @since 11.2.0
+	 *
+	 * @return bool
+	 */
+	protected function is_order_email_verification_helper_available(): bool {
+		return is_callable( [ \Automattic\WooCommerce\Internal\Utilities\Users::class, 'should_user_verify_order_email' ] );
+	}
+
+	/**
 	 * Checks if the current page is the order received page and the current user is allowed to manage the order.
 	 *
 	 * @return bool
@@ -2378,7 +2496,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 		$order->add_order_note( $localized_message );
 
-		throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message );
+		throw new WC_Stripe_Exception( print_r( $response, true ), $localized_message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 	}
 
 	/**
@@ -2512,11 +2630,10 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 			if ( ! empty( $response->error ) ) {
 				// Formatting the response for the debug log entry.
-				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
-				throw new WC_Stripe_Exception( print_r( $response, true ), $this->get_localized_error_message_from_response( $response ) );
+				throw new WC_Stripe_Exception( print_r( $response, true ), $this->get_localized_error_message_from_response( $response ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r, WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 			if ( is_wp_error( $response ) ) {
-				throw new WC_Stripe_Exception( $response->get_error_message(), $response->get_error_message() );
+				throw new WC_Stripe_Exception( $response->get_error_message(), $response->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 		}
 	}
@@ -2543,11 +2660,12 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 		];
 
 		// If we're on the pay page we need to pass stripe.js the address of the order.
-		if ( $this->is_valid_pay_for_order_endpoint() || $this->is_changing_payment_method_for_subscription() ) {
+		$is_pay_for_order = $this->is_valid_pay_for_order_endpoint();
+		if ( $is_pay_for_order || $this->is_changing_payment_method_for_subscription() ) {
 			$order_id = absint( get_query_var( 'order-pay' ) );
 			$order    = wc_get_order( $order_id );
 
-			if ( is_a( $order, 'WC_Order' ) ) {
+			if ( is_a( $order, 'WC_Order' ) && ( ! $is_pay_for_order || ! $this->is_pay_for_order_email_verification_pending( $order ) ) ) {
 				$stripe_params['billing_first_name'] = $order->get_billing_first_name();
 				$stripe_params['billing_last_name']  = $order->get_billing_last_name();
 				$stripe_params['billing_address_1']  = $order->get_billing_address_1();
@@ -2644,7 +2762,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 			// We better make get_source_object() handle wp_errors to reduce redundancy here.
 			if ( is_wp_error( $source_object ) ) {
-				throw new WC_Stripe_Exception( $source_object->get_error_message() . ' Code: ' . $source_object->get_error_code() );
+				throw new WC_Stripe_Exception( $source_object->get_error_message() . ' Code: ' . $source_object->get_error_code() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 
 			return $source_object;
@@ -2658,7 +2776,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 
 			// We better make get_source_object() handle wp_errors to reduce redundancy here.
 			if ( is_wp_error( $source_object ) ) {
-				throw new WC_Stripe_Exception( $source_object->get_error_message() . ' Code: ' . $source_object->get_error_code() );
+				throw new WC_Stripe_Exception( $source_object->get_error_message() . ' Code: ' . $source_object->get_error_code() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 
 			return $source_object;
@@ -2692,7 +2810,7 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 			$meta_key = '_stripe_status_before_refund';
 		} else {
 			// Handle unsupported target_status values.
-			throw new InvalidArgumentException( sprintf( 'Unsupported target_status: %s', $target_status ) );
+			throw new InvalidArgumentException( sprintf( 'Unsupported target_status: %s', $target_status ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		$status = $order->get_meta( $meta_key );
@@ -2880,11 +2998,11 @@ abstract class WC_Stripe_Payment_Gateway extends WC_Payment_Gateway_CC {
 		$response = $customer->attach_source( $source->id );
 
 		if ( ! empty( $response->error ) ) {
-			throw new WC_Stripe_Exception( print_r( $response, true ), $this->get_localized_error_message_from_response( $response ) );
+			throw new WC_Stripe_Exception( print_r( $response, true ), $this->get_localized_error_message_from_response( $response ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		if ( is_wp_error( $response ) ) {
-			throw new WC_Stripe_Exception( $response->get_error_message(), $response->get_error_message() );
+			throw new WC_Stripe_Exception( $response->get_error_message(), $response->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		return true;

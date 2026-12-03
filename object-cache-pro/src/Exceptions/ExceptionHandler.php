@@ -39,8 +39,9 @@ class ExceptionHandler
         $message = [];
         $message[] = '<h1>Error establishing a Redis connection</h1>';
 
-        if ($config->debug || wp_installing() || defined('WP_ADMIN')) {
-            $message[] = "<p><code>{$exception->getMessage()}</code></p>";
+        if ($config->debug || wp_installing()) {
+            $detail = htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8');
+            $message[] = "<p><code>{$detail}</code></p>";
         } else {
             $message[] = '<p><i>To reveal the error message, enable the <code>debug</code> configuration option.</i></p>';
         }
@@ -53,6 +54,6 @@ class ExceptionHandler
         $message[] = '</ul>';
         $message[] = '<p>For more information, please read the <a href="https://objectcache.pro/docs/installation">installation instructions</a>.</p>';
 
-        wp_die(implode("\n", $message));
+        wp_die(implode("\n", $message), '', ['response' => 500]);
     }
 }

@@ -381,9 +381,19 @@ class PhpRedisConnection extends Connection implements ConnectionInterface
                 'exception' => $exception,
             ]);
 
+            if ($this->isOutOfSync($exception)) {
+                $this->client->close();
+            }
+
             throw ConnectionException::from($exception);
         } finally {
-            if ($this->client->getMode() !== $this->client::ATOMIC) {
+            try {
+                $mode = $this->client->getMode();
+            } catch (Throwable $th) {
+                $mode = $this->client::ATOMIC;
+            }
+
+            if ($mode !== $this->client::ATOMIC) {
                 $this->client->discard();
             }
         }

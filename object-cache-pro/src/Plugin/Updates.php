@@ -17,6 +17,9 @@ declare(strict_types=1);
 namespace RedisCachePro\Plugin;
 
 use WP_Error;
+use FilesystemIterator;
+use RecursiveIteratorIterator;
+use RecursiveDirectoryIterator;
 
 use RedisCachePro\Plugin;
 use RedisCachePro\Diagnostics\Diagnostics;
@@ -35,6 +38,7 @@ trait Updates
     {
         add_filter('pre_set_site_transient_update_plugins', [$this, 'appendUpdatePluginsTransient']);
         add_filter('upgrader_pre_install', [$this, 'preventDangerousUpgrades'], -1, 2);
+        add_filter('upgrader_pre_install', [$this, 'loadClassesBeforeUpdate'], PHP_INT_MAX, 2);
         add_filter('auto_update_plugin', [$this, 'preventDangerousAutoUpdates'], 1000, 2);
         add_action("in_plugin_update_message-{$this->basename}", [$this, 'updateTokenNotice']);
 
@@ -68,6 +72,48 @@ trait Updates
 
         if (Diagnostics::usingVCS()) {
             return new WP_Error('vcs_upgrade', 'This plugin appears to be under version control. Upgrade was blocked.');
+        }
+
+        return $response;
+    }
+
+    /**
+     * Load all plugin classes once, before an update or install may replace them,
+     * so the running request never loads files from the new version.
+     *
+     * @param  bool|\WP_Error  $response
+     * @param  array<mixed>  $hook_extra
+     * @return bool|\WP_Error
+     */
+    public function loadClassesBeforeUpdate($response, $hook_extra)
+    {
+        $install = ($hook_extra['type'] ?? null) === 'plugin' && ($hook_extra['action'] ?? null) === 'install';
+
+        if (is_wp_error($response) || ($this->basename !== ($hook_extra['plugin'] ?? null) && ! $install)) {
+            return $response;
+        }
+
+        remove_filter('upgrader_pre_install', [$this, 'loadClassesBeforeUpdate'], PHP_INT_MAX);
+        remove_filter('qm/outputter/html', [$this, 'registerQmOutputters']);
+
+        $src = "{$this->directory}/src/";
+
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)
+        );
+
+        foreach ($files as $file) {
+            $class = substr(str_replace('/', '\\', substr($file->getPathname(), strlen($src))), 0, -4);
+
+            if (
+                $file->getExtension() !== 'php' ||
+                $class === 'Support\\Types' ||
+                in_array(strstr($class, '\\', true), ['Console', 'Extensions'], true)
+            ) {
+                continue;
+            }
+
+            class_exists("RedisCachePro\\{$class}");
         }
 
         return $response;

@@ -83,6 +83,7 @@ trait Network
             return;
         }
 
+        $this->logFlush("Flushed site #{$blog_id}");
         $result = $wp_object_cache->flushBlog($blog_id);
         $url = add_query_arg(['updated' => $result ? 'blog-flushed' : 'blog-not-flushed'], wp_get_referer());
 

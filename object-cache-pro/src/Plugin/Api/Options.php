@@ -151,6 +151,10 @@ class Options extends Controller
                     'description' => 'Whether to keep a log of cache flushes. Ignored when debug mode is enabled.',
                     'type' => 'boolean',
                 ],
+                'groupflushlog' => [
+                    'description' => 'Whether to keep a log of group cache flushes. Ignored when debug mode is enabled.',
+                    'type' => 'boolean',
+                ],
             ],
         ];
 

@@ -20,6 +20,7 @@ use Throwable;
 
 use RedisCachePro\Connections\RelayConnection;
 use RedisCachePro\Exceptions\MetadataException;
+use RedisCachePro\Exceptions\ConnectionException;
 use RedisCachePro\Connectors\Concerns\HandlesBackoff;
 
 use function RedisCachePro\log;
@@ -365,7 +366,13 @@ trait KeepsMetadata
      */
     public function getMetadata()
     {
-        return $this->get('meta', 'objectcache');
+        $data = $this->connection->mget([(string) $this->id('meta', 'objectcache')]);
+
+        if (! is_array($data)) {
+            throw new ConnectionException('Unable to read cache metadata');
+        }
+
+        return reset($data);
     }
 
     /**

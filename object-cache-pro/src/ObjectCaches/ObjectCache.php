@@ -229,7 +229,7 @@ abstract class ObjectCache implements ObjectCacheInterface
     public function add_global_groups(array $groups)
     {
         $this->globalGroups = \array_unique(
-            \array_merge($this->globalGroups, \array_values($groups))
+            \array_merge($this->globalGroups, \array_map('strval', \array_values($groups)))
         );
     }
 
@@ -241,16 +241,18 @@ abstract class ObjectCache implements ObjectCacheInterface
      */
     public function add_non_persistent_groups(array $groups)
     {
+        $groups = \array_map('strval', \array_values($groups));
+
         $this->nonPersistentGroups = \array_unique(
-            \array_merge($this->nonPersistentGroups, \array_values($groups))
+            \array_merge($this->nonPersistentGroups, $groups)
         );
 
-        foreach (\array_values($groups) as $group) {
+        foreach ($groups as $group) {
             if (\strpos($group, '*') === false) {
                 unset($this->nonPersistentGroupMatches[$group]);
             } else {
                 foreach (\array_keys($this->nonPersistentGroupMatches) as $nonPersistentGroupMatch) {
-                    if (\fnmatch($group, $nonPersistentGroupMatch)) {
+                    if (\fnmatch($group, (string) $nonPersistentGroupMatch)) {
                         unset($this->nonPersistentGroupMatches[$nonPersistentGroupMatch]);
                     }
                 }
@@ -269,6 +271,8 @@ abstract class ObjectCache implements ObjectCacheInterface
         $this->nonPrefetchableGroups = \array_unique(
             \array_merge($this->nonPrefetchableGroups, \array_values($groups))
         );
+
+        $this->nonPrefetchableGroupMatches = [];
     }
 
     /**
@@ -345,7 +349,7 @@ abstract class ObjectCache implements ObjectCacheInterface
      */
     public function isGlobalGroup(string $group): bool
     {
-        return \in_array($group, $this->globalGroups);
+        return \in_array($group, $this->globalGroups, true);
     }
 
     /**
@@ -509,7 +513,7 @@ abstract class ObjectCache implements ObjectCacheInterface
      */
     protected function hasInMemory(string $id, string $group = 'default')
     {
-        return isset($this->cache[$group][$id]);
+        return \array_key_exists($id, $this->cache[$group] ?? []);
     }
 
     /**
@@ -680,7 +684,7 @@ abstract class ObjectCache implements ObjectCacheInterface
 
         $blogId = '';
 
-        if ($this->isMultisite && ! \in_array($group, $this->globalGroups)) {
+        if ($this->isMultisite && ! \in_array($group, $this->globalGroups, true)) {
             $blogId = "{$this->blogId}:";
         }
 

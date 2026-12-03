@@ -65,7 +65,7 @@ trait QueryMonitor
         ];
 
         $constants['QM_OBJECTCACHE_HEAVY'] = [
-            'label' => 'If an individual cache key is larger than this in bytes, it’s considered "heavy" and triggers a warning.',
+            'label' => 'If an individual cache command allocates more than this many bytes of memory, it’s considered "heavy" and triggers a warning.',
             'default' => 1024 * 1024,
         ];
 

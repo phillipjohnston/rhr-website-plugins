@@ -84,6 +84,10 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
 
         try {
             if ($this->isAllOptionsId($id)) {
+                if ($this->connection->exists("{$id}:hash")) {
+                    return false;
+                }
+
                 return $this->syncAllOptions($id, $data);
             }
 
@@ -365,7 +369,7 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
                 unset($this->prefetch[$group][$key]);
 
                 $deletes[] = $id;
-                $pipe->{$command}($id);
+                $pipe->{$command}($this->isAllOptionsId($id) ? "{$id}:hash" : $id);
             }
 
             $deletes = array_combine($deletes, array_map('boolval', $pipe->exec()));
@@ -438,15 +442,15 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
      */
     public function flush_group(string $group): bool
     {
-        if ($this->config->group_flush === Configuration::GROUP_FLUSH_FULL) {
-            return $this->flush();
-        }
-
         unset($this->cache[$group]);
         unset($this->prefetch[$group]);
 
         if ($this->isNonPersistentGroup($group)) {
             return true;
+        }
+
+        if ($this->config->group_flush === Configuration::GROUP_FLUSH_FULL) {
+            return $this->flush();
         }
 
         $pattern = $this->id('*', $group);
@@ -456,8 +460,7 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
         }
 
         if ($this->isMultisite && ! $this->isGlobalGroup($group)) {
-            $groupId = array_reverse(explode(':', $pattern))[1];
-            $pattern = str_replace("{$this->blogId}:{$groupId}", "*:{$groupId}", (string) $pattern);
+            $pattern = substr_replace($pattern, '*', $this->prefix ? strlen($this->prefix) + 1 : 0, strlen((string) $this->blogId));
         }
 
         try {
@@ -633,7 +636,7 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
             }
 
             foreach ($remainingKeys as $index => $key) {
-                $values[$key] = $value = $data[$index] ?? false;
+                $values[$key] = $value = array_key_exists($index, $data) ? $data[$index] : false;
 
                 if ($value === false) {
                     $this->metrics->misses += 1;
@@ -920,9 +923,11 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
             $expire = 0;
         }
 
-        $maxttl = array_key_exists($group, $this->queryGroups)
-            ? min($this->config->queryttl, $this->config->maxttl)
-            : $this->config->maxttl;
+        $maxttl = $this->config->maxttl;
+
+        if (array_key_exists($group, $this->queryGroups) && $this->config->queryttl) {
+            $maxttl = $maxttl ? min($this->config->queryttl, $maxttl) : $this->config->queryttl;
+        }
 
         if ($maxttl && ($expire === 0 || $expire > $maxttl)) {
             $expire = $maxttl;
@@ -957,9 +962,11 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
             $expire = 0;
         }
 
-        $maxttl = array_key_exists($group, $this->queryGroups)
-            ? $this->config->queryttl
-            : $this->config->maxttl;
+        $maxttl = $this->config->maxttl;
+
+        if (array_key_exists($group, $this->queryGroups) && $this->config->queryttl) {
+            $maxttl = $maxttl ? min($this->config->queryttl, $maxttl) : $this->config->queryttl;
+        }
 
         if ($maxttl && ($expire === 0 || $expire > $maxttl)) {
             $expire = $maxttl;
@@ -1040,7 +1047,7 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
     protected function deleteByPattern($patterns, ?string $group = null)
     {
         if ($this->config->group_flush === Configuration::GROUP_FLUSH_INCREMENTAL) {
-            $this->deleteIncrementallyByPattern($patterns);
+            $this->deleteIncrementallyByPattern($patterns, $group);
 
             return;
         }
@@ -1049,8 +1056,12 @@ class PhpRedisObjectCache extends ObjectCache implements MeasuredObjectCacheInte
             $patterns = [$patterns];
         }
 
+        $method = $this->config->group_flush === Configuration::GROUP_FLUSH_FULL
+            ? Configuration::GROUP_FLUSH_SCAN
+            : $this->config->group_flush;
+
         $command = $this->config->async_flush ? 'unlink' : 'del';
-        $script = file_get_contents(__DIR__ . "/scripts/{$this->config->group_flush}.lua");
+        $script = file_get_contents(__DIR__ . "/scripts/{$method}.lua");
 
         $results = $this->connection->withoutTimeout(function ($connection) use ($script, $patterns, $command) {
             return $connection->eval($script, array_merge($patterns, [$command]), count($patterns));

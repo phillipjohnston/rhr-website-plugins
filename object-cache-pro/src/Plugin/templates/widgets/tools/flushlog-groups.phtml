@@ -17,7 +17,7 @@ $log = get_site_option('objectcache_flushlog_groups', []);
                 <summary>
                     <span class="dashicons dashicons-arrow-right-alt2"></span>
                     <code>
-                        <?php echo $flush['group']; ?>
+                        <?php echo esc_html($flush['group']); ?>
                     </code>
                     <time datetime="<?php echo date('c', $flush['time']); ?>">
                         <?php echo human_time_diff(time(), $flush['time']); ?> ago
@@ -28,7 +28,7 @@ $log = get_site_option('objectcache_flushlog_groups', []);
                     <li>
                         <span class="dashicons dashicons-editor-help"></span>
                         <code>
-                            <?php echo $this->flushlogCaller($backtrace); ?>
+                            <?php echo esc_html($this->flushlogCaller($backtrace)); ?>
                         </code>
                     </li>
                     <?php if ($flush['user']) : ?>

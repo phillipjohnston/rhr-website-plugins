@@ -64,6 +64,11 @@ class Groups extends Controller
         $params = parent::get_collection_params();
         $params['context']['default'] = 'keys';
 
+        $params['memory'] = [
+            'type' => 'boolean',
+            'default' => false,
+        ];
+
         return $params;
     }
 
@@ -205,9 +210,7 @@ class Groups extends Controller
             return '__ungrouped__';
         }
 
-        if (strpos('options:alloptions:', $id) !== false) {
-            $id = str_replace('options:alloptions:', 'options:alloptions-', $id);
-        }
+        $id = preg_replace('/((?:^|:)\{?options\}?:alloptions):hash$/', '$1-hash', $id);
 
         return array_reverse(
             explode(':', $id)

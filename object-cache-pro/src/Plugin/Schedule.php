@@ -169,7 +169,7 @@ trait Schedule
         /**
          * Filter the maximum number of measurements to retrieve.
          *
-         * @param  int|null  $count  Whether the drop-in is up-to-date.
+         * @param  int|null  $count  The maximum number of measurements to retrieve.
          */
         $count = apply_filters('objectcache_analytics_snapshot_measurements', null);
 
@@ -190,7 +190,7 @@ trait Schedule
             'msCacheRatio' => $measurements->max('wp->msCacheRatio'),
         ];
 
-        $entries = ($hours * HOUR_IN_SECONDS) / ($interval / 60);
+        $entries = ($hours * HOUR_IN_SECONDS) / $interval;
         $snapshots = array_slice($snapshots, -$entries, null, true);
 
         update_site_option('objectcache_snapshots', $snapshots);

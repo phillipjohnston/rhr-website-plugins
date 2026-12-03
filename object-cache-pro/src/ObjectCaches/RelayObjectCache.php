@@ -62,7 +62,7 @@ class RelayObjectCache extends PhpRedisObjectCache
      */
     public function invalidated($event)
     {
-        $bits = explode(':', $event->key);
+        $bits = explode(':', preg_replace('/((?:^|:)\{?options\}?:alloptions):hash$/', '$1', $event->key));
 
         $this->deleteFromMemory(...array_reverse(array_splice($bits, -2)));
     }

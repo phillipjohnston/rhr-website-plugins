@@ -259,7 +259,7 @@ class ArrayObjectCache extends ObjectCache
     {
         $id = $this->id($key, $group);
 
-        return isset($this->cache[$group][$id]);
+        return $id !== false && array_key_exists($id, $this->cache[$group] ?? []);
     }
 
     /**

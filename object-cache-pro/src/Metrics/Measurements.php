@@ -124,11 +124,15 @@ class Measurements implements ArrayAccess, Countable, IteratorAggregate
      */
     public function latest(string $metric)
     {
-        foreach (array_reverse($this->items) as $item) {
-            if (! is_null($item->{$metric})) {
-                return $item->{$metric};
+        $latest = null;
+
+        foreach ($this->items as $item) {
+            if (! is_null($item->{$metric}) && (! $latest || $item->timestamp > $latest->timestamp)) {
+                $latest = $item;
             }
         }
+
+        return $latest ? $latest->{$metric} : null;
     }
 
     /**

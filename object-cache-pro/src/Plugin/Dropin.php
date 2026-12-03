@@ -81,6 +81,10 @@ trait Dropin
     {
         global $wp_filesystem;
 
+        if (! wp_is_file_mod_allowed('object_cache_dropin')) {
+            return false;
+        }
+
         if (! \WP_Filesystem()) {
             return false;
         }
@@ -165,6 +169,10 @@ trait Dropin
     {
         global $wp_filesystem;
 
+        if (! wp_is_file_mod_allowed('object_cache_dropin')) {
+            return false;
+        }
+
         if (! \WP_Filesystem()) {
             return false;
         }
@@ -194,11 +202,23 @@ trait Dropin
             return;
         }
 
-        if ($options['action'] !== 'update' || $options['type'] !== 'plugin') {
+        if (! in_array($options['action'], ['update', 'install']) || $options['type'] !== 'plugin') {
             return;
         }
 
-        if (! in_array($this->basename, $options['plugins'] ?? [])) {
+        $plugins = $options['action'] === 'install' && $upgrader instanceof \Plugin_Upgrader
+            ? [$upgrader->plugin_info()]
+            : $options['plugins'] ?? [$options['plugin'] ?? null];
+
+        if (! in_array($this->basename, $plugins)) {
+            return;
+        }
+
+        if (doing_action('wp_maybe_auto_update') && ! doing_action('automatic_updates_complete')) {
+            add_action('automatic_updates_complete', function () use ($upgrader, $options) {
+                $this->maybeUpdateDropin($upgrader, $options);
+            });
+
             return;
         }
 
@@ -210,7 +230,12 @@ trait Dropin
             return;
         }
 
-        if ($diagnostics->dropinIsUpToDate()) {
+        $dropin = get_plugin_data(\WP_CONTENT_DIR . '/object-cache.php', false, false);
+        $plugin = get_plugin_data(\RedisCachePro\Filename, false, false);
+
+        $upToDate = version_compare($dropin['Version'], $plugin['Version'], '>=');
+
+        if (apply_filters('objectcache_validate_dropin_version', $upToDate, $dropin, $plugin)) {
             return;
         }
 

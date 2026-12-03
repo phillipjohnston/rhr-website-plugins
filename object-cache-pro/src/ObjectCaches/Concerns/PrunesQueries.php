@@ -60,13 +60,16 @@ trait PrunesQueries
         $staleKeys = [];
 
         foreach ($lastChanged as $group => $timestamp) {
-            $timestamp = $this->parseQueryTimestamp($timestamp);
+            $lastChanged[$group] = $this->parseQueryTimestamp($timestamp) ?? (float) $timestamp;
         }
 
-        foreach ($this->connection->listKeys('*-queries:*') as $keys) {
+        $pattern = $this->isCluster ? '*-queries}:*' : '*-queries:*';
+        $pattern = $this->prefix ? "{$this->prefix}:{$pattern}" : $pattern;
+
+        foreach ($this->connection->listKeys($pattern) as $keys) {
             foreach ($keys as $key) {
                 $parts = array_reverse(explode(':', $key));
-                $group = $parts[1];
+                $group = trim($parts[1], '{}');
 
                 if (empty($lastChanged[$group])) {
                     continue;

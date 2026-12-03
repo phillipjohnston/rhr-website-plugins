@@ -179,7 +179,7 @@ class Analytics extends Controller
         $intervals = $wp_object_cache->measurements((string) $min, (string) $max)
             ->intervals($interval);
 
-        $range = array_slice(array_reverse(range($min, $max, $interval)), 0, 31, true);
+        $range = array_slice(array_reverse(range($min, $max, $interval)), 0, $per_page + 1, true);
 
         $collection = array_map(function ($timestamp) use ($intervals, $request) {
             return $this->prepare_item_for_response([
@@ -196,7 +196,9 @@ class Analytics extends Controller
                 }
 
                 foreach ($collection[$i][$metric] as $key => $value) {
-                    $collection[$i][$metric][$key] = $value - $collection[$i + 1][$metric][$key];
+                    $next = $collection[$i + 1][$metric][$key];
+
+                    $collection[$i][$metric][$key] = $value < $next ? null : $value - $next;
                 }
             }
         }

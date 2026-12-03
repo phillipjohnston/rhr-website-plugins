@@ -65,8 +65,8 @@ trait Transients
         $wpdb->query(
             $wpdb->prepare(
                 "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-                '_transient_%',
-                '_site_transient_%'
+                $wpdb->esc_like('_transient_') . '%',
+                $wpdb->esc_like('_site_transient_') . '%'
             )
         );
     }
@@ -83,7 +83,7 @@ trait Transients
         $wpdb->query(
             $wpdb->prepare(
                 "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s",
-                '_site_transient_%'
+                $wpdb->esc_like('_site_transient_') . '%'
             )
         );
     }
@@ -108,7 +108,7 @@ trait Transients
             $wpdb->query(
                 $wpdb->prepare(
                     "DELETE FROM {$prefix}options WHERE option_name LIKE %s",
-                    '_transient_%'
+                    $wpdb->esc_like('_transient_') . '%'
                 )
             );
         }

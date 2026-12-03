@@ -93,11 +93,14 @@ trait SentinelsConnection
     {
         $this->lastCommand = null;
 
-        $isReading = \in_array(\strtoupper($name), $this->readonly);
+        $command = \strtoupper($name);
+        $isReading = \in_array($command, $this->readonly);
 
-        // send `alloptions` read requests to the primary node
-        if ($isReading && \is_string($parameters[0] ?? null)) {
-            $isReading = \strpos($parameters[0], 'options:alloptions') === false;
+        if ($isReading) {
+            $isReading = ! \preg_match(
+                '/options:(all|not)options|objectcache:meta/',
+                \implode(' ', (array) ($parameters[0] ?? []))
+            );
         }
 
         $node = $isReading && ! empty($this->pool)
@@ -106,6 +109,10 @@ trait SentinelsConnection
 
         try {
             $result = $node->command($name, $parameters);
+
+            if ($command === 'MGET' && $result === false) {
+                throw new ConnectionException('Failed to execute MGET command');
+            }
 
             $this->lastCommand = $node->lastCommand;
 

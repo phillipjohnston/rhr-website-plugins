@@ -893,7 +893,7 @@ trait Health
         if ($version->isError()) {
             return [
                 'label' => 'Relay extension version is unsupported',
-                'description' => "<p>The installed Relay extension version ({$version->value}) is not too old and not supported.</p>",
+                'description' => "<p>The installed Relay extension version ({$version->value}) is too old and not supported.</p>",
                 'badge' => ['label' => 'Object Cache Pro', 'color' => 'red'],
                 'status' => 'critical',
                 'test' => 'objectcache_relay_version',
@@ -967,6 +967,10 @@ trait Health
     public function healthTestLicense()
     {
         check_ajax_referer('health-check-site-status');
+
+        if (! current_user_can('view_site_health_checks')) {
+            wp_send_json_error(null, 403);
+        }
 
         add_filter('http_request_timeout', function () {
             return 15;
@@ -1070,6 +1074,10 @@ trait Health
     {
         check_ajax_referer('health-check-site-status');
 
+        if (! current_user_can('view_site_health_checks')) {
+            wp_send_json_error(null, 403);
+        }
+
         $response = $this->request('test');
 
         if (is_wp_error($response)) {
@@ -1146,6 +1154,10 @@ trait Health
     public function healthTestFilesystem()
     {
         check_ajax_referer('health-check-site-status');
+
+        if (! current_user_can('view_site_health_checks')) {
+            wp_send_json_error(null, 403);
+        }
 
         $fs = $this->diagnostics()->filesystemAccess();
 

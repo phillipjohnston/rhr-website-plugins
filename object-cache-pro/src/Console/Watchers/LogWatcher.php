@@ -101,7 +101,7 @@ class LogWatcher extends Notify
             ? $this->defaultMetrics
             : $this->options['metrics'];
 
-        foreach ($this->measurements as $measurement) {
+        foreach (array_reverse($this->measurements->all()) as $measurement) {
             $message = [];
 
             if ($measurement->hostname) {

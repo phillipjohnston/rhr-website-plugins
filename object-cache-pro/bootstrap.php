@@ -88,9 +88,21 @@ if (! function_exists(__NAMESPACE__ . '\log')) :
      */
     function log($level, $message)
     {
-        $config = Configuration::safelyFrom(
-            defined('WP_REDIS_CONFIG') ? WP_REDIS_CONFIG : []
-        );
+        static $resolving = false;
+
+        if ($resolving) {
+            return;
+        }
+
+        $resolving = true;
+
+        try {
+            $config = Configuration::safelyFrom(
+                defined('WP_REDIS_CONFIG') ? WP_REDIS_CONFIG : []
+            );
+        } finally {
+            $resolving = false;
+        }
 
         if ($config->log_levels && ! \in_array($level, $config->log_levels)) {
             return;

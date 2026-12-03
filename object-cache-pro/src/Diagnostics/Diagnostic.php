@@ -310,7 +310,7 @@ class Diagnostic
     {
         $name = strtolower((string) $name);
 
-        if (! in_array($name, ['token', 'password', 'url', 'cluster', 'sentinels'])) {
+        if (! in_array($name, ['token', 'password', 'url', 'cluster', 'sentinels', 'servers', 'tls_options'])) {
             return $value;
         }
 
@@ -328,12 +328,28 @@ class Diagnostic
             case 'token':
                 return sprintf('••••••••%s', substr($value, -4));
             case 'url':
-                /** @var string|null $password */
-                $password = parse_url($value, PHP_URL_PASS);
+                $url = parse_url($value);
 
-                return str_replace((string) $password, '••••••••', $value);
+                if (! isset($url['host'])) {
+                    return preg_replace('~^((?:[^/]*//)?[^:/]*:)(?!//).*@~s', '$1••••••••@', (string) $value);
+                }
+
+                return str_replace((string) ($url['pass'] ?? ''), '••••••••', $value);
+            case 'tls_options':
+                $options = is_string($value) ? json_decode($value, true) : $value;
+
+                if (! is_array($options) || ! isset($options['passphrase'])) {
+                    return $value;
+                }
+
+                $options['passphrase'] = '••••••••';
+
+                return is_string($value)
+                    ? json_encode($options, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+                    : $options;
             case 'cluster':
             case 'sentinels':
+            case 'servers':
                 return is_string($value) ?
                     json_encode(
                         array_map(function ($url) {

@@ -56,8 +56,8 @@ trait SplitsAllOptionsIntoHash
     /**
      * Keeps the `alloptions` Redis hash in sync.
      *
-     * 1. All keys present in memory, but not in given data, will be deleted
-     * 2. All keys present in data, but not in memory, or with a different value will be set
+     * 1. All keys present in the hash, but not in given data, will be deleted
+     * 2. All keys present in data, but not in the hash, or with a different value will be set
      *
      * @param  string  $id
      * @param  mixed  $data
@@ -65,9 +65,9 @@ trait SplitsAllOptionsIntoHash
      */
     protected function syncAllOptions(string $id, $data): bool
     {
-        $runtimeCache = $this->hasInMemory($id, 'options')
+        $runtimeCache = $this->hasInMemory($id, 'options') && $this->connection->exists("{$id}:hash")
             ? $this->getFromMemory($id, 'options')
-            : [];
+            : ($this->connection->hgetall("{$id}:hash") ?: []);
 
         $removedOptions = array_keys(array_diff_key($runtimeCache, $data));
 
@@ -78,7 +78,7 @@ trait SplitsAllOptionsIntoHash
         }
 
         $changedOptions = array_filter($data, function ($value, $key) use ($runtimeCache) {
-            return ! array_key_exists($key, $runtimeCache) || $runtimeCache[$key] != $value;
+            return ! array_key_exists($key, $runtimeCache) || $runtimeCache[$key] !== $value;
         }, ARRAY_FILTER_USE_BOTH);
 
         if (! empty($changedOptions)) {

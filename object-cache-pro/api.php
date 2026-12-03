@@ -140,6 +140,8 @@ function wp_cache_init()
         }
 
         if ($config->debug || $config->strict) {
+            $wp_object_cache = new \RedisCachePro\ObjectCaches\ArrayObjectCache($config);
+
             \RedisCachePro\Exceptions\ExceptionHandler::render($config, $exception);
         }
 

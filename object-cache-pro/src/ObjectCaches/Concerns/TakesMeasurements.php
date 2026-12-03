@@ -162,7 +162,8 @@ trait TakesMeasurements
 
                 if (
                     $this->connection instanceof RelayConnection &&
-                    $this->connection->hasInMemoryCache()
+                    $this->connection->hasInMemoryCache() &&
+                    ! (defined('WP_CLI') && constant('WP_CLI'))
                 ) {
                     $measurement->relay = RelayMetrics::from($this->connection);
                 }
@@ -208,12 +209,10 @@ trait TakesMeasurements
 
             $this->metrics->write('read');
 
-            if (! isset($threshold[0])) {
-                return;
-            }
-
             $remaining = $this->withoutMutations(function () use ($id, $threshold) {
-                return $this->connection->zRank((string) $id, $threshold[0]);
+                return isset($threshold[0])
+                    ? $this->connection->zRank((string) $id, $threshold[0])
+                    : $this->connection->zCard((string) $id);
             });
 
             $this->metrics->write('read');

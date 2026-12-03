@@ -27,7 +27,8 @@ use RedisCachePro\Connectors\PhpRedisConnector;
  */
 class PhpRedisClusterConnection extends PhpRedisConnection
 {
-    use Concerns\ClusterConnection;
+    use Concerns\RedisCommands,
+        Concerns\ClusterConnection;
 
     /**
      * The Redis cluster instance.

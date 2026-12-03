@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace RedisCachePro\Connections;
 
 use Throwable;
+use RedisException;
 
 use RedisCachePro\Clients\ClientInterface;
 use RedisCachePro\Exceptions\ConnectionException;
@@ -97,6 +98,10 @@ abstract class Connection
                 'backtrace' => \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS),
             ]);
 
+            if ($this->isOutOfSync($exception)) {
+                $this->client->close(); // @phpstan-ignore-line
+            }
+
             throw ConnectionException::from($exception);
         }
 
@@ -152,6 +157,23 @@ abstract class Connection
         }
 
         return $cache[$command];
+    }
+
+    /**
+     * Whether the failed command left parts of its reply on the connection.
+     *
+     * PhpRedis keeps the connection open after these errors and the next command
+     * would read the remaining reply. Older versions are skipped, because they
+     * do not select the database again when reconnecting.
+     *
+     * @param  \Throwable  $exception
+     * @return bool
+     */
+    protected function isOutOfSync(Throwable $exception): bool
+    {
+        return $exception instanceof RedisException
+            && \preg_match('/^(socket|protocol) error/', $exception->getMessage())
+            && \version_compare((string) \phpversion('redis'), '6.0', '>=');
     }
 
     /**

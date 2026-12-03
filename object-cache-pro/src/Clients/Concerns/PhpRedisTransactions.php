@@ -84,7 +84,13 @@ trait PhpRedisTransactions
         } catch (Throwable $th) {
             throw $th;
         } finally {
-            if ($this->client->getMode() !== self::ATOMIC) {
+            try {
+                $mode = $this->client->getMode();
+            } catch (Throwable $th) {
+                $mode = self::ATOMIC;
+            }
+
+            if ($mode !== self::ATOMIC) {
                 $this->client->discard();
             }
         }

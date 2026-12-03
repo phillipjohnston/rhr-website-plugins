@@ -695,7 +695,7 @@ class Diagnostics implements ArrayAccess
         $policy = $this->maxMemoryPolicy();
         $diagnostic = Diagnostic::name('Eviction Policy');
 
-        if ($policy === 'noeviction' && ! $this->config->maxttl) {
+        if ($policy === 'noeviction') {
             return $diagnostic->error($policy);
         }
 

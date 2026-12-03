@@ -316,19 +316,23 @@ class AggregateWatcher extends Notify
     }
 
     /**
-     * @return int
+     * @return int|null
      */
     protected function getRedisHits()
     {
-        return (int) round($this->measurements->median('redis->hits'));
+        $median = $this->measurements->median('redis->hits');
+
+        return is_null($median) ? null : (int) round($median);
     }
 
     /**
-     * @return int
+     * @return int|null
      */
     protected function getRedisMisses()
     {
-        return (int) round($this->measurements->median('redis->misses'));
+        $median = $this->measurements->median('redis->misses');
+
+        return is_null($median) ? null : (int) round($median);
     }
 
     /**

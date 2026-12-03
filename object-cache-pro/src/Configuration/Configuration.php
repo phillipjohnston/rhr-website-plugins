@@ -1009,8 +1009,6 @@ final class Configuration
             throw new ConfigurationInvalidException('`host` must be a non-empty string');
         }
 
-        $host = \strtolower((string) $host);
-
         if (strpos($host, '://') !== false) {
             $this->setScheme((string) strstr($host, '://', true));
             $host = substr((string) strstr($host, '://'), 3);
@@ -1018,6 +1016,8 @@ final class Configuration
 
         if ($host[0] === '/') {
             $this->setScheme('unix');
+        } else {
+            $host = \strtolower($host);
         }
 
         $this->host = $host;
@@ -2022,9 +2022,10 @@ final class Configuration
     public static function parseUrl($url)
     {
         $components = \parse_url((string) $url);
+        $malformed = \sprintf('`url` is malformed and could not be parsed: `%s`', \preg_replace('~^((?:[^/]*//)?).*@~s', '$1', (string) $url));
 
         if (! \is_array($components)) {
-            throw new ConfigurationInvalidException("`url` is malformed and could not be parsed: `{$url}`");
+            throw new ConfigurationInvalidException($malformed);
         }
 
         if (! isset($components['host']) && isset($components['path'])) {
@@ -2033,7 +2034,7 @@ final class Configuration
         }
 
         if (empty($components['host'])) {
-            throw new ConfigurationInvalidException("`url` is malformed and could not be parsed: `{$url}`");
+            throw new ConfigurationInvalidException($malformed);
         }
 
         $components = \array_map('rawurldecode', $components); // @phpstan-ignore-line
@@ -2182,7 +2183,7 @@ final class Configuration
         };
 
         $formatter = static function ($name, $value) use ($encodeJson) {
-            if (in_array($name, ['cluster', 'sentinels', 'analytics', 'relay', 'tls_options'])) {
+            if (in_array($name, ['cluster', 'sentinels', 'servers', 'analytics', 'relay', 'tls_options'])) {
                 return [$name, $encodeJson($value)];
             }
 

@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'ithemes/ithemes-security-pro',
-        'pretty_version' => '10.0.5',
-        'version' => '10.0.5.0',
-        'reference' => 'eeacdf3f9d62648e495df52805228d5c8d8e6b7b',
+        'pretty_version' => '10.0.7',
+        'version' => '10.0.7.0',
+        'reference' => 'a5fae2ffed40708b3ea4e0a9cc137fc9041e9539',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -29,9 +29,9 @@
             'dev_requirement' => false,
         ),
         'ithemes/ithemes-security-pro' => array(
-            'pretty_version' => '10.0.5',
-            'version' => '10.0.5.0',
-            'reference' => 'eeacdf3f9d62648e495df52805228d5c8d8e6b7b',
+            'pretty_version' => '10.0.7',
+            'version' => '10.0.7.0',
+            'reference' => 'a5fae2ffed40708b3ea4e0a9cc137fc9041e9539',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

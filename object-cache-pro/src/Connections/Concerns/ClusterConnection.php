@@ -47,6 +47,38 @@ trait ClusterConnection
     }
 
     /**
+     * Run a command against Redis Cluster.
+     *
+     * @param  string  $name
+     * @param  array<mixed>  $parameters
+     * @return mixed
+     */
+    public function command(string $name, array $parameters = [])
+    {
+        $distributesReads = \strpos($this->config->cluster_failover, 'distribute') === 0
+            || ($this->config->cluster_distribution_strategy ?? 'none') !== 'none';
+
+        $readsFromPrimary = $distributesReads && \preg_match(
+            '/options}:(all|not)options|objectcache}:meta/',
+            \implode(' ', (array) ($parameters[0] ?? []))
+        );
+
+        if ($readsFromPrimary) {
+            try {
+                return $this->withoutFailover(function () use ($name, $parameters) {
+                    return parent::command($name, $parameters);
+                });
+            } catch (ConnectionException $exception) {
+                if (! \in_array(\strtoupper($name), $this->readonly)) {
+                    throw $exception;
+                }
+            }
+        }
+
+        return parent::command($name, $parameters);
+    }
+
+    /**
      * Yields all keys matching the given pattern.
      *
      * @param  string|null  $pattern
@@ -320,7 +352,11 @@ trait ClusterConnection
                     }
                 }
 
-                return array_values($log);
+                usort($log, static function ($a, $b) {
+                    return $b[1] <=> $a[1];
+                });
+
+                return isset($args[0]) && (int) $args[0] >= 0 ? array_slice($log, 0, (int) $args[0]) : $log;
             });
         }
 

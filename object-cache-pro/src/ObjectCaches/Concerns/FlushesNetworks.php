@@ -68,7 +68,7 @@ trait FlushesNetworks
         if ($network_flush === Configuration::NETWORK_FLUSH_GLOBAL) {
             array_push($patterns, ...array_map(function ($group) {
                 return $this->id('*', $group);
-            }, $this->globalGroups()));
+            }, array_values(array_diff($this->globalGroups(), ['']))));
         }
 
         $this->blogId = $originalBlogId;

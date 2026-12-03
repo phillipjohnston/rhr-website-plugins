@@ -48,9 +48,11 @@ trait ReplicatedConnection
 
         $isReading = \in_array(\strtoupper($name), $this->readonly);
 
-        // send `alloptions` read requests to the primary
-        if ($isReading && \is_string($parameters[0] ?? null)) {
-            $isReading = \strpos($parameters[0], 'options:alloptions') === false;
+        if ($isReading) {
+            $isReading = ! \preg_match(
+                '/options:(all|not)options|objectcache:meta/',
+                \implode(' ', (array) ($parameters[0] ?? []))
+            );
         }
 
         $node = $isReading

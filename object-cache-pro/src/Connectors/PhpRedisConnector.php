@@ -242,7 +242,7 @@ class PhpRedisConnector implements ConnectorInterface
                 $client = new PhpRedisCluster(function () use ($arguments) {
                     return new RedisCluster(...$arguments);
                 }, $config->tracer);
-            } catch (RedisClusterException $exception) {
+            } catch (RedisClusterException | RedisException $exception) {
                 if (++$attempt >= $config->retries) {
                     throw $exception;
                 }

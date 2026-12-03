@@ -2,6 +2,72 @@
 
 All notable changes to this project will be documented in this file.
 
+## v1.26.1 - 2026-10-30
+### Changed
+- Report `noeviction` as an error in diagnostics even when `maxttl` is set
+
+### Fixed
+- Fixed a PHP 8.6 deprecation when prefetching
+- Fixed prefetching of late-registered non-prefetchable groups
+- Fixed groups widget matching unrelated keys in rare scenarios
+- Fixed a rare fatal error when using `redis-error.php` drop-in
+- Escape the cache flush caller in the flush logs
+
+### Security
+- Prevent CSV injection via cache group names in groups widget downloads
+- Hide `tls_options` passphrase and passwords of malformed `url` values in diagnostics
+
+## v1.26.0 - 2026-10-26
+### Changed
+- Expire stored prefetches after 24 hours
+- Support Relay v0.60 and newer endpoint statistics
+- Prevent fatal errors while updating to 2.0 beta1
+- Support case-sensitive Unix socket paths
+- Show network site flushes in the flush log
+- Update drop-in during single plugin updates and uploads
+- Improved support for Relay without in-memory cache
+
+### Fixed
+- Improved handling of numeric group names
+- Fixed cache metadata being read from replicas
+- Fixed `queryttl` being ignored without `maxttl`
+- Fixed `maxttl` being ignored when setting multiple keys
+- Fixed stored `null` values being treated as cache misses in some scenarios
+- Fixed recursion when the configuration contains an unknown option
+- Fixed retention period for metrics snapshots and analytics not being pruned
+- Fixed multisite group flushes of numeric groups when the prefix ends with the blog ID
+- Fixed site flushes on multisite when `group_flush=full`
+- Fixed flushing a non-persistent group flushing the whole cache when `group_flush=full`
+- Fixed empty group names flushing every key in site flushes with `network_flush=global`
+- Fixed `groupflushlog` missing from the options REST API schema
+- Fixed drop-in actions ignoring file modification restrictions
+- Fixed `withoutTimeout()` not disabling the read timeout on Relay connections
+- Fixed bootstrap error details being shown on anonymous admin requests
+- Fixed transient cleanup deleting unrelated options
+- Fixed latency measurements ignoring credentials and scheme of `servers` URLs
+- Fixed `prune-queries` not deleting stale keys, ignoring the prefix and missing keys on clusters
+- Fixed analytics returning at most `30` intervals and negative counter deltas after a stats reset
+- Fixed fatal error when reading the last error reply on a replicated Relay connection
+- Fixed `wp_cache_delete_multiple()` not deleting the split `alloptions` hash
+- Fixed sorting in the command statistics and slow commands widgets
+- Fixed malformed CSV downloads in groups widget
+- Fixed cluster connections not being retried in rare scenarios
+- Fixed `wp redis cli` ignoring `tls_options`
+- Fixed `wp redis watch log|aggregate` edge cases
+
+### Security
+- Escape cache keys and group names in Tools widgets
+- Mask passwords in `servers` URLs in diagnostics
+- Require capability for async Site Health checks
+
+## v1.25.7 - 2026-10-15
+### Fixed
+- Fixed cache being flushed when its metadata could not be read
+- Fixed mismatched replies after PhpRedis read errors
+- Fixed Relay switching to database `0` after connection errors
+- Fixed `alloptions` and `notoptions` being read from replicas
+- Fixed several `split_alloptions` issues that could leave stale or incomplete options
+
 ## v1.25.6 - 2026-07-28
 ### Changed
 - Warn about using `WP_REDIS_DISABLED` in WP CLI
@@ -11,7 +77,7 @@ All notable changes to this project will be documented in this file.
 - Fixed metrics missing from `aggregate` and `digest` CLI watchers
 - Fixed malformed tags in health check `actions`
 - Fixed dashboard widget spacing and overflow
-- Fixed some commands from being routed to replicas when `cluster_failover=distribute*`
+- Fixed some commands being routed to replicas when `cluster_failover=distribute*`
 
 ## v1.25.5 - 2026-05-08
 ### Added
@@ -59,7 +125,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Avoid timeouts when flushing with `analytics.persist` enabled
-- Limit analytics persist size `memory_limit / 2` by default
+- Limit analytics persist size to `memory_limit / 2` by default
 - Retry failed read commands on primary node before switching Sentinels
 - Consider `*WithMeta()` calls read-only on replicated connections
 
@@ -144,8 +210,8 @@ All notable changes to this project will be documented in this file.
 - Added experimental support for Relay's adaptive cache
 - Added health, slowlog and command statistics widgets
 - Added `queryttl` configuration option (defaults to 24h)
-- Support calculating memory using in groups widget
-- Added `groups`, `slowlog`, `commands` and `prune-queries` CLI command
+- Support calculating memory usage in groups widget
+- Added `groups`, `slowlog`, `commands` and `prune-queries` CLI commands
 - Added `objectcache_flushlog_limit` filter
 
 ### Changed
@@ -168,7 +234,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - Fixed Batcache compatibility issue
-- Fixed Relay client access replicated and clustered connections
+- Fixed Relay client access on replicated and clustered connections
 
 ## v1.23.1 - 2025-03-17
 ### Changed
@@ -179,7 +245,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - Fixed undefined array key access
-- Fixed Dragonfly issues with lua scripts
+- Fixed Dragonfly issues with Lua scripts
 - Fixed strict types error when using `ZRANGE`
 
 ## v1.23.0 - 2025-03-13
@@ -203,7 +269,7 @@ All notable changes to this project will be documented in this file.
 - Fixed resetting log levels when `debug` mode is disabled
 - Prevent rare warnings in `connectToSentinels()`
 - Avoid undefined key notices in `RedisMetrics`
-- Avoid calling invalid calls to `flushBlog()`
+- Avoid invalid calls to `flushBlog()`
 
 ## v1.22.0 - 2025-01-23
 ### Added
@@ -211,7 +277,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Switch `group_flush` default value to `scan`
-- Swap all `error_log()` call for internal `log()` helper
+- Swap all `error_log()` calls for internal `log()` helper
 - Log all messages when `debug` mode is enabled
 - Improve performance of analytics API requests
 
@@ -332,14 +398,14 @@ All notable changes to this project will be documented in this file.
 - Improved `WP_Query::get_posts()` performance using `split_the_query`
 - Made Relay diagnostics more helpful
 - Renamed `relay-memory-active` to `relay-memory-used`
-- Not longer recommend disabling `prefetch` and `split_alloptions` when using Relay
+- No longer recommend disabling `prefetch` and `split_alloptions` when using Relay
 
 ### Fixed
 - Display Relay's memory consumption more accurately
-- Improve handling non-fatal `MGET` failures
+- Improve handling of non-fatal `MGET` failures
 - Prevent `wp_cache_init()` initializing twice
 - Avoid rare fatal error when parsing JSON responses
-- Avoid confusing hiredis error message Relay connection times out
+- Avoid confusing hiredis error message when the Relay connection times out
 - Avoid fatal error when `gmt_offset` is not valid
 
 ## v1.18.2 - 2023-04-04
@@ -364,7 +430,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - Fixed cache timing metric
 - Fixed widget flush button label on multisite
-- Fixed flushing groups that end with blog id on multisite
+- Fixed flushing groups that end with blog ID on multisite
 
 ## v1.18.0 - 2023-02-20
 ### Added
@@ -375,7 +441,7 @@ All notable changes to this project will be documented in this file.
 - Made cache key generation slightly faster
 - Enable flush logging by default
 - Log `warning` level by default
-- Execute not split `alloptions` reads on primary node
+- Execute reads of unsplit `alloptions` on primary node
 - Refactored object cache metrics to use new `ObjectCacheMetrics`
 - Enabled flush logging when `save_commands` is set
 - Disabled command logging entirely unless `save_commands` is set
@@ -393,7 +459,7 @@ All notable changes to this project will be documented in this file.
 ## v1.17.1 - 2023-01-28
 ### Changed
 - Switched to faster Zstandard compression level
-- Handle non `int|string` cache keys stricter and more gracefully
+- Handle cache keys other than `int|string` more strictly and gracefully
 - Throw exception for invalid cache keys when `debug` option is enabled
 - Don't let the perflab plugin hijack the object cache drop-in
 - Defer registering `wp redis` CLI command
@@ -406,7 +472,7 @@ All notable changes to this project will be documented in this file.
 
 ## v1.17.0 - 2022-11-23
 ### Added
-- Added support replicated and sentinel Relay connections
+- Added support for replicated and Sentinel Relay connections
 - Added `group_flush` configuration option supporting `keys` (new faster default), `scan` (previous default) and `incremental` (enormous datasets)
 - Added `tracer` configuration option supporting `new-relic` and global `open-telemetry` tracer providers
 - Support `network_flush` option when using Redis Cluster
@@ -536,7 +602,7 @@ All notable changes to this project will be documented in this file.
 - Improved retry/backoff support for Relay connections
 - Support Relay event listeners for WordPress 6.0 `*_multiple()` methods
 - Renamed `default` backoff to `smart`
-- Only calculate cache size when needed and do so more memory-friendly
+- Only calculate cache size when needed and do so with lower memory usage
 
 ### Fixed
 - Fixed handling invalid cache keys
@@ -548,7 +614,7 @@ All notable changes to this project will be documented in this file.
 - Prevent rare analytics restore failure
 - Fixed up `PhpRedisReplicatedConnection` logic for `multi()` and `flushdb()` calls
 - Import missing exception in `Configuration\Concerns\Sentinel` trait
-- Fixed return value of `Updates::setUpPluginInfo()` when error occurred
+- Fixed return value of `Updates::setUpPluginInfo()` when an error occurred
 - Drop `mixed` type in `PhpRedisClusterConnection::scanNode()`
 - Prevent loading plugin more than once
 - Don't hijack `action` parameter on dashboards
@@ -583,7 +649,7 @@ All notable changes to this project will be documented in this file.
 
 ## v1.15.0 - 2022-06-10
 
-This releases introduces a settings page to keep an eye on cache analytics, manage plugin updates and use diagnostic tools.
+This release introduces a settings page to keep an eye on cache analytics, manage plugin updates and use diagnostic tools.
 
 ### Added
 - Added analytics charts under _Settings > Object Cache_
@@ -605,7 +671,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - ⚠️ Require Relay v0.4.0
 - ⚠️ Added `flush_runtime()` to `ObjectCacheInterface`
 - ⚠️ Added `add_multiple()`, `set_multiple()` and `delete_multiple()` to `ObjectCacheInterface`
-- ⚠️ Added `connectToSentinels()` and `connectToReplicatedServers()` `ConnectionInterface`
+- ⚠️ Added `connectToSentinels()` and `connectToReplicatedServers()` to `ConnectionInterface`
 - Use group name as hash slot on cluster connections
 - Deprecated `flushMemory()` in favor of `flushRuntime()` for naming consistency
 - Redirect to settings after activation
@@ -628,7 +694,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - Fixed instantiating configuration without valid client extension present
 - Avoid fatal error in `CommandsCollector` when no connection is established
 - Show `rawCommand()` calls as actual commands in Query Monitor
-- Various other bug fixes small additions and improvements
+- Various other bug fixes, small additions and improvements
 - Fixed selecting non-zero databases in `wp redis cli`
 - Fixed rare rendering issue with `wp redis watch digest`
 - Fixed normalization of IDNs
@@ -652,7 +718,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - ⚠️ Renamed `SplitsAllOptions` trait to `SplitsAllOptionsIntoHash`
 
 ### Fixed
-- Fixed support of older Query Monitor versions
+- Fixed support for older Query Monitor versions
 - Added missing `retries` and `backoff` to diagnostics
 - Avoid rare error in `Connection::ioWait()`
 - Avoid rare `TypeError` in `Diagnostics`
@@ -664,7 +730,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 
 ### Changed
 - Use `QM_VERSION` to detect Query Monitor version
-- Convert logged commands names to uppercase
+- Convert logged command names to uppercase
 - Avoid log spam when calling Relay's `socketId()`, `socketKey()` or `license()`
 - Make `isMustUse()` and `usingVCS()` helpers static
 - Ignore all connection methods in Query Monitor backtraces
@@ -712,7 +778,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - Show license state in Query Monitor and diagnostics
 - Collect Relay key counts in metrics
 - Bump Relay requirement to v0.2.2
-- Memorize `Relay::stats()` calls
+- Memoize `Relay::stats()` calls
 
 ### Fixed
 - Several PHP 8.1 compatibility fixes
@@ -737,7 +803,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - Added `Plugin::flush()` helper
 - Added several `Diagnostic` helper methods
 - Display Relay cache size in dashboard widget
-- Track reads, writes, hits and misses counts
+- Track read, write, hit and miss counts
 - Added cluster support to `wp redis cli`
 - Allow clusters to be flushed asynchronously
 - Added backbone for analytics and `wp redis watch` command with 3 watcher types
@@ -745,8 +811,8 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 
 ### Changed
 - ⚠️ Changed dashboard widget identifier to `dashboard_objectcache`
-- Deprecated `$GLOBALS['RedisCachePro']`, use to `$GLOBALS['ObjectCachePro']` instead
-- Deprecated `rediscache_manage` capability, use to `objectcache_manage` instead
+- Deprecated `$GLOBALS['RedisCachePro']`, use `$GLOBALS['ObjectCachePro']` instead
+- Deprecated `rediscache_manage` capability, use `objectcache_manage` instead
 - Deprecated `rediscache_validate_dropin` filter, use `objectcache_validate_dropin` instead
 - Deprecated `rediscache_validate_dropin_version` filter, use `objectcache_validate_dropin_version` instead
 - Deprecated `rediscache_check_filesystem` filter, use `objectcache_check_filesystem` instead
@@ -754,7 +820,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - Always use asynchronous flushing with Relay
 - Flush the cache when calling `wp redis enable` and `wp redis disable`, unless `--skip-flush` is passed
 - Don't `EXPIRE` the `alloptions` hash map
-- Memorize `PING` and `INFO` results when feasible
+- Memoize `PING` and `INFO` results when feasible
 - Register shutdown function to close cache in `wp_cache_init()`
 - Store prefetches when closing cache
 - Only log incompatible key prefetch warnings in `debug` mode
@@ -762,7 +828,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - Simplified Debug Bar integration
 - Moved CLI commands into `Console` namespace
 - Boot connector when setting client in the configuration, not in `wp_cache_init()`
-- Improved error messages when checking of compression/serializer in configuration
+- Improved error messages when checking compression/serializer in configuration
 - Use SPL autoload function in `bootstrap.php`
 - Increased priority of dashboard widget
 - Set default `timeout` and `read_timeout` to `5` seconds
@@ -892,7 +958,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - Speed up command execution when using replication
 - Improved parameter formatting in Query Monitor
 - Attach backtrace as array along with backtrace summary to log messages
-- Moved runtime cache helpers from to `ObjectCache` class
+- Moved runtime cache helpers to `ObjectCache` class
 
 ### Fixed
 - Fixed updating split `alloptions` hash options with equivalent values
@@ -970,7 +1036,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 
 ### Fixed
 - Fixed getting multiple numeric keys in `ArrayObjectCache`
-- Fixed setting `port`, `database`, `maxttl` and `retry_interval` as numeric string
+- Fixed setting `port`, `database`, `maxttl` and `retry_interval` as numeric strings
 
 ## v1.8.2 - 2020-08-11
 ### Changed
@@ -1025,7 +1091,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 ### Changed
 - Minor dashboard widget improvements
 - Minor Query Monitor extension improvements
-- Cleanup plugin options upon deactivation
+- Clean up plugin options upon deactivation
 - Disable FOSS version when activating plugin to avoid confusion
 
 ### Fixed
@@ -1034,10 +1100,10 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 
 ## v1.7.1 - 2020-06-08
 ### Fixed
-- Always send `setOption()` values as string
+- Always send `setOption()` values as strings
 - Fixed Query Monitor panels not showing up for some setups
 - Fixed `ArrayObjectCache` fallback instantiation in `wp_cache_init()`
-- Format all commands parameters using `json_encode()` in Query Monitor panel
+- Format all command parameters using `json_encode()` in Query Monitor panel
 
 ## v1.7.0 - 2020-05-30
 ### Added
@@ -1080,7 +1146,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 - Initialize plugin after all plugins have been loaded
 - Improved the plugin version and basename detection
 - Improved muting the `wp redis cli` auth warning
-- Don't require setting `port` when connecting to a unix socket
+- Don't require setting `port` when connecting to a Unix socket
 - Validate config connection information before connecting
 - Always inline widget styles (1015 bytes)
 - Always inject plugin details into `update_plugins` transient
@@ -1150,7 +1216,7 @@ This releases introduces a settings page to keep an eye on cache analytics, mana
 ### Fixed
 - Fixed duplicate prefix when using cluster
 - Fixed undefined index notices in `Licensing`
-- Fixed a issue when loading widget styles as must-use plugin
+- Fixed an issue when loading widget styles as must-use plugin
 - Resolved minor spelling mistakes
 
 ## v1.2.0 - 2019-11-29

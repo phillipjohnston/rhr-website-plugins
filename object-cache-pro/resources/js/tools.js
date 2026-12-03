@@ -9,6 +9,13 @@ window.addEventListener('load', function () {
 });
 
 jQuery.extend(window.objectcache, {
+    escapeHtml: function (text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    },
+
     latency: {
         init: function () {
             this.fetchData();
@@ -100,11 +107,16 @@ jQuery.extend(window.objectcache, {
             var downloadButton = widget.querySelector('.button[data-download-target]');
 
             downloadButton.addEventListener('click', function (event) {
-                var groups = widget.querySelector(event.target.dataset.downloadTarget);
+                var rows = widget.querySelectorAll(event.target.dataset.downloadTarget + ' tr[data-keys]');
                 var hostname = window.location.hostname.replace('.', '-');
 
-                if (groups) {
-                    var data = groups.innerText.replace(/ *\t/g, ',');
+                if (rows.length) {
+                    var data = Array.prototype.map.call(rows, function (row) {
+                        var group = '"' + row.querySelector('td').dataset.group.replace(/^(?:[\t\r\n]|[\s\x00-\x1f\x7f-\x9f\xad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\ufffc]*[=+\-@\uff1d\uff0b\uff0d\uff20])/, "'$&").replace(/"/g, '""') + '"';
+
+                        return [group].concat(row.dataset.bytes ? [row.dataset.bytes] : [], row.dataset.keys).join(',');
+                    }).join('\r\n');
+
                     var anchor = window.document.createElement('a');
                     anchor.href = window.URL.createObjectURL(new Blob([data], { type: 'text/plain' }));
                     anchor.download = 'cache-groups-' + hostname + '.csv';
@@ -166,12 +178,7 @@ jQuery.extend(window.objectcache, {
                     var table = document.createElement('table');
                     container.prepend(table);
 
-                    var escapeHtml = function (text) {
-                        var div = document.createElement('div');
-                        div.innerText = text;
-
-                        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-                    };
+                    var escapeHtml = window.objectcache.escapeHtml;
 
                     var formatNumber = function (number) {
                         return new Intl.NumberFormat('en-US').format(number);
@@ -195,8 +202,12 @@ jQuery.extend(window.objectcache, {
                         data.forEach(function (item) {
                             var title = formatNumber(item.keys) + ' objects found in `' + escapeHtml(item.group) + '` cache group';
 
-                            content += '<tr title="' + title + '">';
-                            content += '  <td data-group="' + item.group + '">';
+                            content += '<tr title="' + title + '" data-keys="' + escapeHtml(item.keys) + '"';
+                            if (checkbox && checkbox.checked) {
+                                content += ' data-bytes="' + escapeHtml(item.bytes) + '"';
+                            }
+                            content += '>';
+                            content += '  <td data-group="' + escapeHtml(item.group) + '">';
                             content += '    <span class="group-name">' + escapeHtml(item.group) + '</span>';
                             content += '    <button class="objectcache:flush-group button-link">Flush</button>';
                             content += '  </td>';
@@ -428,6 +439,10 @@ jQuery.extend(window.objectcache, {
                     }
                 }
             });
+
+            document.querySelector(
+                '.objectcache\\:commands-widget'
+            )?.addEventListener('click', window.objectcache.commands.sort);
         },
 
         reset: function () {
@@ -505,10 +520,12 @@ jQuery.extend(window.objectcache, {
 
                     if (data.length > 0) {
                         data.forEach(function (item) {
+                            var key = window.objectcache.escapeHtml(item.key);
+
                             content += '<details>';
                             content += '  <summary>';
                             content += '    <span class="dashicons dashicons-arrow-right-alt2"></span>';
-                            content += '    <code title="' + item.key + '">' + item.key + '</code>';
+                            content += '    <code title="' + key + '">' + key + '</code>';
                             content += '    <time title="Reads/Writes ratio">1:' + Math.min(Math.round(item.ratio), 1000) + '</time>';
                             content += '  </summary>';
                             content += '  <ul>';

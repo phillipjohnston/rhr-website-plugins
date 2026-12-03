@@ -91,6 +91,8 @@ trait PrefetchesKeys
             }
 
             if (is_array($value) || is_object($value)) {
+                $value = (array) $value;
+
                 array_walk_recursive($value, function ($item) use ($key, $group) {
                     if ($item instanceof __PHP_Incomplete_Class) {
                         $this->undoPrefetch((string) $key, $group);
@@ -142,14 +144,14 @@ trait PrefetchesKeys
         // don't prefetch `alloptions` when using hashes
         if ($this->config->split_alloptions) {
             foreach ($prefetch['options'] ?? [] as $i => $key) {
-                if (\strpos((string) $key, 'alloptions') !== false) {
+                if ($key === 'alloptions') {
                     unset($prefetch['options'][$i]);
                 }
             }
         }
 
         if (! empty($prefetch)) {
-            $this->set($this->prefetchRequestHash(), $prefetch, 'prefetches');
+            $this->set($this->prefetchRequestHash(), $prefetch, 'prefetches', 86400);
         }
     }
 
