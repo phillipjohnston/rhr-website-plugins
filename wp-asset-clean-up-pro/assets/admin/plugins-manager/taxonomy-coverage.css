@@ -1,0 +1,15 @@
+.wpacu_plugin_unload_via_tax_term_select_wrap .wpacu-taxonomy-coverage-notice,
+.wpacu_plugin_load_via_tax_term_select_wrap .wpacu-taxonomy-coverage-notice {
+  box-sizing: border-box;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #d5e2e8;
+  border-left: 3px solid #8aaab9;
+  border-radius: 4px;
+  background: #f4f8fa;
+  color: #465963;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: break-word;
+}

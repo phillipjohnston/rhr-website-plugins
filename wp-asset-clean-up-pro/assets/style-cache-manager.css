@@ -1,0 +1,63 @@
+#wpacu-main-loading-spinner {
+  position: fixed;
+  width: 100vw;
+  /* 100% of the viewport width */
+  height: 100vh;
+  /* 100% of the viewport height */
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.8);
+  z-index: 1000000;
+  /*
+  &::after {
+    content:'';
+    display: block;
+    position: fixed;
+    width: 180px;
+    height: 40px;
+    left: calc(50% - 90px); // width / 2
+    top: calc(50% - 40px); // height / 2
+
+    background: url('icons/loader-horizontal.svg') no-repeat center;
+  }
+  */
+}
+
+#wpacu-main-loading-spinner-content {
+  position: fixed;
+  background: white;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 18px;
+  line-height: 26px;
+  white-space: normal;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  padding: 15px 25px;
+  border: 1px solid rgba(116, 119, 123, 0.5);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 5px;
+}
+#wpacu-main-loading-spinner-content > div {
+  margin: 0 auto;
+  text-align: center;
+}
+#wpacu-main-loading-spinner-content > div > img {
+  margin: 0 auto;
+}
+
+#wpacu-main-loading-spinner-text {
+  color: #004567;
+  font-weight: 400;
+  margin: 8px 0 0;
+}
+
+#wpacu-main-loading-spinner.wpacu_hide,
+#wpacu-main-loading-spinner .wpacu_hide {
+  display: none !important;
+}

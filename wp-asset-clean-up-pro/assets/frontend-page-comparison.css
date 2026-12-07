@@ -1,0 +1,42 @@
+.wpacu-load-comparison {
+    box-sizing:border-box; width:100%; margin:16px 0 22px; padding:18px 20px;
+    color:#243e4b; background:#fff; border:1px solid #d6e1e6; border-radius:10px;
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.wpacu-load-comparison h2 { margin:0; font-size:18px; }
+.wpacu-load-comparison p { margin:6px 0; color:#526875; }
+.wpacu-load-comparison [hidden] { display:none; }
+.wpacu-load-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:24px 16px; margin:24px 0 12px; }
+.wpacu-load-card { padding:0 16px 14px; background:#f6f9fa; border:1px solid #d6e1e6; border-radius:8px; min-width:0; }
+.wpacu-load-card h3 {
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px;
+    box-sizing:border-box; width:fit-content; max-width:100%;
+    margin:0; padding:5px 10px; transform:translateY(-50%); border-radius:5px;
+    color:white; background:#435d69; font-size:12px;
+}
+.wpacu-load-card.is-after h3 { background:#176769; }
+.wpacu-load-card h3 time { color:inherit; font-weight:300; }
+.wpacu-load-card h3 time::before {
+    content:""; display:inline-block; width:4px; height:4px; margin-inline-end:8px;
+    vertical-align:.2em; border-radius:50%; background:currentColor;
+    box-shadow:0 0 3px rgba(255,255,255,.7);
+}
+.wpacu-load-card dt { color:#526875; font-size:12px; }
+.wpacu-load-card dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:12px; margin:0; }
+.wpacu-load-card dd { margin:3px 0 0; font-size:17px; font-weight:650; }
+.wpacu-load-card .wpacu-load-fraction { font-size:.8em; font-weight:550; line-height:0; vertical-align:.3em; }
+.wpacu-load-card small { display:block; font-size:12px; font-weight:500; }
+.wpacu-load-card small .wpacu-load-fraction { font-weight:400; }
+.wpacu-load-card .is-lower {
+    width:fit-content;
+    margin-top:3px;
+    padding:1px 5px;
+    border:1px solid #cde4d6;
+    border-radius:4px;
+    background:#eaf5ef;
+    color:#216848;
+}
+.wpacu-load-card .is-higher { color:#914b26; }
+.wpacu-load-comparison summary { cursor:pointer; }
+.wpacu-load-comparison .wpacu-load-next { margin-top:14px; border-top:1px solid #d6e1e6; padding-top:12px; }
+.wpacu-load-next button { padding:3px 6px; border:0; background:transparent; color:#006584; text-decoration:underline; cursor:pointer; }

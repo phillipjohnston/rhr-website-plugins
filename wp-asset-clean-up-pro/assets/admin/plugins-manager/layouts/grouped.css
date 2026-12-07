@@ -1,0 +1,264 @@
+@charset "UTF-8";
+/*
+ * Asset CleanUp Pro — Plugins Manager — Front-end Layout: Grouped Sections
+ *
+ * Build target:
+ *   assets/admin/plugins-manager/layouts/grouped.css
+ *
+ * Scope contract:
+ *   #wpacu-plugins-load-manager-wrap[data-wpacu-layout="grouped"]
+ */
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] {
+  --wpacu-pm-grouped-heading: #17333f;
+  --wpacu-pm-grouped-brand: #004567;
+  --wpacu-pm-grouped-border: #dcdcde;
+  --wpacu-pm-grouped-unload: #b32d2e;
+  --wpacu-pm-grouped-load: #168545;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] table td.wpacu_plugin_icon {
+  padding-top: 14px;
+  vertical-align: top;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] table td.wpacu_plugin_details {
+  padding: 12px 14px 14px 8px;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] table td.wpacu_plugin_details .wpacu_plugin_title {
+  color: #1d2327;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] table td.wpacu_plugin_details .wpacu_plugin_path {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: 2px;
+  color: #7a7f85;
+  font-size: 11px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_unload_rules_options_wrap,
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_load_exception_options_wrap {
+  width: auto;
+  padding: 0;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_load_exception_options_wrap {
+  margin-top: 9px;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rules_wrap {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rules_wrap > fieldset.wpacu_plugin_rules_main_fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0 !important;
+  border: 1px solid #ccd2d5;
+  border-radius: 7px;
+  background: #ffffff !important;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rules_wrap > fieldset.wpacu_plugin_rules_main_fieldset > legend.wpacu_plugin_rules_main_legend {
+  display: table;
+  width: auto;
+  margin: 0 0 4px 12px;
+  padding: 7px 10px;
+  border: 1px solid #ccd2d5;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #2c3338;
+  font-size: 13px;
+  font-weight: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_unload_rules_options_wrap .wpacu_plugin_rules_main_legend {
+  border-top: 3px solid var(--wpacu-pm-grouped-brand) !important;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_load_exception_options_wrap .wpacu_plugin_rules_main_legend {
+  border-top: 3px solid var(--wpacu-pm-grouped-load) !important;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rule_groups {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 9px 13px 13px;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] fieldset.wpacu_plugin_rule_group {
+  display: block;
+  clear: both;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0 0 13px;
+  padding: 7px 10px 9px !important;
+  border: 1px solid var(--wpacu-pm-grouped-border) !important;
+  border-radius: 6px;
+  background: #fbfcfc !important;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] fieldset.wpacu_plugin_rule_group:first-child {
+  width: fit-content;
+  min-width: 360px;
+  max-width: 100%;
+  background: #f7fbfc !important;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] fieldset.wpacu_plugin_rule_group:last-child {
+  margin-bottom: 0;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] fieldset.wpacu_plugin_rule_group > legend.wpacu_plugin_rule_group_legend {
+  width: auto;
+  margin: 0;
+  padding: 0 6px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent;
+  color: var(--wpacu-pm-grouped-brand);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu-pm-grouped-site-note {
+  margin: 7px 0 0;
+  padding: 7px 9px;
+  border-left: 3px solid #008f9d;
+  background: #f2fbfc;
+  color: #40545e;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rule_group_help {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  color: #646970;
+  font-size: 16px;
+  line-height: 16px;
+  vertical-align: -2px;
+  cursor: help;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rule_group_help:hover,
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rule_group_help:focus {
+  color: var(--wpacu-pm-grouped-brand);
+  outline: none;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rule_group_help::after {
+  position: absolute;
+  z-index: 100000;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: 320px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: #1d2327;
+  color: #ffffff;
+  content: attr(data-wpacu-tooltip);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rule_group_help:hover::after,
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_rule_group_help:focus::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped {
+  display: block;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item {
+  display: inline-block !important;
+  float: none !important;
+  box-sizing: border-box;
+  max-width: 100%;
+  width: auto;
+  margin: 2px 24px 2px 0 !important;
+  padding: 0;
+  vertical-align: top;
+  line-height: 30px;
+  white-space: normal;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item:last-child {
+  margin-right: 0 !important;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item > label,
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item .wpacu-specific-author-archive-rule-controls > label {
+  display: inline-block;
+  vertical-align: top;
+  line-height: 30px;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item > div:not(.wpacu-specific-author-archive-rule-controls),
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item .wpacu-specific-author-archive-rule-controls > div {
+  display: block;
+  margin-top: 4px;
+  line-height: normal;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item p {
+  line-height: 1.45;
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_unload_rules_options_wrap input.wpacu_plugin_unload_rule_input:checked {
+  border-color: var(--wpacu-pm-grouped-unload);
+  background: var(--wpacu-pm-grouped-unload);
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu_plugin_load_exception_options_wrap input.wpacu_plugin_load_rule_input:checked {
+  border-color: var(--wpacu-pm-grouped-load);
+  background: var(--wpacu-pm-grouped-load);
+}
+
+#wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] .wpacu-pm-save-dock--grouped {
+  border-top: 3px solid var(--wpacu-pm-grouped-brand);
+}
+
+@media screen and (max-width: 782px) {
+  #wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] fieldset.wpacu_plugin_rule_group:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #wpacu-plugins-load-manager-wrap[data-wpacu-layout=grouped] ul.wpacu_plugin_rules.wpacu_plugin_rules_grouped > li.wpacu_plugin_rule_item {
+    display: block !important;
+    margin-right: 0 !important;
+  }
+}
