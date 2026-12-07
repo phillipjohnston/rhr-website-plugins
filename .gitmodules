@@ -9,3 +9,7 @@
 	path = ea-contact-form
 	url = git@github.com:phillipjohnston/wp-contact-form.git
 	branch = main
+[submodule "ea-sitemaps"]
+	path = ea-sitemaps
+	url = git@github.com:phillipjohnston/wp-sitemaps.git
+	branch = main
