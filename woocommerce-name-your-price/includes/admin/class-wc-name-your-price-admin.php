@@ -7,7 +7,7 @@
  * @class   WC_Name_Your_Price_Admin
  * @package WooCommerce Name Your Price/Admin
  * @since   1.0.0
- * @version 3.5.11
+ * @version 4.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,13 +18,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * WC_Name_Your_Price_Admin class.
  */
 class WC_Name_Your_Price_Admin {
-
-	/**
-	 * Deprecated 2.7.0, use WC_Name_Your_Price_Helpers::get_simple_supported_types()
-	 *
-	 * @var $simple_supported_types
-	 */
-	public static $simple_supported_types = array( 'simple', 'subscription', 'bundle', 'composite', 'deposit', 'mix-and-match' );
 
 	/**
 	 * Bootstraps the class and hooks required actions & filters.
@@ -38,6 +31,9 @@ class WC_Name_Your_Price_Admin {
 
 		// Settings Link for Plugin page.
 		add_filter( 'plugin_action_links_' . plugin_basename( WC_NYP_PLUGIN_FILE ), array( __CLASS__, 'add_action_link' ), 10, 2 );
+
+		// Translate link to Plugin page.
+		add_filter( 'plugin_row_meta', array( __CLASS__, 'add_row_meta' ), 10, 2 );
 
 		// Admin Scripts.
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'meta_box_script' ), 20 );
@@ -61,7 +57,6 @@ class WC_Name_Your_Price_Admin {
 
 		// Admin Settings via settings API.
 		add_filter( 'woocommerce_get_settings_pages', array( __CLASS__, 'add_settings_page' ) );
-
 	}
 
 	/**
@@ -88,7 +83,6 @@ class WC_Name_Your_Price_Admin {
 		// Product Import/Export.
 		include_once __DIR__ . '/export/class-wc-nyp-product-export.php';
 		include_once __DIR__ . '/import/class-wc-nyp-product-import.php';
-
 	}
 
 	/**
@@ -108,7 +102,25 @@ class WC_Name_Your_Price_Admin {
 	public static function add_action_link( $links ) {
 		$settings_link = '<a href="' . admin_url( 'admin.php?page=wc-settings&tab=nyp' ) . '" title="' . esc_html__( 'Go to the settings page', 'wc_name_your_price' ) . '">' . esc_html__( 'Settings', 'wc_name_your_price' ) . '</a>';
 		return array_merge( (array) $settings_link, $links );
+	}
 
+	/**
+	 * Add a link to the translation site in the plugin's row on the Plugins screen.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param string[] $links The plugin's row meta links.
+	 * @param string   $file  Path to the plugin file, relative to the plugins directory.
+	 * @return string[]
+	 */
+	public static function add_row_meta( $links, $file ) {
+		if ( plugin_basename( WC_NYP_PLUGIN_FILE ) !== $file ) {
+			return $links;
+		}
+
+		$links['translate'] = '<a href="' . esc_url( WC_Name_Your_Price()->get_resource_url( 'translation' ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Translate', 'wc_name_your_price' ) . '</a>';
+
+		return $links;
 	}
 
 	/**
@@ -121,7 +133,6 @@ class WC_Name_Your_Price_Admin {
 	 * Javascript to handle the NYP metabox options
 	 *
 	 * @param string $hook
-	 * @return void
 	 * @since 1.0
 	 */
 	public static function meta_box_script( $hook ) {
@@ -140,9 +151,19 @@ class WC_Name_Your_Price_Admin {
 		// Enqueue and localize.
 		$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
 
+		$style_path = '/assets/css/admin/name-your-price-product-metabox' . $suffix . '.css';
+
+		wp_enqueue_style( 'wc_nyp_metabox', WC_Name_Your_Price()->plugin_url() . $style_path, array( 'woocommerce_admin_styles' ), WC_Name_Your_Price()->get_file_version( WC_Name_Your_Price()->plugin_path() . $style_path ) );
+		wp_style_add_data( 'wc_nyp_metabox', 'rtl', 'replace' );
+
+		// RTL minified stylesheet fix.
+		if ( $suffix ) {
+			wp_style_add_data( 'wc_nyp_metabox', 'suffix', '.min' );
+		}
+
 		$script_path = '/assets/js/admin/nyp-metabox' . $suffix . '.js';
 
-		wp_enqueue_script( 'woocommerce_nyp_metabox', WC_Name_Your_Price()->plugin_url() . $script_path, array( 'jquery' ), WC_Name_Your_Price()->get_file_version( WC_Name_Your_Price()->plugin_path() . $script_path ), true );
+		wp_enqueue_script( 'woocommerce_nyp_metabox', WC_Name_Your_Price()->plugin_url() . $script_path, array( 'jquery', 'wp-util', 'jquery-ui-sortable' ), WC_Name_Your_Price()->get_file_version( WC_Name_Your_Price()->plugin_path() . $script_path ), true );
 
 		$strings = array(
 			'enter_value'    => __( 'Enter a value', 'wc_name_your_price' ),
@@ -151,8 +172,9 @@ class WC_Name_Your_Price_Admin {
 			'variable_types' => WC_Name_Your_Price_Helpers::get_variable_supported_types(),
 		);
 
-		wp_localize_script( 'woocommerce_nyp_metabox', 'woocommerce_nyp_metabox', $strings );
+		$strings = apply_filters( 'woocommerce_nyp_metabox_strings', $strings );
 
+		wp_localize_script( 'woocommerce_nyp_metabox', 'woocommerce_nyp_metabox', $strings );
 	}
 
 	/**
@@ -180,33 +202,32 @@ class WC_Name_Your_Price_Admin {
 				'title'   => __( 'Name Your Price', 'wc_name_your_price' ),
 				'content' =>
 
-							  '<h4>' . __( 'Name Your Price', 'wc_name_your_price' ) . '</h4>' .
+								'<h4>' . __( 'Name Your Price', 'wc_name_your_price' ) . '</h4>' .
 
-							  '<p>' . __( 'In the "Product Meta" metabox, check the Name Your Price checkbox to allow your customers to enter their own price.', 'wc_name_your_price' ) . '</p>' .
+								'<p>' . __( 'In the "Product Meta" metabox, check the Name Your Price checkbox to allow your customers to enter their own price.', 'wc_name_your_price' ) . '</p>' .
 
-							  '<p>' . __( 'As of Name Your Price version 2.0, this ability is available for "Simple", "Subscription", "Bundled", "Variable" and "Variable Subscriptions" Products.', 'wc_name_your_price' ) . '</p>' .
+								'<p>' . __( 'As of Name Your Price version 2.0, this ability is available for "Simple", "Subscription", "Bundled", "Variable" and "Variable Subscriptions" Products.', 'wc_name_your_price' ) . '</p>' .
 
-							  '<h4>' . __( 'Suggested Price', 'wc_name_your_price' ) . '</h4>' .
+								'<h4>' . __( 'Suggested Price', 'wc_name_your_price' ) . '</h4>' .
 
-							  '<p>' . __( 'This is the price you\'d like to suggest to your customers.  The Name Your Price input will be prefilled with this value.  To not suggest a price at all, you may leave this field blank.', 'wc_name_your_price' ) . '</p>' .
+								'<p>' . __( 'This is the price you\'d like to suggest to your customers.  The Name Your Price input will be prefilled with this value.  To not suggest a price at all, you may leave this field blank.', 'wc_name_your_price' ) . '</p>' .
 
-							  '<p>' . __( 'This value must be a positive number.', 'wc_name_your_price' ) . '</p>' .
+								'<p>' . __( 'This value must be a positive number.', 'wc_name_your_price' ) . '</p>' .
 
-							  '<h4>' . __( 'Minimum Price', 'wc_name_your_price' ) . '</h4>' .
+								'<h4>' . __( 'Minimum Price', 'wc_name_your_price' ) . '</h4>' .
 
-							  '<p>' . __( 'This is the lowest price you are willing to accept for this product.  To not enforce a minimum (ie: to accept any price, including zero), you may leave this field blank.', 'wc_name_your_price' ) . '</p>' .
+								'<p>' . __( 'This is the lowest price you are willing to accept for this product.  To not enforce a minimum (ie: to accept any price, including zero), you may leave this field blank.', 'wc_name_your_price' ) . '</p>' .
 
-							  '<p>' . __( 'This value must be a positive number that is less than or equal to the set suggested price.', 'wc_name_your_price' ) . '</p>' .
+								'<p>' . __( 'This value must be a positive number that is less than or equal to the set suggested price.', 'wc_name_your_price' ) . '</p>' .
 
-							  '<h4>' . __( 'Subscriptions', 'wc_name_your_price' ) . '</h4>' .
+								'<h4>' . __( 'Subscriptions', 'wc_name_your_price' ) . '</h4>' .
 
-							  '<p>' . __( 'If you have a name your price subscription product, the subscription time period fields are still needed, but the price will be disabled in lieu of the Name Your Price suggested and minimum prices.', 'wc_name_your_price' ) . '</p>' .
+								'<p>' . __( 'If you have a name your price subscription product, the subscription time period fields are still needed, but the price will be disabled in lieu of the Name Your Price suggested and minimum prices.', 'wc_name_your_price' ) . '</p>' .
 
-							  '<p>' . __( 'As of Name Your Price version 2.0, you can now allow variable billing periods.', 'wc_name_your_price' ) . '</p>',
+								'<p>' . __( 'As of Name Your Price version 2.0, you can now allow variable billing periods.', 'wc_name_your_price' ) . '</p>',
 
 			)
 		);
-
 	}
 
 	/**
@@ -232,7 +253,6 @@ class WC_Name_Your_Price_Admin {
 		}
 
 		return $price;
-
 	}
 
 	/**
@@ -266,7 +286,6 @@ class WC_Name_Your_Price_Admin {
 		}
 
 		return $output;
-
 	}
 
 	/**
@@ -333,18 +352,9 @@ class WC_Name_Your_Price_Admin {
 				// Custom inline data for NYP.
 				$nyp = WC_Name_Your_Price_Helpers::is_nyp( $_product ) ? 'yes' : 'no';
 
-				// If variable billing is enabled, continue to show options. Otherwise, deprecate.
-				$is_sub              = wc_bool_to_string( WC_Name_Your_Price_Helpers::is_subscription( $_product ) );
-				$is_variable_billing = WC_Name_Your_Price_Helpers::is_billing_period_variable( $_product );
+				$suggested = wc_format_localized_price( WC_Name_Your_Price_Helpers::get_suggested_price( $_product ) );
 
-				$show_variable_billing = wc_bool_to_string( apply_filters( 'wc_nyp_supports_variable_billing_period', $is_variable_billing ) );
-				$is_variable_billing   = wc_bool_to_string( $is_variable_billing );
-
-				$suggested        = wc_format_localized_price( WC_Name_Your_Price_Helpers::get_suggested_price( $_product ) );
-				$suggested_period = WC_Name_Your_Price_Helpers::get_suggested_billing_period( $_product );
-
-				$min        = wc_format_localized_price( WC_Name_Your_Price_Helpers::get_minimum_price( $_product ) );
-				$min_period = WC_Name_Your_Price_Helpers::get_minimum_billing_period( $_product );
+				$min = wc_format_localized_price( WC_Name_Your_Price_Helpers::get_minimum_price( $_product ) );
 
 				$max = wc_format_localized_price( WC_Name_Your_Price_Helpers::get_maximum_price( $_product ) );
 
@@ -352,26 +362,24 @@ class WC_Name_Your_Price_Admin {
 
 				$is_minimum_hidden = wc_bool_to_string( WC_Name_Your_Price_Helpers::is_minimum_hidden( $_product ) );
 
+				// Quick Edit can't edit a list of suggested prices, only show its default.
+				$has_suggested_prices = wc_bool_to_string( count( \Backcourt\NameYourPrice\SuggestedPrices\Feature::get_instance()->get_suggested_prices( $_product, 'edit' ) ) > 1 );
+
 				echo '
 					<div class="hidden" id="nyp_inline_' . esc_html( $post_id ) . '">
 						<div class="nyp">' . esc_html( $nyp ) . '</div>
-						<div class="is_sub">' . esc_html( $is_sub ) . '</div>
-						<div class="show_variable_billing">' . esc_html( $show_variable_billing ) . '</div>
-						<div class="is_variable_billing">' . esc_html( $is_variable_billing ) . '</div>
 						<div class="suggested_price">' . esc_html( $suggested ) . '</div>
-						<div class="suggested_period">' . esc_html( $suggested_period ) . '</div>
 						<div class="min_price">' . esc_html( $min ) . '</div>
-						<div class="min_period">' . esc_html( $min_period ) . '</div>
 						<div class="max_price">' . esc_html( $max ) . '</div>
 						<div class="is_nyp_allowed">' . esc_html( $is_nyp_allowed ) . '</div>
 						<div class="is_minimum_hidden">' . esc_html( $is_minimum_hidden ) . '</div>
+						<div class="has_suggested_prices">' . esc_html( $has_suggested_prices ) . '</div>
 					</div>
 				';
 
 				break;
 
 		}
-
 	}
 
 	/**
@@ -380,8 +388,8 @@ class WC_Name_Your_Price_Admin {
 	 * @return print HTML
 	 * @since 1.0
 	 */
-	public static function quick_edit() { 
-		
+	public static function quick_edit() {
+
 		?>
 			<br class="clear" />
 
@@ -402,6 +410,8 @@ class WC_Name_Your_Price_Admin {
 							<input type="text" name="_suggested_price" class="text wc_input_price regular_price" placeholder="<?php echo esc_attr__( 'Suggested price', 'wc_name_your_price' ); ?>" value="" >
 						</span>
 					</label>
+
+					<p class="nyp-suggested-prices-note description" style="display:none;"><?php esc_html_e( 'This product has several suggested prices. Edit them on the product screen.', 'wc_name_your_price' ); ?></p>
 
 					<label class="_min_price_field">
 						<span class="title"><?php esc_html_e( 'Minimum', 'wc_name_your_price' ); ?></span>
@@ -433,7 +443,6 @@ class WC_Name_Your_Price_Admin {
 	 * Load the scripts for dealing with the quick edit
 	 *
 	 * @param string $hook
-	 * @return void
 	 * @since 1.0
 	 */
 	public static function quick_edit_scripts( $hook ) {
@@ -451,14 +460,12 @@ class WC_Name_Your_Price_Admin {
 
 			wp_localize_script( 'nyp-quick-edit', 'wc_nyp_quick_edit_params', $params );
 		}
-
 	}
 
 	/**
 	 * Save quick edit changes
 	 *
 	 * @param WC_Product object $product
-	 * @return void
 	 * @since 1.0
 	 * @since 2.0 modified to only work in WC 2.1
 	 */
@@ -466,10 +473,41 @@ class WC_Name_Your_Price_Admin {
 
 		// Only save for simple suppported types.
 		if ( isset( $_POST['wc_nyp_nonce_field'] ) && wp_verify_nonce( sanitize_key( $_POST['wc_nyp_nonce_field'] ), 'wc_nyp_nonce_action' ) ) {
+			$suggested_prices = \Backcourt\NameYourPrice\SuggestedPrices\Feature::normalize( $product->get_meta( '_wc_nyp_suggested_prices', true ) );
+
 			WC_NYP_Meta_Box_Product_Data::save_product_meta( $product );
+
+			// Quick Edit's single suggested price must agree with the suggested prices list, whose default wins everywhere.
+			if ( count( $suggested_prices ) > 1 ) {
+				// The field is read-only for a list, so keep the list's default.
+				$default_price = \Backcourt\NameYourPrice\SuggestedPrices\Admin::get_default_price( $suggested_prices );
+
+				if ( '' !== $default_price ) {
+					$product->update_meta_data( '_suggested_price', $default_price );
+				} else {
+					$product->delete_meta_data( '_suggested_price' );
+				}
+			} elseif ( ! empty( $suggested_prices ) ) {
+				// A list with one price is the single suggested price, so update it to match.
+				$suggested = $product->get_meta( '_suggested_price', true );
+
+				if ( is_numeric( $suggested ) && $suggested > 0 ) {
+					$product->update_meta_data(
+						'_wc_nyp_suggested_prices',
+						array(
+							array(
+								'price'   => $suggested,
+								'default' => true,
+							),
+						)
+					);
+				} else {
+					$product->delete_meta_data( '_wc_nyp_suggested_prices' );
+				}
+			}
+
 			$product->save();
 		}
-
 	}
 
 
@@ -507,7 +545,6 @@ class WC_Name_Your_Price_Admin {
 	 * Save extra meta info for variable products
 	 *
 	 * @param int $post_id
-	 * @return void
 	 * @since 2.0
 	 */
 	public static function save_variable_product_meta( $post_id ) {
@@ -518,7 +555,5 @@ class WC_Name_Your_Price_Admin {
 
 		return $product->sync();
 	}
-
-
 }
 WC_Name_Your_Price_Admin::init();

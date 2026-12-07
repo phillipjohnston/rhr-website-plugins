@@ -20,7 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WC_NYP_Product_Import {
 
 	/**
-	 * var WC_Product_CSV_Importer Class.
+	 * Product CSV Importer Class.
+	 *
+	 * @var \WC_Product_CSV_Importer
 	 */
 	private $importer = false;
 
@@ -59,7 +61,6 @@ class WC_NYP_Product_Import {
 		);
 
 		return apply_filters( 'wc_nyp_csv_product_import_mapping_options', $columns );
-
 	}
 
 	/**
@@ -138,6 +139,5 @@ class WC_NYP_Product_Import {
 
 		return $product;
 	}
-
 }
 WC_NYP_Product_Import::init();

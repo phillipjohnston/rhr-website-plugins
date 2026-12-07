@@ -7,7 +7,7 @@
  * @class    WC_NYP_Meta_Box_Product_Data
  * @package  WooCommerce Name Your Price/Admin/Meta Boxes
  * @since    1.0.0
- * @version  3.5.14
+ * @version  4.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,13 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WC_NYP_Meta_Box_Product_Data {
 
 	/**
-	 * Deprecated 2.7.0, use WC_Name_Your_Price_Helpers::get_simple_supported_types()
-	 *
-	 * @var $simple_supported_types
-	 */
-	public static $simple_supported_types = array( 'simple', 'subscription', 'bundle', 'composite', 'deposit', 'mix-and-match' );
-
-	/**
 	 * Bootstraps the class and hooks required actions & filters.
 	 *
 	 * @since 1.0
@@ -35,8 +28,8 @@ class WC_NYP_Meta_Box_Product_Data {
 
 		// Product Meta boxes.
 		add_filter( 'product_type_options', array( __CLASS__, 'product_type_options' ) );
-		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'add_to_metabox' ) );
-		add_action( 'wc_nyp_options_pricing', array( __CLASS__, 'add_variable_billing_input' ), 10, 2 );
+		add_filter( 'woocommerce_product_data_tabs', array( __CLASS__, 'add_product_data_tab' ) );
+		add_action( 'woocommerce_product_data_panels', array( __CLASS__, 'add_product_data_panel' ) );
 		add_action( 'wc_nyp_options_pricing', array( __CLASS__, 'add_suggested_price_inputs' ), 20, 2 );
 		add_action( 'wc_nyp_options_pricing', array( __CLASS__, 'add_minimum_price_inputs' ), 30, 2 );
 		add_action( 'wc_nyp_options_pricing', array( __CLASS__, 'add_maximum_price_inputs' ), 40, 2 );
@@ -61,15 +54,78 @@ class WC_NYP_Meta_Box_Product_Data {
 
 		// Handle bulk edits to data in WC 2.4+.
 		add_action( 'woocommerce_bulk_edit_variations', array( __CLASS__, 'bulk_edit_variations' ), 10, 4 );
-
 	}
 
 
 	/**
 	 * ---------------------------------------------------------------------------------
-	 * Write Panel / metaobox
+	 * Write Panel / metabox
 	 * ---------------------------------------------------------------------------------
 	 */
+
+	/**
+	 * Add custom core WooCommerce product data tab under Attributes.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param array $tabs Product data tabs.
+	 * @return array
+	 */
+	public static function add_product_data_tab( $tabs ) {
+		$tabs['nyp_advanced'] = array(
+			'label'    => __( 'Name Your Price', 'wc_name_your_price' ),
+			'target'   => 'nyp_advanced_product_data',
+			'class'    => array( 'show_if_nyp' ),
+			'priority' => 21,
+		);
+		return $tabs;
+	}
+
+	/**
+	 * Add core WooCommerce product data panel for Name Your Price.
+	 *
+	 * @since 4.0.0
+	 */
+	public static function add_product_data_panel() {
+		global $post, $thepostid, $product_object;
+
+		if ( ! is_object( $product_object ) ) {
+			$product_object = wc_get_product( $thepostid );
+		}
+
+		// Variable billing periods were removed in 4.0.0. The argument is kept for the hooks' callbacks.
+		$show_billing_period_options = false;
+
+		echo '<div id="nyp_advanced_product_data" class="panel woocommerce_options_panel show_if_nyp">';
+
+		/**
+		 * Action fired before NYP pricing options panel content.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @param WC_Product $product_object
+		 * @param bool       $show_billing_period_options
+		 */
+		do_action( 'wc_nyp_options_panel_before_pricing', $product_object, $show_billing_period_options );
+		?>
+
+		<div class="nyp-subpanel nyp-subpanel-prices options_group">
+			<?php do_action( 'wc_nyp_options_pricing', $product_object, $show_billing_period_options ); ?>
+		</div>
+
+		<?php
+		/**
+		 * Action fired after NYP pricing options panel content.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @param WC_Product $product_object
+		 * @param bool       $show_billing_period_options
+		 */
+		do_action( 'wc_nyp_options_panel_after_pricing', $product_object, $show_billing_period_options );
+
+		echo '</div>';
+	}
 
 	/**
 	 * Add checkbox to product data metabox title
@@ -90,7 +146,7 @@ class WC_NYP_Meta_Box_Product_Data {
 		$wrapper_classes = WC_Name_Your_Price_Helpers::get_simple_supported_types();
 		array_walk(
 			$wrapper_classes,
-			function( &$x ) {
+			function ( &$x ) {
 				$x = 'show_if_' . $x;
 			}
 		);
@@ -104,7 +160,6 @@ class WC_NYP_Meta_Box_Product_Data {
 		);
 
 		return $options;
-
 	}
 
 	/**
@@ -115,8 +170,9 @@ class WC_NYP_Meta_Box_Product_Data {
 	public static function add_to_metabox() {
 		global $post, $thepostid, $product_object;
 
-		// If variable billing is enabled, continue to show options. Otherwise, deprecate.
-		$show_billing_period_options = apply_filters( 'wc_nyp_supports_variable_billing_period', WC_Name_Your_Price_Helpers::is_billing_period_variable( $product_object ) ); ?>
+		// Variable billing periods were removed in 4.0.0. The argument is kept for the hook's callbacks.
+		$show_billing_period_options = false;
+		?>
 		
 		<div class="options_group show_if_nyp">
 
@@ -125,38 +181,13 @@ class WC_NYP_Meta_Box_Product_Data {
 		</div>
 
 		<?php
-
-	}
-
-	/**
-	 * Add variable billing period input to product metabox
-	 *
-	 * @param  object WC_Product $product_object
-	 * @param  bool              $show_billing_period_options
-	 * @since  2.8.0
-	 */
-	public static function add_variable_billing_input( $product_object, $show_billing_period_options ) {
-
-		if ( class_exists( 'WC_Subscriptions' ) && $show_billing_period_options ) {
-
-			// Make billing period variable.
-			woocommerce_wp_checkbox(
-				array(
-					'id'            => '_variable_billing',
-					'wrapper_class' => 'show_if_subscription',
-					'label'         => esc_html__( 'Variable Billing Period', 'wc_name_your_price' ),
-					'description'   => esc_html__( 'Allow the customer to set the billing period.', 'wc_name_your_price' ),
-				)
-			);
-		}
-
 	}
 
 	/**
 	 * Add suggested inputs to product metabox
 	 *
 	 * @param  object WC_Product $product_object
-	 * @param  bool              $show_billing_period_options
+	 * @param  bool              $show_billing_period_options - Unused since 4.0.0, when variable billing periods were removed.
 	 * @param  mixed int|false   $loop - for use in variations
 	 * @since  2.8.0
 	 */
@@ -175,27 +206,13 @@ class WC_NYP_Meta_Box_Product_Data {
 				'value'         => $product_object->get_meta( '_suggested_price', true ),
 			)
 		);
-
-		if ( class_exists( 'WC_Subscriptions' ) && $show_billing_period_options && false === $loop ) {
-
-			// Suggested Billing Period.
-			woocommerce_wp_select(
-				array(
-					'id'            => '_suggested_billing_period',
-					'label'         => esc_html__( 'per', 'wc_name_your_price' ),
-					'wrapper_class' => 'show_if_variable_billing',
-					'options'       => WC_Name_Your_Price_Helpers::get_subscription_period_strings(),
-				)
-			);
-		}
-
 	}
 
 	/**
 	 * Add minimum inputs to product metabox
 	 *
 	 * @param  object WC_Product $product_object
-	 * @param  bool              $show_billing_period_options
+	 * @param  bool              $show_billing_period_options - Unused since 4.0.0, when variable billing periods were removed.
 	 * @param  mixed int|false   $loop - for use in variations
 	 * @since  2.8.0
 	 */
@@ -215,18 +232,6 @@ class WC_NYP_Meta_Box_Product_Data {
 			)
 		);
 
-		if ( class_exists( 'WC_Subscriptions' ) && $show_billing_period_options && false === $loop ) {
-			// Minimum Billing Period.
-			woocommerce_wp_select(
-				array(
-					'id'            => '_minimum_billing_period',
-					'label'         => esc_html__( 'per', 'wc_name_your_price' ),
-					'wrapper_class' => 'show_if_variable_billing',
-					'options'       => WC_Name_Your_Price_Helpers::get_subscription_period_strings(),
-				)
-			);
-		}
-
 		// Option to hide minimum price.
 		woocommerce_wp_checkbox(
 			array(
@@ -238,14 +243,13 @@ class WC_NYP_Meta_Box_Product_Data {
 				'desc_tip'      => true,
 			)
 		);
-
 	}
 
 	/**
 	 * Add maximum inputs to product metabox
 	 *
 	 * @param  object WC_Product $product_object
-	 * @param  bool              $show_billing_period_options
+	 * @param  bool              $show_billing_period_options - Unused since 4.0.0, when variable billing periods were removed.
 	 * @param  mixed int|false   $loop - for use in variations
 	 * @since  2.8.0
 	 */
@@ -264,14 +268,12 @@ class WC_NYP_Meta_Box_Product_Data {
 				'value'         => $product_object->get_meta( '_maximum_price', true ),
 			)
 		);
-
 	}
 
 	/**
 	 * Save extra meta info
 	 *
 	 * @param object $product
-	 * @return void
 	 * @since 1.0 (renamed in 2.0)
 	 */
 	public static function save_product_meta( $product ) {
@@ -338,42 +340,12 @@ class WC_NYP_Meta_Box_Product_Data {
 			WC_Admin_Meta_Boxes::add_error( $error_notice );
 		}
 
-		// Variable Billing Periods.
-
-		// Save whether subscription is variable billing or not (only for regular subscriptions).
-		if ( isset( $_POST['_variable_billing'] ) && $product->is_type( 'subscription' ) ) {
-			$product->update_meta_data( '_variable_billing', 'yes' );
-		} else {
-			$product->delete_meta_data( '_variable_billing' );
-		}
-
-		// Suggested period - don't save if no suggested price.
-		if ( $product->is_type( 'subscription' ) && isset( $_POST['_suggested_billing_period'] ) && array_key_exists( sanitize_key( $_POST['_suggested_billing_period'] ), WC_Name_Your_Price_Helpers::get_subscription_period_strings() ) ) {
-
-			$suggested_period = sanitize_key( $_POST['_suggested_billing_period'] );
-
-			$product->update_meta_data( '_suggested_billing_period', $suggested_period );
-		} else {
-			$product->delete_meta_data( '_suggested_billing_period' );
-		}
-
-		// Minimum period - don't save if no minimum price.
-		if ( $product->is_type( 'subscription' ) && $minimum && isset( $_POST['_minimum_billing_period'] ) && array_key_exists( sanitize_key( $_POST['_minimum_billing_period'] ), WC_Name_Your_Price_Helpers::get_subscription_period_strings() ) ) {
-
-			$minimum_period = sanitize_key( $_POST['_minimum_billing_period'] );
-
-			$product->update_meta_data( '_minimum_billing_period', $minimum_period );
-		} else {
-			$product->delete_meta_data( '_minimum_billing_period' );
-		}
-
 		// Hide or obscure minimum price.
 		$hide = isset( $_POST['_hide_nyp_minimum'] ) ? 'yes' : 'no';
 		$product->update_meta_data( '_hide_nyp_minimum', $hide );
 
 		// Adding an action to trigger the product sync.
 		do_action( 'wc_nyp_variable_product_sync_data', $product );
-
 	}
 
 
@@ -396,7 +368,6 @@ class WC_NYP_Meta_Box_Product_Data {
 		<label><input type="checkbox" class="checkbox variation_is_nyp" name="variation_is_nyp[<?php echo esc_attr( $loop ); ?>]" <?php checked( $variation_is_nyp, 'yes' ); ?> /> <?php esc_html_e( 'Name Your Price', 'wc_name_your_price' ); ?> <a class="tips" data-tip="<?php esc_attr_e( 'Customers are allowed to determine their own price.', 'wc_name_your_price' ); ?>" href="#">[?]</a></label>
 
 		<?php
-
 	}
 
 	/**
@@ -412,14 +383,13 @@ class WC_NYP_Meta_Box_Product_Data {
 		$variation_object = wc_get_product( $variation->ID );
 		?>
 
-		<div class="variable_nyp_pricing">
+		<div class="variable_nyp_pricing show_if_nyp">
 
 			<?php do_action( 'wc_nyp_options_variation_pricing', $variation_object, false, $loop ); ?>
 
 		</div>
 
 		<?php
-
 	}
 
 
@@ -500,7 +470,6 @@ class WC_NYP_Meta_Box_Product_Data {
 		if ( $is_legacy ) {
 			$variation->save();
 		}
-
 	}
 
 
@@ -732,8 +701,25 @@ class WC_NYP_Meta_Box_Product_Data {
 				break;
 
 		}
-
 	}
 
+	/*
+	|--------------------------------------------------------------------------
+	| Deprecated.
+	|--------------------------------------------------------------------------
+	*/
+
+	/**
+	 * Add variable billing period input to product metabox
+	 *
+	 * @since  2.8.0
+	 * @deprecated 4.0.0 Variable billing periods were removed.
+	 *
+	 * @param  object WC_Product $product_object
+	 * @param  bool              $show_billing_period_options
+	 */
+	public static function add_variable_billing_input( $product_object, $show_billing_period_options ) {
+		wc_deprecated_function( 'WC_NYP_Meta_Box_Product_Data::add_variable_billing_input()', '4.0.0', 'Variable billing periods were removed.' );
+	}
 }
 WC_NYP_Meta_Box_Product_Data::init();

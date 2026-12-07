@@ -5,8 +5,10 @@
  * @class   WC_Name_Your_Price_Display
  * @package WooCommerce Name Your Price/Classes
  * @since   1.0.0
- * @version 3.6.0
+ * @version 4.0.0
  */
+
+use Backcourt\NameYourPrice\Traits\Singleton;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * WC_Name_Your_Price_Display class.
  */
 class WC_Name_Your_Price_Display {
+	use Singleton;
 
 	/**
 	 * The single instance of the class.
@@ -29,47 +32,24 @@ class WC_Name_Your_Price_Display {
 	/**
 	 * Main class instance. Ensures only one instance of class is loaded or can be loaded.
 	 *
-	 * @static
-	 * @return WC_Name_Your_Price_Display
+	 * @return WC_Name_Your_Price_Cart
 	 * @since  3.0.0
+	 * @deprecated 4.0.0
 	 */
 	public static function instance() {
-		if ( is_null( self::$instance ) ) {
-			self::$instance = new self();
-		}
-		return self::$instance;
+		wc_deprecated_function( __METHOD__, '4.0.0', 'get_instance.' );
+		return self::get_instance();
 	}
 
 	/**
-	 * Cloning is forbidden.
-	 *
-	 * @since 3.0.0
+	 * Attach hooks.
 	 */
-	public function __clone() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cloning this object is forbidden.', 'wc_name_your_price' ), '3.0.0' );
-	}
-
-	/**
-	 * Unserializing instances of this class is forbidden.
-	 *
-	 * @since 3.0.0
-	 */
-	public function __wakeup() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Unserializing instances of this class is forbidden.', 'wc_name_your_price' ), '3.0.0' );
-	}
-
-	/**
-	 * __construct function.
-	 *
-	 * @return void
-	 */
-	public function __construct() {
+	private function setup() {
 
 		// Single Product Display.
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_scripts' ), 20 );
 		add_action( 'woocommerce_before_single_product', array( $this, 'replace_price_template' ) );
 		add_action( 'woocommerce_before_add_to_cart_button', array( $this, 'display_price_input' ), 9 );
-		add_action( 'wc_nyp_after_price_input', array( $this, 'display_variable_billing_periods' ), 5, 2 );
 		add_action( 'wc_nyp_after_price_input', array( $this, 'display_minimum_price' ) );
 		add_action( 'wc_nyp_after_price_input', array( $this, 'display_error_holder' ), 30 );
 
@@ -101,10 +81,6 @@ class WC_Name_Your_Price_Display {
 		add_filter( 'woocommerce_available_variation', array( $this, 'available_variation' ), 10, 3 );
 		add_filter( 'woocommerce_get_variation_price', array( $this, 'get_variation_price' ), 10, 4 );
 		add_filter( 'woocommerce_get_variation_regular_price', array( $this, 'get_variation_price' ), 10, 4 );
-
-		// Cart display.
-		add_filter( 'woocommerce_cart_item_price', array( $this, 'add_edit_link_in_cart' ), 10, 3 );
-
 	}
 
 
@@ -121,65 +97,72 @@ class WC_Name_Your_Price_Display {
 	 */
 	public function register_scripts() {
 
+		$suffix     = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
+
+		// Styles.
+		$style_path = 'assets/css/frontend/name-your-price' . $suffix . '.css';
+		wp_register_style( 'woocommerce-nyp', WC_Name_Your_Price()->plugin_url( $style_path ), false, WC_Name_Your_Price()->get_file_version( WC_Name_Your_Price()->plugin_path( $style_path ) ) );
+		wp_style_add_data( 'woocommerce-nyp', 'rtl', 'replace' );
+		if ( $suffix ) {
+			wp_style_add_data( 'woocommerce-nyp', 'suffix', '.min' );
+		}
+
 		$this->nyp_style();
 
-		$suffix      = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
+		// Scripts.
 		$script_path = '/assets/js/frontend/name-your-price' . $suffix . '.js';
 
-		wp_register_script( 'woocommerce-nyp', WC_Name_Your_Price()->plugin_url() . $script_path, array( 'jquery' ), WC_Name_Your_Price()->get_file_version( WC_Name_Your_Price()->plugin_path() . $script_path ), true );
+		wp_register_script( 'woocommerce-nyp', WC_Name_Your_Price()->plugin_url( $script_path ), array( 'jquery' ), WC_Name_Your_Price()->get_file_version( WC_Name_Your_Price()->plugin_path( $script_path ) ), true );
 
-		$params = apply_filters(
-			'wc_nyp_script_params',
-			array(
-				'currency_format_num_decimals'       => wc_get_price_decimals(),
-				'currency_format_precision_decimals' => absint( wc_get_rounding_precision() ),
-				'currency_format_symbol'             => get_woocommerce_currency_symbol(),
-				'currency_format_decimal_sep'        => wc_get_price_decimal_separator(),
-				'currency_format_thousand_sep'       => wc_get_price_thousand_separator(),
-				'currency_format_position'           => get_option( 'woocommerce_currency_pos' ),
-				'currency_format_trim_zeros'         => (bool) apply_filters( 'woocommerce_price_trim_zeros', false ),
-				'currency_format'                    => str_replace( array( '%1$s', '%2$s' ), array( '%s', '%v' ), get_woocommerce_price_format() ), // Deprecated.
-				'annual_price_factors'               => WC_Name_Your_Price_Helpers::annual_price_factors(),
-				'i18n_subscription_string'           => __( '%price / %period', 'wc_name_your_price' ),
-				'trim_zeros'                         => (bool) apply_filters( 'woocommerce_price_trim_zeros', false ),
-				'done_typing'                        => (bool) apply_filters( 'wc_nyp_supports_formatting_on_done_typing', true ),
-			)
-		);
-
-		/**
-		 * Filter wc_nyp_supports_formatting_on_done_typing
-		 *
-		 * @return bool
-		 * @deprecated 3.5.12
-		 */
-		if ( has_filter( 'wc_nyp_supports_formatting_on_done_typing' ) ) {
-			wc_deprecated_function( 'The wc_nyp_supports_formatting_on_done_typing filter has been deprecated for accessibility reasons! Because it no longer has a function you can safely remove your callback.', '3.5.12' );
-		}
+		$params = $this->get_script_params();
 
 		wp_localize_script( 'woocommerce-nyp', 'woocommerce_nyp_params', $params );
 	}
 
 	/**
+	 * Script params.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param array $params Custom params to merge with default params.
+	 * @return array The script formatting parameters.
+	 */
+	public function get_script_params( $params = array() ) {
+		$params = apply_filters(
+			'wc_nyp_script_params',
+			wp_parse_args(
+				$params,
+				array(
+					'currency_format_num_decimals'       => wc_get_price_decimals(),
+					'currency_format_precision_decimals' => absint( wc_get_rounding_precision() ),
+					'currency_format_symbol'             => get_woocommerce_currency_symbol(),
+					'currency_format_decimal_sep'        => wc_get_price_decimal_separator(),
+					'currency_format_thousand_sep'       => wc_get_price_thousand_separator(),
+					'currency_format_position'           => get_option( 'woocommerce_currency_pos' ),
+					'currency_format_trim_zeros'         => (bool) apply_filters( 'woocommerce_price_trim_zeros', false ),
+					'currency_format'                    => str_replace( array( '%1$s', '%2$s' ), array( '%s', '%v' ), get_woocommerce_price_format() ), // Deprecated.
+					'i18n_subscription_string'           => __( '%price / %period', 'wc_name_your_price' ),
+					'trim_zeros'                         => (bool) apply_filters( 'woocommerce_price_trim_zeros', false ),
+				)
+			)
+		);
+
+		return $params;
+	}
+
+	/**
 	 * Load a little stylesheet.
 	 *
-	 * @return void
 	 * @since 1.0
 	 */
 	public function nyp_style() {
 		if ( ! wc_string_to_bool( get_option( 'woocommerce_nyp_disable_css', 'no' ) === 'yes' ) ) {
-			$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
-			wp_enqueue_style( 'woocommerce-nyp', WC_Name_Your_Price()->plugin_url() . '/assets/css/frontend/name-your-price' . $suffix . '.css', false, WC_Name_Your_Price()->version );
-			wp_style_add_data( 'woocommerce-nyp', 'rtl', 'replace' );
-			if ( $suffix ) {
-				wp_style_add_data( 'woocommerce-nyp', 'suffix', '.min' );
-			}
+			wp_enqueue_style( 'woocommerce-nyp' );
 		}
 	}
 
 	/**
 	 * Load price input script.
-	 *
-	 * @return void
 	 */
 	public function nyp_scripts() {
 		wp_enqueue_script( 'woocommerce-nyp' );
@@ -265,7 +248,7 @@ class WC_Name_Your_Price_Display {
 			'input_label'       => WC_Name_Your_Price_Helpers::get_price_input_label_text( $product ),
 			'classes'           => array( 'input-text', 'amount', 'nyp-input', 'text' ),
 			'aria-describedby'  => array( 'nyp-minimum-price-' . $input_id, 'nyp-error-' . $input_id ),
-			'placeholder'       => '',
+			'placeholder'       => stripslashes( get_option( 'woocommerce_nyp_placeholder_text', '' ) ),
 			'custom_attributes' => array(
 				'inputmode' => 'decimal',
 			),
@@ -297,21 +280,7 @@ class WC_Name_Your_Price_Display {
 			WC_Name_Your_Price()->plugin_path() . '/templates/'
 		);
 
-		/**
-		 * Filter woocommerce_get_price_input
-		 *
-		 * @param  string $html - the resulting input's html.
-		 * @param  int    $product_id - the product id.
-		 * @param  string $suffix - needed for grouped, composites, bundles, etc.
-		 * @return string
-		 * @deprecated 3.0.0
-		 */
-		if ( has_filter( 'woocommerce_get_price_input' ) ) {
-			wc_doing_it_wrong( __FUNCTION__, 'woocommerce_get_price_input filter has been removed for security reasons! Please consider using the wc_nyp_price_input_attributes filter to modify attributes or overriding the price-input.php template.', '3.0' );
-		}
-
 		WC_Name_Your_Price_Helpers::increase_counter();
-
 	}
 
 	/**
@@ -329,14 +298,13 @@ class WC_Name_Your_Price_Display {
 			global $product;
 		}
 
-		$suggested_price_html = WC_Name_Your_Price_Helpers::get_suggested_price_html( $product );
+		$suggested_price_html = self::get_suggested_price_html_with_suffix( $product );
 
 		if ( ! $suggested_price_html && ! WC_Name_Your_Price_Helpers::has_nyp( $product ) ) {
 			return;
 		}
 
 		echo '<p class="price suggested-price">' . wp_kses_post( $suggested_price_html ) . '</p>';
-
 	}
 
 
@@ -372,7 +340,6 @@ class WC_Name_Your_Price_Display {
 			false,
 			WC_Name_Your_Price()->plugin_path() . '/templates/'
 		);
-
 	}
 
 
@@ -423,20 +390,12 @@ class WC_Name_Your_Price_Display {
 				}
 			}
 
-			/**
-			 * `wc_nyp_disable_quantity_selector` filter.
-			 * Disable quantity selector in product page.
-			 *
-			 * @since  3.6.0
-			 */
-			if ( (bool) apply_filters( 'wc_nyp_disable_quantity_selector', wc_string_to_bool( get_option( 'woocommerce_nyp_hide_quantity', 'no' ) ), $product ) ) {
+			if ( WC_Name_Your_Price_Helpers::is_quantity_hidden( $product ) ) {
 				$args['max_value'] = $args['min_value'];
 			}
-
 		}
 
 		return $args;
-
 	}
 
 
@@ -470,12 +429,13 @@ class WC_Name_Your_Price_Display {
 		}
 
 		return $text;
-
 	}
 
 
 	/**
-	 * Add subscription terms to minimum price html
+	 * Show the subscription terms on their own when no minimum price is shown.
+	 *
+	 * When the minimum is shown, get_minimum_price_html() already puts the terms next to the price.
 	 *
 	 * @param string     $html
 	 * @param WC_Product $product
@@ -484,13 +444,8 @@ class WC_Name_Your_Price_Display {
 	 */
 	public function add_price_terms_html( $html, $product ) {
 
-		$subscription_terms = WC_Name_Your_Price_Helpers::get_subscription_terms_html( $product );
-
-		if ( $html && $subscription_terms ) {
-			// Translators: %1$s is minimum price html. %2$s subscription terms.
-			$html = sprintf( __( '%1$s %2$s', 'wc_name_your_price' ), $html, $subscription_terms );
-		} elseif ( $subscription_terms ) {
-			$html = $subscription_terms;
+		if ( '' === $html ) {
+			$html = WC_Name_Your_Price_Helpers::get_subscription_terms_html( $product );
 		}
 
 		return $html;
@@ -514,15 +469,33 @@ class WC_Name_Your_Price_Display {
 	public function nyp_price_html( $html, $product ) {
 
 		if ( WC_Name_Your_Price_Helpers::is_nyp( $product ) ) {
-			$html = apply_filters( 'wc_nyp_price_html', WC_Name_Your_Price_Helpers::get_suggested_price_html( $product ), $product );
+			$html = apply_filters( 'wc_nyp_price_html', self::get_suggested_price_html_with_suffix( $product ), $product );
 		} elseif ( WC_Name_Your_Price_Helpers::has_nyp( $product ) && ! $product->is_type( 'variable-subscription' ) ) {
 			$min_variation_string = WC_Name_Your_Price_Helpers::is_variable_price_hidden( $product ) ? '' : WC_Name_Your_Price_Helpers::get_price_string( $product, 'minimum-variation' );
-			$html                 = '' !== $min_variation_string ? wc_get_price_html_from_text() . $min_variation_string : '';
+			$html                 = '' !== $min_variation_string ? wc_get_price_html_from_text() . $min_variation_string . $product->get_price_suffix( WC_Name_Your_Price_Helpers::get_minimum_variation_price( $product ) ) : '';
 			$html                 = apply_filters( 'wc_nyp_variable_price_html', $html, $product );
 		}
 
 		return $html;
+	}
 
+	/**
+	 * Get the suggested price HTML, followed by the store's price suffix.
+	 *
+	 * WooCommerce adds the suffix inside get_price_html(), so it's lost when the price HTML is replaced.
+	 * It's worked out for the suggested price, so placeholders like {price_excluding_tax} show that price, not the product's.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param WC_Product $product
+	 * @return string
+	 */
+	private static function get_suggested_price_html_with_suffix( $product ) {
+		$suggested = WC_Name_Your_Price_Helpers::get_suggested_price( $product );
+		$suffix    = false !== $suggested ? $product->get_price_suffix( $suggested ) : '';
+
+		// Passed in rather than appended, so the suffix stays next to the price wherever %PRICE% sits in the text.
+		return WC_Name_Your_Price_Helpers::get_suggested_price_html( $product, $suffix );
 	}
 
 	/**
@@ -541,7 +514,6 @@ class WC_Name_Your_Price_Display {
 		}
 
 		return apply_filters( 'wc_nyp_variable_subscription_nyp_html', $html, $product );
-
 	}
 
 
@@ -572,7 +544,6 @@ class WC_Name_Your_Price_Display {
 		}
 
 		return $text;
-
 	}
 
 	/**
@@ -591,7 +562,6 @@ class WC_Name_Your_Price_Display {
 		}
 
 		return $url;
-
 	}
 
 
@@ -610,7 +580,6 @@ class WC_Name_Your_Price_Display {
 		}
 
 		return $supports_ajax;
-
 	}
 
 
@@ -637,19 +606,18 @@ class WC_Name_Your_Price_Display {
 				$classes[] = 'nyp-variable-product';
 			}
 
-			if ( get_option( 'woocommerce_nyp_hide_quantity', 'no' ) === 'yes' ) {
+			// Same check as the quantity input, so the class is there exactly when the input is hidden.
+			if ( WC_Name_Your_Price_Helpers::is_quantity_hidden( $product ) ) {
 				$classes[] = 'nyp-hide-quantity';
 			}
-
 		}
 
 		return $classes;
-
 	}
 
 	/**
 	 * Add nyp to post class.
-	 * 
+	 *
 	 * @since 2.0
 	 * @deprecated 3.6.0 - Replaced by self::add_product_class()
 	 *
@@ -671,7 +639,6 @@ class WC_Name_Your_Price_Display {
 		}
 
 		return $classes;
-
 	}
 
 	/**
@@ -722,6 +689,15 @@ class WC_Name_Your_Price_Display {
 	public function available_variation( $data, $product, $variation ) {
 
 		if ( WC_Name_Your_Price_Helpers::is_nyp( $variation ) ) {
+
+			if ( apply_filters( 'woocommerce_show_variation_price', true, $product, $variation ) ) {
+				// Subscriptions adds the billing period in get_price_html(), after our woocommerce_get_price_html filter has swapped in the suggested price.
+				$price_html = WC_Name_Your_Price_Helpers::is_subscription( $variation ) ? $variation->get_price_html() : self::get_suggested_price_html_with_suffix( $variation );
+				$price_html = '<span class="price">' . $price_html . '</span>';
+			} else {
+				$price_html = '';
+			}
+
 			$data['is_nyp']                = true;
 			$data['minimum_price']         = WC_Name_Your_Price_Helpers::get_minimum_price( $variation );
 			$data['maximum_price']         = WC_Name_Your_Price_Helpers::get_maximum_price( $variation );
@@ -730,7 +706,7 @@ class WC_Name_Your_Price_Display {
 			$data['posted_price']          = WC_Name_Your_Price_Helpers::format_price( WC_Name_Your_Price_Helpers::get_posted_price( $variation ) );
 			$data['display_price']         = WC_Name_Your_Price_Helpers::format_price( WC_Name_Your_Price_Helpers::get_price_value_attr( $variation ) );
 			$data['display_regular_price'] = $data['display_price'];
-			$data['price_html']            = apply_filters( 'woocommerce_show_variation_price', true, $product, $variation ) ? '<span class="price">' . WC_Name_Your_Price_Helpers::get_suggested_price_html( $variation ) . '</span>' : '';
+			$data['price_html']            = $price_html;
 			$data['minimum_price_html']    = WC_Name_Your_Price_Helpers::get_minimum_price_html( $variation );
 			$data['hide_minimum']          = WC_Name_Your_Price_Helpers::is_minimum_hidden( $variation );
 			$data['add_to_cart_text']      = esc_html( $variation->single_add_to_cart_text() );
@@ -739,7 +715,6 @@ class WC_Name_Your_Price_Display {
 		}
 
 		return $data;
-
 	}
 
 	/**
@@ -776,95 +751,9 @@ class WC_Name_Your_Price_Display {
 
 	/**
 	 * ---------------------------------------------------------------------------------
-	 * Variable Billing Period Display Functions
-	 * ---------------------------------------------------------------------------------
-	 */
-
-	/**
-	 * Display the period options for variable billint periods.
-	 *
-	 * @param mixed obj|int $product
-	 * @param string        $suffix - suffix is key to integration with Bundles
-	 * @since 3.0
-	 */
-	public function display_variable_billing_periods( $product, $suffix ) {
-
-		$product = WC_Name_Your_Price_Helpers::maybe_get_product_instance( $product );
-
-		if ( WC_Name_Your_Price_Helpers::is_billing_period_variable( $product ) ) {
-
-			// Create the dropdown select element.
-			$period = WC_Name_Your_Price_Helpers::get_period_value_attr( $product, $suffix );
-
-			// The pre-selected value.
-			$selected = $period ? $period : 'month';
-
-			// Get list of available periods from Subscriptions plugin.
-			$periods = WC_Name_Your_Price_Helpers::get_subscription_period_strings();
-
-			if ( $periods ) {
-
-				printf( '<span class="nyp-billing-period"><span class="per"> / </span><select id="nyp-period%s" name="%s" class="nyp-period">', intval( WC_Name_Your_Price_Helpers::get_counter() ), esc_attr( 'nyp-period' . $suffix ) );
-
-				foreach ( $periods as $i => $period ) :
-					printf( '<option value="%s" %s>%s</option>', esc_attr( $i ), selected( $i, $selected, false ), esc_html( $period ) );
-				endforeach;
-
-				echo '</select></span>';
-
-				/**
-				 * Filter wc_nyp_subscription_period_input
-				 *
-				 * @param  string $period_input - the resulting input's html.
-				 * @param  obj    $product - the product object.
-				 * @param  string $suffix - needed for grouped, composites, bundles, etc.
-				 * @return string
-				 * @deprecated 3.0.0
-				 */
-				if ( has_filter( 'wc_nyp_subscription_period_input' ) ) {
-					wc_doing_it_wrong( __FUNCTION__, 'woocommerce_get_price_input filter has been removed for security reasons!', '3.0' );
-				}
-			}
-		}
-	}
-
-
-	/**
-	 * ---------------------------------------------------------------------------------
 	 * Cart Display Functions
 	 * ---------------------------------------------------------------------------------
 	 */
-
-	/**
-	 * Add edit link to cart items.
-	 *
-	 * @param  string $content
-	 * @param  array  $cart_item
-	 * @param  string $cart_item_key
-	 * @return string
-	 */
-	public function add_edit_link_in_cart( $content, $cart_item, $cart_item_key ) {
-
-		$show_edit_link = wc_string_to_bool( get_option( 'woocommerce_nyp_edit_in_cart', 'yes' ) === 'yes' );
-
-		if ( isset( $cart_item['nyp'] ) && apply_filters( 'wc_nyp_show_edit_link_in_cart', $show_edit_link, $cart_item, $cart_item_key ) ) {
-
-			if ( function_exists( 'is_cart' ) && is_cart() && ! $this->is_cart_widget() ) {
-
-				// Build the Edit link URL.
-				$edit_in_cart_link = WC_Name_Your_Price_Helpers::get_edit_url( $cart_item );
-
-				$edit_in_cart_text = _x( 'Edit price', 'edit in cart link text', 'wc_name_your_price' );
-
-				// Translators: %1$s Original cart price string. %2$s URL for edit price link. %3$s text for edit price link.
-				$content = sprintf( _x( '%1$s<br/><a class="edit_price_in_cart_text edit_in_cart_text" href="%2$s"><small>%3$s</small></a>', 'edit in cart text', 'wc_name_your_price' ), $content, esc_url( $edit_in_cart_link ), $edit_in_cart_text );
-
-			}
-		}
-
-		return $content;
-
-	}
 
 	/**
 	 * Rendering cart widget?
@@ -882,6 +771,35 @@ class WC_Name_Your_Price_Display {
 	 * Deprecated Functions
 	 * ---------------------------------------------------------------------------------
 	 */
+
+	/**
+	 * Display the period options for variable billing periods.
+	 *
+	 * @since 3.0.0
+	 * @deprecated 4.0.0 Variable billing periods were removed.
+	 *
+	 * @param mixed obj|int $product
+	 * @param string        $suffix
+	 */
+	public function display_variable_billing_periods( $product, $suffix ) {
+		wc_deprecated_function( 'WC_Name_Your_Price_Display::display_variable_billing_periods()', '4.0.0', 'Variable billing periods were removed.' );
+	}
+
+	/**
+	 * Add edit link to cart items.
+	 *
+	 * @since 3.0.0
+	 * @deprecated 4.0.0
+	 *
+	 * @param  string $content
+	 * @param  array  $cart_item
+	 * @param  string $cart_item_key
+	 * @return string
+	 */
+	public function add_edit_link_in_cart( $content, $cart_item, $cart_item_key ) {
+		wc_deprecated_function( 'WC_Name_Your_Price_Display::add_edit_link_in_cart()', '4.0.0', 'Moved to Backcourt\\NameYourPrice\\EditInCart\\Feature::add_edit_link_in_cart().' );
+		return \Backcourt\NameYourPrice\EditInCart\Feature::get_instance()->add_edit_link_in_cart( $content, $cart_item, $cart_item_key );
+	}
 
 	/**
 	 * Add a hidden input to facilitate changing the price from cart.
@@ -949,5 +867,4 @@ class WC_Name_Your_Price_Display {
 		wc_deprecated_function( 'WC_Name_Your_Price_Display::grouped_cart_prefix()', '3.0.0', 'Function relocated to WC_NYP_Grouped_Products_Compatibility class.' );
 		return WC_NYP_Grouped_Products_Compatibility::grouped_cart_suffix( $prefix, $nyp_id );
 	}
-
 } // End class.

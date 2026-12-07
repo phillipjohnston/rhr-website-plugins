@@ -101,40 +101,85 @@ function wc_nyp_format_number(number, args) {
 	var formatted_number = s + (j ? i.substring(0, j) + t : '') + i.substring(j).replace(/(\d{3})(?=\d)/g, '$1' + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : '');
 
 	if ( args.trim_zeros ) {
-		var regex       = new RegExp( '\\' + args.decimal_sep + '0+$', 'i' );
-		formatted_number = formatted_number.replace( regex, '' );
+		var regex   = new RegExp( '\\' + args.decimal_sep + '0+$', 'i' );
+		var trimmed = formatted_number.replace( regex, '' );
+
+		// Trimmed, 7.500,000 would be 7.500, which a store with 3 decimals can't tell from 7,500, so keep the zeros then.
+		formatted_number = isNaN( wc_nyp_parse_number( trimmed ) ) ? formatted_number : trimmed;
 	}
 
 	return formatted_number;
 }
 
 /**
- * Convert the price into a float.
- * ported from accounting.js
+ * Parse an entered amount in the store's format.
+ *
+ * The thousand separator only counts in grouping positions (1.234,56). Anything that isn't in the store's format, or
+ * that could also be read as a different amount, isn't a number: 7e0, 7.5.0, 7.50 on a comma-decimal store, or 7.500
+ * on a comma-decimal store whose prices have 3 decimals. Keep in step with
+ * WC_Name_Your_Price_Helpers::standardize_number().
+ *
+ * @param mixed value The entered amount.
+ * @return float The amount, or NaN if it isn't a number in the store's format.
  */
-function wc_nyp_unformat_number( value ) {
-	// Fails silently (need decent errors):
-	value = value || 0;
+function wc_nyp_parse_number( value ) {
 
-	// Return the value as-is if it's already a number:
-	if (typeof value === 'number') {
+	if ( 'number' === typeof value ) {
 		return value;
 	}
 
-	// Default decimal point comes from settings, but could be set to eg. "," in opts:
-	var decimal = woocommerce_nyp_params.currency_format_decimal_sep;
+	var escape   = function( string ) {
+		return string.replace( /[.*+?^${}()|[\]\\\/-]/g, '\\$&' );
+	};
+	var decode   = function( string ) {
+		var textarea = document.createElement( 'textarea' );
+		textarea.innerHTML = string;
+		return textarea.value;
+	};
+	var spaces   = /[\s\u00a0\u2000-\u200b\u202f\u205f\u3000]+/g;
+	var decimal  = woocommerce_nyp_params.currency_format_decimal_sep || '.';
+	var thousand = decode( woocommerce_nyp_params.currency_format_thousand_sep || '' ).replace( spaces, '' );
+	var symbol   = decode( woocommerce_nyp_params.currency_format_symbol || '' );
 
-	 // Build regex to strip out everything except digits, decimal point and minus sign:
-	var regex = new RegExp('[^0-9-' + decimal + ']', ['g']),
-		unformatted = parseFloat(
-			('' + value)
-			.replace(/\((?=\d+)(.*)\)/, '-$1') // replace bracketed values with negatives
-			.replace(regex, '')         // strip out any cruft
-			.replace(decimal, '.')      // make sure decimal point is standard
-		);
+	// The currency symbol and whitespace (a common thousand separator) can be ignored.
+	value = ( null === value || undefined === value ? '' : '' + value );
+	value = ( symbol ? value.split( symbol ).join( '' ) : value ).replace( spaces, '' );
 
-	// This will fail silently which may cause trouble, let's wait and see:
-	return !isNaN(unformatted) ? Math.abs(unformatted) : 0;
+	var integer_pattern = '' !== thousand && thousand !== decimal ? '(?:\\d{1,3}(?:' + escape( thousand ) + '\\d{3})+|\\d+)' : '\\d+';
+	var matches         = value.match( new RegExp( '^(-?)(' + integer_pattern + ')?(?:(' + escape( decimal ) + ')(\\d*))?$' ) );
+
+	if ( ! matches || ! /\d/.test( value ) ) {
+		return NaN;
+	}
+
+	var integer  = matches[2] || '';
+	var fraction = matches[4] || '';
+
+	// A single group with no decimal mark, like 7.500, is 7,500 to anyone used to the other decimal mark. When the
+	// store's prices have 3 or more decimals, that's a valid amount too, so there's no telling which was meant.
+	if ( ! matches[3] && ( '.' === thousand || ',' === thousand ) && 1 === integer.split( thousand ).length - 1 && parseInt( woocommerce_nyp_params.currency_format_num_decimals, 10 ) >= 3 ) {
+		return NaN;
+	}
+
+	integer = thousand ? integer.split( thousand ).join( '' ) : integer;
+
+	return parseFloat( matches[1] + ( integer || '0' ) + ( fraction ? '.' + fraction : '' ) );
+}
+
+/**
+ * Convert the price into a float.
+ *
+ * @return float The amount, or 0 if it isn't a number. Use wc_nyp_parse_number() to tell the two apart.
+ */
+function wc_nyp_unformat_number( value ) {
+
+	if ( 'number' === typeof value ) {
+		return value;
+	}
+
+	var unformatted = wc_nyp_parse_number( value || 0 );
+
+	return ! isNaN( unformatted ) ? Math.abs( unformatted ) : 0;
 }
 
 /**
@@ -391,7 +436,6 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 		self.$label              = $nyp.find( 'label' );
 		self.$screen_reader      = $nyp.find( '.screen-reader-text' );
 		self.$price_input        = $nyp.find( '.nyp-input' );
-		self.$period_input       = $nyp.find( '.nyp-period' );
 		self.$minimum 			 = $nyp.find( '.minimum-price' );
 		self.$subscription_terms = $nyp.find( '.subscription-details' );
 
@@ -399,10 +443,8 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 		self.form           = self.$form.wc_nyp_get_script_object();
 		self.min_price      = parseFloat( $nyp.data( 'min-price' ) );
 		self.max_price      = parseFloat( $nyp.data( 'max-price' ) );
-		self.annual_minimum = parseFloat( $nyp.data( 'annual-minimum' ) );
 		self.raw_price      = self.$price_input.val();
 		self.user_price     = wc_nyp_unformat_number( self.raw_price );
-		self.user_period    = self.$period_input.val();
 		self.error_messages = [];
 		self.optional       = false;
 		self.initialized    = false;
@@ -414,13 +456,12 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 		self.validate = self.validate.bind( self );
 
 		// Events.
-		this.$el.on( 'change', '.nyp-input, .nyp-period', { nypProduct: this }, this.onChange );
-		this.$el.on( 'keypress', '.nyp-input, .nyp-period', { nypProduct: this }, this.onKeypress );
+		this.$el.on( 'change', '.nyp-input', { nypProduct: this }, this.onChange );
+		this.$el.on( 'keypress', '.nyp-input', { nypProduct: this }, this.onKeypress );
 
-		// Optionally enabled "done typing" support.
-		this.$el.on( 'keyup', '.nyp-input', { nypProduct: this }, this.onKeyUp );
-		this.$el.on( 'keydown', '.nyp-input', { nypProduct: this }, this.onKeyDown );
-		
+		// "Done typing" support, including paste and autofill.
+		this.$el.on( 'input', '.nyp-input', { nypProduct: this }, this.onInput );
+
 		this.$el.on( 'woocommerce-nyp-update', { nypProduct: this }, this.onUpdate ); // For backcompat only, please use wc-nyp-update instead.
 		this.$el.on( 'wc-nyp-update', { nypProduct: this }, this.onUpdate );
 
@@ -461,20 +502,22 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 	};
 
 	/**
-	 * Detect done typing.
+	 * Revalidate as the price is typed.
+	 *
+	 * A visible error is cleared as soon as the price becomes valid, while a new error waits until typing pauses.
 	 */
-	nypProduct.prototype.onKeyUp = function( e ) {
-		clearTimeout( e.data.nypProduct.update_timer );
-		e.data.nypProduct.update_timer = setTimeout( () => {
-			e.data.nypProduct.$el.trigger( 'wc-nyp-update', [ { 'hide_error': true } ] );
-		}, 1000 );
-	};
+	nypProduct.prototype.onInput = function( e ) {
+		var Product = e.data.nypProduct;
 
-	/**
-	 * Reset timer on every keyDown typing.
-	 */
-	nypProduct.prototype.onKeyDown = function( e ) {
-		clearTimeout( e.data.nypProduct.update_timer );
+		clearTimeout( Product.update_timer );
+
+		if ( Product.$el.hasClass( 'nyp-error' ) ) {
+			Product.$el.trigger( 'wc-nyp-update', [ { 'hide_error': true } ] );
+		}
+
+		Product.update_timer = setTimeout( () => {
+			Product.$el.trigger( 'wc-nyp-update', [ { 'skip_format': true } ] );
+		}, 500 );
 	};
 
 	/**
@@ -485,7 +528,8 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 		var self = this;
 
 		var force      = 'undefined' !== typeof args && args.hasOwnProperty( 'force' ) && true === args.force;
-		var hide_error = 'undefined' !== typeof args && args.hasOwnProperty( 'hide_error' ) && true === args.hide_error;
+		var hide_error  = 'undefined' !== typeof args && args.hasOwnProperty( 'hide_error' ) && true === args.hide_error;
+		var skip_format = 'undefined' !== typeof args && args.hasOwnProperty( 'skip_format' ) && true === args.skip_format;
 
 		// Force revalidation.
 		if ( force ) {
@@ -493,12 +537,11 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 		}
 
 		// Current values.
-		this.raw_price   = this.$price_input.val().trim() ? this.$price_input.val().trim() : '';
-		this.user_price  = wc_nyp_unformat_number( this.raw_price );
-		this.user_period = this.$period_input.val();
+		this.raw_price  = this.$price_input.val().trim() ? this.$price_input.val().trim() : '';
+		this.user_price = wc_nyp_unformat_number( this.raw_price );
 
-		// Maybe auto-format the input.
-		if ( ! hide_error ) {
+		// Maybe auto-format the input. Leave input that isn't a number as typed, so the error makes sense.
+		if ( ! hide_error && ! skip_format && ! this.isPriceMalformed() ) {
 			this.$price_input.val( wc_nyp_format_number( this.raw_price, { format_null: false } ) );
 		}
 
@@ -507,7 +550,6 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 
 		// Always add price to NYP div for compatibility.
 		this.$el.data( 'price', this.user_price );
-		this.$el.data( 'period', this.user_period );
 
 		if ( this.isValid() ) {
 
@@ -589,24 +631,15 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 		var error_tag     = '%%MINIMUM%%';
 		var error_price   = ''; // This will hold the formatted price for the error message.
 
-		// If has variable billing period AND a minimum then we need to annulalize min price for comparison.
-		if ( this.annual_minimum > 0 ) {
+		// Reject input that isn't a number rather than guess at it, e.g. 7e0 or 7.5.0.
+		if ( this.isPriceMalformed() ) {
 
-			// Calculate the price over the course of a year for comparison.
-			var form_annulualized_price = this.user_price * woocommerce_nyp_params.annual_price_factors[this.user_period];
+			// Point out the store's decimal mark when the amount used the other one, as in 7.50 on a comma-decimal store.
+			var other_decimal = { '.': ',', ',': '.' }[ woocommerce_nyp_params.currency_format_decimal_sep ];
 
-			// If the calculated annual price is less than the annual minimum.
-			if ( form_annulualized_price < this.annual_minimum ) {
+			this.addErrorMessage( other_decimal && -1 !== this.raw_price.indexOf( other_decimal ) ? this.$el.data( 'decimal-error' ) : this.$el.data( 'invalid-error' ) );
 
-				var min_price     = this.annual_minimum / woocommerce_nyp_params.annual_price_factors[this.user_period];
-				var period_string = this.$period_input.find( 'option[value="' + this.user_period + '"]' ).text();
-
-				error_price = woocommerce_nyp_params.i18n_subscription_string.replace( '%price', wc_nyp_format_price( min_price ) ).replace( '%period', period_string );
-				this.addErrorMessage( error_message.replace( error_tag, error_price ) );
-
-			}
-
-			// Otherwise a regular product or subscription with non-variable periods, compare price directly.
+			// Check minimum price.
 		} else if ( this.min_price && this.user_price < this.min_price ) {
 
 			error_price = wc_nyp_format_price( this.min_price );
@@ -642,7 +675,7 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 
 		if ( ! this.$el.is( ':visible' ) ) {
 			$changed = false;
-		} else if ( this.isInitialized() && this.raw_price === this.user_price && this.user_price === this.$el.data( 'price' ) && this.user_period === this.$el.data( 'period' ) ) {
+		} else if ( this.isInitialized() && this.raw_price === this.user_price && this.user_price === this.$el.data( 'price' ) ) {
 			$changed = false;
 		}
 
@@ -654,6 +687,13 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 	 */
 	nypProduct.prototype.isValid = function() {
 		return ! this.$el.is( ':visible' ) || this.isOptional() || ! this.error_messages.length;
+	};
+
+	/**
+	 * Is the entered price something other than a number?
+	 */
+	nypProduct.prototype.isPriceMalformed = function() {
+		return '' !== this.raw_price && isNaN( wc_nyp_parse_number( this.raw_price ) );
 	};
 
 	/**
@@ -701,9 +741,11 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 
 	/**
 	 * Get the user period.
+	 *
+	 * @deprecated 4.0.0 Variable billing periods were removed, so there is no period to choose.
 	 */
 	nypProduct.prototype.getPeriod = function() {
-		return this.user_period;
+		return '';
 	};
 
 	/*-----------------------------------------------------------------*/
@@ -1067,3 +1109,147 @@ jQuery.fn.wc_nyp_get_script_object = function() {
 	);
 
 } )( jQuery );
+
+
+( function( $ ) {
+	'use strict';
+
+	/**
+	 * Suggested Prices Integration.
+	 *
+	 * @param {Object} nypForm The Name Your Price form script object.
+	 */
+	function WC_NYP_Suggested_Prices_Integration( nypForm ) {
+		var self  = this;
+		this.form = nypForm;
+
+		/**
+		 * Initialize integration events.
+		 */
+		this.integrate = function() {
+
+			// Listen for focus/input on price text field to auto-select custom radio option.
+			$( document ).off( 'focus.nyp-suggested-prices input.nyp-suggested-prices', '.nyp .nyp-input' )
+				.on( 'focus.nyp-suggested-prices input.nyp-suggested-prices', '.nyp .nyp-input', self.onInputFocus.bind( self ) );
+
+			// Listen for change on suggested price radio buttons.
+			$( document ).off( 'change.nyp-suggested-prices', '.wc-nyp-suggested-prices input[type=radio]' )
+				.on( 'change.nyp-suggested-prices', '.wc-nyp-suggested-prices input[type=radio]', self.onSuggestedPriceChange.bind( self ) );
+
+			$( '.wc-nyp-suggested-prices input[type=radio]:checked' ).each( function() {
+				$( this ).trigger( 'change', [ true ] );
+			} );
+
+		};
+
+		/**
+		 * Handle focus / input event on custom price input field.
+		 *
+		 * @param {Event} event The focus or input event.
+		 */
+		this.onInputFocus = function( event ) {
+			var $input = $( event.target );
+			var $nyp   = $input.closest( '.nyp' );
+			var id     = $nyp.data( 'nypId' );
+
+			if ( ! id ) {
+				return;
+			}
+
+			var $container = $( '.wc-nyp-suggested-prices[data-nyp-id="' + id + '"]' );
+
+			if ( ! $container.length ) {
+				return;
+			}
+
+			var $customRadio = $container.find( 'input[type=radio][value="custom"]' );
+
+			if ( $customRadio.length && ! $customRadio.prop( 'checked' ) ) {
+				$customRadio.prop( 'checked', true ).trigger( 'change' );
+			}
+		};
+
+		/**
+		 * Handle suggested price change event.
+		 *
+		 * @param {Event}   event     The change event.
+		 * @param {boolean} isInitial Whether this is the initial setup call.
+		 */
+		this.onSuggestedPriceChange = function( event, isInitial ) {
+
+			var $radio     = $( event.target );
+			var $container = $radio.closest( '.wc-nyp-suggested-prices' );
+
+			if ( ! $container ) {
+				return;
+			}
+
+			var id = $container.data('nypId');
+
+			if ( ! id ) {
+				return;
+			}
+
+			var $nyp = $( '.nyp[data-nyp-id="' + id + '"]' );
+
+			if ( ! $nyp.length ) {
+				return;
+			}
+
+			var nyp = $nyp.wc_nyp_get_script_object();
+
+			if ( 'object' !== typeof nyp ) {
+				return;
+			}
+
+			var rawVal   = $radio.val();
+			var isCustom = 'custom' === rawVal;
+
+			$nyp.attr( 'data-custom_checked', isCustom ? 'yes' : 'no' );
+
+			if ( isCustom ) {
+				nyp.$error.slideUp();
+				nyp.$el.removeClass( 'nyp-error' );
+				nyp.resetMessages();
+
+				if ( ! isInitial ) {
+					nyp.$price_input.val( '' );
+
+					if ( 'before' === $container.data( 'layout' ) ) {
+						nyp.$el.slideDown( 200, function() {
+							nyp.$price_input.trigger( 'focus' );
+						} );
+					} else {
+						nyp.$price_input.trigger( 'focus' );
+					}
+				}
+			} else {
+				// The button's value is a plain decimal with a dot, not in the store's format.
+				var selectedValue = parseFloat( rawVal );
+				var formattedVal  = wc_nyp_format_price( selectedValue );
+
+				if ( ! isInitial && 'before' === $container.data( 'layout' ) ) {
+					nyp.$el.slideUp( 200, function() {
+						nyp.$price_input.val( formattedVal ).trigger( 'change' );
+						nyp.$el.trigger( 'wc-nyp-update', [ { nyp: selectedValue, hide_error: true } ] );
+					} );
+				} else {
+					if ( 'before' === $container.data( 'layout' ) ) {
+						nyp.$el.hide();
+					}
+					nyp.$price_input.val( formattedVal ).trigger( 'change' );
+					nyp.$el.trigger( 'wc-nyp-update', [ { nyp: selectedValue, hide_error: true } ] );
+				}
+			}
+		};
+
+		// Lights on.
+		this.integrate();
+	}
+
+	$( document ).on( 'wc-nyp-initialized', function( e, nypForm ) {
+		new WC_NYP_Suggested_Prices_Integration( nypForm );
+	} );
+
+} )( jQuery );
+

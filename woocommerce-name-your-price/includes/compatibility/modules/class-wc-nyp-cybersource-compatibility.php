@@ -28,7 +28,6 @@ class WC_NYP_Cybersource_Compatibility {
 
 		// Hide Apple Pay payment request buttons on NYP product.
 		add_filter( 'pre_option_sv_wc_apple_pay_enabled', array( __CLASS__, 'hide_request_on_nyp' ), 10, 2 );
-
 	}
 
 	/**
@@ -50,7 +49,5 @@ class WC_NYP_Cybersource_Compatibility {
 
 		return $pre_option;
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 WC_NYP_Cybersource_Compatibility::init();

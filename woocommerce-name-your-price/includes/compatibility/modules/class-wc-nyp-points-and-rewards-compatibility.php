@@ -13,9 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The Main WC_NYP_Points_and_Rewards_Compatibility class
+ * The Main WC_NYP_Points_And_Rewards_Compatibility class
  **/
-class WC_NYP_Points_and_Rewards_Compatibility {
+class WC_NYP_Points_And_Rewards_Compatibility {
 
 	/**
 	 * Attach hooks and filters
@@ -52,8 +52,6 @@ class WC_NYP_Points_and_Rewards_Compatibility {
 		'
 		);
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 
-WC_NYP_Points_and_Rewards_Compatibility::init();
+WC_NYP_Points_And_Rewards_Compatibility::init();

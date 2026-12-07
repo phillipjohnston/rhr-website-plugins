@@ -84,7 +84,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					if ( $override['is_outdated'] ) {
 						printf(
 							// translators: %1$s is the file version, %2$s is the core version.
-							esc_html__( 'version %1$s is out of date. The core version is %2$s', 'wc_name_your_price' ),
+							esc_html__( 'Version %1$s is out of date. The core version is %2$s', 'wc_name_your_price' ),
 							'<strong style="color:red">' . esc_html( $override['version'] ) . '</strong>',
 							'<strong>' . esc_html( $override['core_version'] ) . '</strong>'
 						);

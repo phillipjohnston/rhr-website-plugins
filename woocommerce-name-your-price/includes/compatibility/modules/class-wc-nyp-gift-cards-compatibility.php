@@ -27,7 +27,7 @@ class WC_NYP_Gift_Cards_Compatibility {
 
 	/**
 	 * Additional admin settings.
-	 * 
+	 *
 	 * @array $settings - The Name Your Price admin settings
 	 * @return array
 	 */
@@ -48,20 +48,19 @@ class WC_NYP_Gift_Cards_Compatibility {
 			array_map(
 				function ( $setting ) {
 					return isset( $setting['type'], $setting['id'] ) &&
-						   $setting['type'] === 'sectionend' &&
-						   $setting['id'] === 'woocommerce_nyp_style_options';
+							'sectionend' === $setting['type'] &&
+							'woocommerce_nyp_style_options' === $setting['id'];
 				},
 				$settings
 			)
 		);
-	
+
 		// Verify the target is found and insert the new setting.
-		if ( $target_index !== false ) {
+		if ( false !== $target_index ) {
 			array_splice( $settings, $target_index, 0, array( $new_setting ) );
 		}
-	
-		return $settings;
 
+		return $settings;
 	}
 
 	/**
@@ -80,9 +79,7 @@ class WC_NYP_Gift_Cards_Compatibility {
 				add_action( 'woocommerce_before_add_to_cart_button', array( WC_Name_Your_Price()->display, 'display_price_input' ), 5 );
 			}
 		}
-
 	}
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_Gift_Cards_Compatibility::init();

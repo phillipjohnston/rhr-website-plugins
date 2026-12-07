@@ -4,14 +4,15 @@
  *
  * Adds a note to complete the WooCommerce Name Your Price db update after the upgrade in the WC Admin context.
  *
- * @since 3.5.0
+ * @since 3.8.0
+ * @version 4.0.0
  *
  * @package WooCommerce Name Your Price
  */
 
 defined( 'ABSPATH' ) || exit;
 
-use \Automattic\Jetpack\Constants;
+use Automattic\Jetpack\Constants;
 use Automattic\WooCommerce\Admin\Notes\Note;
 
 /**
@@ -28,8 +29,8 @@ class WC_NYP_Notes_Run_Db_Update {
 		add_action( 'wc_nyp_hide_update_notice', array( __CLASS__, 'set_notice_actioned' ) );
 
 		// Not using Jetpack\Constants here as it can run before 'plugin_loaded' is done.
-		if ( defined( 'DOING_AJAX' ) && DOING_AJAX
-			|| defined( 'DOING_CRON' ) && DOING_CRON
+		if ( ( defined( 'DOING_AJAX' ) && DOING_AJAX )
+			|| ( defined( 'DOING_CRON' ) && DOING_CRON )
 			|| ! is_admin() ) {
 			return;
 		}
@@ -115,8 +116,9 @@ class WC_NYP_Notes_Run_Db_Update {
 			add_query_arg(
 				array(
 					'wc_nyp_do_update' => 'update_db',
+					'return_url'       => 'wc-admin-referer',
 				),
-				wc_get_current_admin_url() ? wc_get_current_admin_url() : admin_url( 'admin.php?page=wc-settings' )
+				admin_url()
 			);
 
 		$note_actions = array(
@@ -132,7 +134,7 @@ class WC_NYP_Notes_Run_Db_Update {
 			array(
 				'name'    => 'update-db_learn-more',
 				'label'   => __( 'Learn more about updates', 'wc_name_your_price' ),
-				'url'     => 'https://woo.com/document/how-to-update-woocommerce/',
+				'url'     => 'https://woocommerce.com/document/how-to-update-woocommerce/',
 				'status'  => 'unactioned',
 				'primary' => false,
 			),
@@ -218,7 +220,9 @@ class WC_NYP_Notes_Run_Db_Update {
 					'wc-nyp-hide-notice' => 'update',
 				),
 				wc_get_current_admin_url() ? remove_query_arg( 'wc_nyp_do_update', wc_get_current_admin_url() ) : admin_url( 'admin.php?page=wc-settings' )
-			)
+			),
+			ENT_QUOTES,
+			get_bloginfo( 'charset' )
 		);
 
 		$note_actions = array(
@@ -303,5 +307,4 @@ class WC_NYP_Notes_Run_Db_Update {
 			}
 		}
 	}
-
 }

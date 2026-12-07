@@ -8,6 +8,12 @@
  * @version  4.0.0
  */
 
+use Backcourt\NameYourPrice\Traits\Singleton;
+use Backcourt\NameYourPrice\AdvancedSettings\Feature as AdvancedSettings;
+use Backcourt\NameYourPrice\Analytics\Feature as Analytics;
+use Backcourt\NameYourPrice\EditInCart\Feature as EditInCart;
+use Backcourt\NameYourPrice\SuggestedPrices\Feature as SuggestedPrices;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -16,14 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The Main WC_Name_Your_Price class.
  */
 class WC_Name_Your_Price {
-
-	/**
-	 * The single instance of the class
-	 *
-	 * @var $instance
-	 * @since 2.0
-	 */
-	protected static $instance = null;
+	use Singleton;
 
 	/**
 	 * The plugin version
@@ -31,7 +30,7 @@ class WC_Name_Your_Price {
 	 * @var $version
 	 * @since 2.0
 	 */
-	public $version = '3.6.2';
+	public $version = '4.0.1';
 
 	/**
 	 * The minimum required WooCommerce version
@@ -40,15 +39,7 @@ class WC_Name_Your_Price {
 	 * @since 2.1
 	 * @deprecated 3.0.0
 	 */
-	public $required_woo = '4.0.0';
-
-	/**
-	 * Array of deprecated hook handlers.
-	 *
-	 * @var array of WC_NYP_Deprecated_Hooks
-	 * @since 3.0
-	 */
-	public $deprecated_hook_handlers = array();
+	public $required_woo = '9.7.0';
 
 	/**
 	 * Main WC_Name_Your_Price Instance.
@@ -59,32 +50,12 @@ class WC_Name_Your_Price {
 	 * @see WC_Name_Your_Price()
 	 * @return WC_Name_Your_Price - Main instance
 	 * @since 2.0
+	 * @since  3.0.0
+	 * @deprecated 4.0.0
 	 */
 	public static function instance() {
-		if ( is_null( self::$instance ) ) {
-			self::$instance = new self();
-			// For backcompatibility, still set global.
-			$GLOBALS['wc_name_your_price'] = self::$instance;
-		}
-		return self::$instance;
-	}
-
-	/**
-	 * Cloning is forbidden.
-	 *
-	 * @since 2.0
-	 */
-	public function __clone() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cloning this object is forbidden.', 'wc_name_your_price' ) );
-	}
-
-	/**
-	 * Unserializing instances of this class is forbidden.
-	 *
-	 * @since 2.0
-	 */
-	public function __wakeup() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Unserializing instances of this class is forbidden.', 'wc_name_your_price' ) );
+		wc_deprecated_function( __METHOD__, '4.0.0', 'get_instance.' );
+		return self::get_instance();
 	}
 
 	/**
@@ -96,7 +67,7 @@ class WC_Name_Your_Price {
 	public function __get( $key ) {
 		if ( in_array( $key, array( 'compatibility', 'cart', 'order', 'display' ) ) ) {
 			$classname = 'WC_Name_Your_Price_' . ucfirst( $key );
-			return call_user_func( array( $classname, 'instance' ) );
+			return call_user_func( array( $classname, 'get_instance' ) );
 		}
 	}
 
@@ -107,7 +78,9 @@ class WC_Name_Your_Price {
 	 * @since 1.0
 	 */
 
-	public function __construct() {
+	protected function setup() {
+		// For backcompatibility, still set global.
+		$GLOBALS['wc_name_your_price'] = $this;
 
 		// Include required files.
 		$this->includes();
@@ -118,18 +91,19 @@ class WC_Name_Your_Price {
 		// Filter wc_get_products to accept "name-your-price"=>true.
 		add_filter( 'woocommerce_get_wp_query_args', array( $this, 'query_args' ), 10, 2 );
 
-		// Prepare handling of deprecated filters/actions.
-		$this->deprecated_hook_handlers['actions'] = new WC_NYP_Deprecated_Action_Hooks();
-		$this->deprecated_hook_handlers['filters'] = new WC_NYP_Deprecated_Filter_Hooks();
-
 		// Launch sub-classes.
-		WC_Name_Your_Price_Display::instance();
-		WC_Name_Your_Price_Cart::instance();
-		WC_Name_Your_Price_Order::instance();
-		WC_Name_Your_Price_Compatibility::instance();
+		WC_Name_Your_Price_Display::init();
+		WC_Name_Your_Price_Cart::init();
+		WC_Name_Your_Price_Order::init();
+		WC_Name_Your_Price_Compatibility::init();
+
+		// New features.
+		AdvancedSettings::init();
+		EditInCart::init();
+		SuggestedPrices::init();
+		Analytics::init();
 
 		do_action( 'wc_nyp_loaded' );
-
 	}
 
 	/**
@@ -141,21 +115,23 @@ class WC_Name_Your_Price {
 	/**
 	 * Get the plugin url.
 	 *
+	 * @param string $path Optional path to append to the plugin url. @since 3.0.0.
 	 * @return string
 	 * @since  2.0
 	 */
-	public function plugin_url() {
-		return untrailingslashit( plugins_url( '/', WC_NYP_PLUGIN_FILE ) );
+	public function plugin_url( $path = '' ) {
+		return untrailingslashit( plugins_url( '/', WC_NYP_PLUGIN_FILE ) ) . ( $path ? '/' . ltrim( $path, '/' ) : '' );
 	}
 
 	/**
 	 * Get the plugin path.
 	 *
+	 * @param string $path Optional path to append to the plugin path. @since 3.0.0.
 	 * @return string
 	 * @since  2.0
 	 */
-	public function plugin_path() {
-		return untrailingslashit( plugin_dir_path( WC_NYP_PLUGIN_FILE ) );
+	public function plugin_path( $path = '' ) {
+		return untrailingslashit( plugin_dir_path( WC_NYP_PLUGIN_FILE ) ) . ( $path ? '/' . ltrim( $path, '/' ) : '' );
 	}
 
 	/**
@@ -179,8 +155,13 @@ class WC_Name_Your_Price {
 	 * @return string
 	 */
 	public function get_file_version( $file, $version = '' ) {
-		if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG && file_exists( $file ) ) {
-			return filemtime( $file );
+		if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
+			if ( file_exists( $file ) ) {
+				return filemtime( $file );
+			}
+			if ( file_exists( trailingslashit( $this->plugin_path() ) . $file ) ) {
+				return filemtime( $this->plugin_path( $file ) );
+			}
 		}
 		return $version ? $version : $this->version;
 	}
@@ -194,7 +175,6 @@ class WC_Name_Your_Price {
 	/**
 	 * Include required core files used in admin and on the frontend.
 	 *
-	 * @return void
 	 * @since  1.0
 	 */
 	public function includes() {
@@ -222,13 +202,10 @@ class WC_Name_Your_Price {
 		// Include deprecated functions.
 		include_once $this->plugin_path() . '/includes/wc-nyp-deprecated-functions.php';
 
-		// Support deprecated filter hooks and actions.
-		include_once $this->plugin_path() . '/includes/compatibility/backcompatibility/class-wc-nyp-deprecated-action-hooks.php';
-		include_once $this->plugin_path() . '/includes/compatibility/backcompatibility/class-wc-nyp-deprecated-filter-hooks.php';
-
-		// Store API
+		// Store API.
 		include_once $this->plugin_path() . '/includes/api/class-wc-nyp-store-api.php';
-		// Rest API
+
+		// Rest API.
 		include_once $this->plugin_path() . '/includes/api/class-wc-nyp-rest-api.php';
 
 		// Include admin class to handle all backend functions.
@@ -238,13 +215,11 @@ class WC_Name_Your_Price {
 			$this->admin_includes();
 
 		}
-
 	}
 
 	/**
 	 * Load the admin files.
 	 *
-	 * @return void
 	 * @since  2.2
 	 */
 	public function admin_includes() {
@@ -268,7 +243,6 @@ class WC_Name_Your_Price {
 	 *      - WP_LANG_DIR/plugins/wc_name_your_price-LOCALE.mo
 	 *      - WP_CONTENT_DIR/plugins/woocommerce-name-your-price/languages/wc_name_your_price-LOCALE.mo
 	 *
-	 * @return void
 	 * @since  1.0
 	 */
 	public function load_plugin_textdomain() {
@@ -277,7 +251,6 @@ class WC_Name_Your_Price {
 
 		load_textdomain( 'wc_name_your_price', WP_LANG_DIR . '/wc_name_your_price/wc_name_your_price-' . $locale . '.mo' );
 		load_plugin_textdomain( 'wc_name_your_price', false, plugin_basename( dirname( WC_NYP_PLUGIN_FILE ) ) . '/languages' );
-
 	}
 
 	/**
@@ -319,11 +292,11 @@ class WC_Name_Your_Price {
 
 
 
-	/*
-	-----------------------------------------------------------------------------------*/
-	/*
-	  Resources                                                                        */
-	/*-----------------------------------------------------------------------------------*/
+	/**
+	 * ---------------------------------------------------------------------------------
+	 * Resources
+	 * ---------------------------------------------------------------------------------
+	 */
 
 
 	/**
@@ -338,16 +311,19 @@ class WC_Name_Your_Price {
 
 		switch ( $handle ) {
 			case 'ticket-form':
-				$resource = 'https://woo.com/my-account/create-a-ticket/?select=18738';
+				$resource = 'https://woocommerce.com/my-account/create-a-ticket/?select=18738';
 				break;
 			case 'docs':
-				$resource = 'https://woo.com/document/name-your-price/';
+				$resource = 'https://woocommerce.com/document/name-your-price/';
+				break;
+			case 'translation':
+				$resource = 'https://translate.backcourt.io/projects/name-your-price/';
 				break;
 			case 'updating':
-				$resource = 'https://woo.com/document/how-to-update-woocommerce/';
+				$resource = 'https://woocommerce.com/document/how-to-update-woocommerce/';
 				break;
 			case 'outdated-templates':
-				$resource = 'https://woo.com/document/fix-outdated-templates-woocommerce/';
+				$resource = 'https://woocommerce.com/document/fix-outdated-templates-woocommerce/';
 				break;
 			default:
 				$resource = false;
@@ -391,7 +367,7 @@ class WC_Name_Your_Price {
 		// WC version sanity check.
 		if ( ! defined( 'WC_VERSION' ) || version_compare( WC_VERSION, $this->required_woo, '<' ) ) {
 			// Translators: %1$s opening <a> tag for link. %2$s closing </a> tag. %3$s minimum required WooCommerce version number.
-			$notice = sprintf( __( '<strong>WooCommerce Name Your Price is inactive.</strong> The %1$sWooCommerce plugin%2$s must be active and at least version %3$s for Name Your Price to function. Please upgrade or activate WooCommerce.', 'wc_name_your_price' ), '<a href="http://wordpress.org/extend/plugins/woocommerce/">', '</a>', $this->required_woo );
+			$notice = sprintf( __( '<strong>WooCommerce Name Your Price is inactive.</strong> The %1$sWooCommerce plugin%2$s must be active and at least version %3$s for Name Your Price to function. Please upgrade or activate WooCommerce.', 'wc_name_your_price' ), '<a href="https://wordpress.org/extend/plugins/woocommerce/">', '</a>', $this->required_woo );
 			require_once 'includes/admin/class-wc-nyp-admin-notices.php';
 			WC_NYP_Admin_Notices::add_notice( $notice, 'error' );
 			return false;
@@ -400,14 +376,13 @@ class WC_Name_Your_Price {
 		// PHP version check.
 		if ( ! function_exists( 'phpversion' ) || version_compare( phpversion(), '5.6.20', '<' ) ) {
 			// Translators: %1$s link to documentation. %2$s minimum required PHP version number.
-			$notice = sprintf( __( 'WooCommerce Name Your Price requires at least PHP <strong>%1$s</strong>. Learn <a href="%2$s">how to update PHP</a>.', 'wc_name_your_price' ), '5.6.20', 'https://woo.com/document/how-to-update-your-php-version/' );
+			$notice = sprintf( __( 'WooCommerce Name Your Price requires at least PHP <strong>%1$s</strong>. Learn <a href="%2$s">how to update PHP</a>.', 'wc_name_your_price' ), '5.6.20', 'https://woocommerce.com/document/how-to-update-your-php-version/' );
 			require_once 'includes/admin/class-wc-nyp-admin-notices.php';
 			WC_NYP_Admin_Notices::add_notice( $notice, 'error' );
 			return false;
 		}
 
 		return true;
-
 	}
 
 	/**
@@ -425,7 +400,5 @@ class WC_Name_Your_Price {
 
 		$settings_link = '<a href="' . admin_url( 'admin.php?page=wc-settings&tab=nyp' ) . '" title="' . esc_html__( 'Go to the settings page', 'wc_name_your_price' ) . '">' . esc_html__( 'Settings', 'wc_name_your_price' ) . '</a>';
 		return array_merge( (array) $settings_link, $links );
-
 	}
-
 } // End class: do not remove or there will be no more guacamole for you.

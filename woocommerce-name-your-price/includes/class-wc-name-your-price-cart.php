@@ -5,8 +5,10 @@
  * @class   WC_Name_Your_Price_Cart
  * @package WooCommerce Name Your Price/Classes
  * @since   1.0.0
- * @version 3.6.1
+ * @version 4.0.0
  */
+
+use Backcourt\NameYourPrice\Traits\Singleton;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,54 +18,58 @@ if ( ! defined( 'ABSPATH' ) ) {
  * WC_Name_Your_Price_Cart class.
  */
 class WC_Name_Your_Price_Cart {
+	use Singleton;
 
 	/**
-	 * The single instance of the class.
+	 * Temporarily stashed cart items during update validation.
 	 *
-	 * @var WC_Name_Your_Price_Cart
-	 *
-	 * @since 3.0.0
+	 * @var array
+	 * @since 3.8.0
 	 */
-	protected static $instance = null;
+	protected $stashed_cart_items = array();
+
+	/**
+	 * The cart item being edited in cart, while its replacement is added.
+	 *
+	 * Kept here rather than in the cart item data, which would change the new item's cart key and stay in the cart.
+	 *
+	 * @var array Keys: cart_item_key, and product_id (the variation ID for a variation).
+	 * @since 4.0.0
+	 */
+	protected $updating_cart_item = array();
+
+	/**
+	 * Whether an edit in cart operation completed successfully.
+	 *
+	 * @var bool
+	 * @since 3.8.0
+	 */
+	protected $is_edit_success = false;
+
+	/**
+	 * The cart items' products that have been given an entered price.
+	 *
+	 * @var SplObjectStorage
+	 * @since 4.0.0
+	 */
+	protected $entered_price_products;
 
 	/**
 	 * Main class instance. Ensures only one instance of class is loaded or can be loaded.
 	 *
-	 * @static
 	 * @return WC_Name_Your_Price_Cart
 	 * @since  3.0.0
+	 * @deprecated 4.0.0
 	 */
 	public static function instance() {
-		if ( is_null( self::$instance ) ) {
-			self::$instance = new self();
-		}
-		return self::$instance;
+		wc_deprecated_function( __METHOD__, '4.0.0', 'get_instance.' );
+		return self::get_instance();
 	}
 
 	/**
-	 * Cloning is forbidden.
-	 *
-	 * @since 3.0.0
+	 * Attach hooks.
 	 */
-	public function __clone() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cloning this object is forbidden.', 'wc_name_your_price' ), '3.0.0' );
-	}
-
-	/**
-	 * Unserializing instances of this class is forbidden.
-	 *
-	 * @since 3.0.0
-	 */
-	public function __wakeup() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Unserializing instances of this class is forbidden.', 'wc_name_your_price' ), '3.0.0' );
-	}
-
-	/**
-	 * __construct function.
-	 *
-	 * @return void
-	 */
-	public function __construct() {
+	private function setup() {
 
 		// Functions for cart actions - ensure they have a priority before addons (10).
 		add_filter( 'woocommerce_is_purchasable', array( $this, 'is_purchasable' ), 5, 2 );
@@ -71,6 +77,12 @@ class WC_Name_Your_Price_Cart {
 		add_filter( 'woocommerce_get_cart_item_from_session', array( $this, 'get_cart_item_from_session' ), 11, 2 );
 		add_filter( 'woocommerce_add_cart_item', array( $this, 'set_cart_item' ), 11, 1 );
 		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate_add_cart_item' ), 5, 6 );
+		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'restore_stashed_cart_items_on_failure' ), 9999, 6 );
+		add_action( 'woocommerce_add_to_cart', array( $this, 'on_add_to_cart_success' ), 10, 6 );
+
+		// Edit in cart redirect & notice filters.
+		add_filter( 'woocommerce_add_to_cart_redirect', array( $this, 'edit_in_cart_redirect' ) );
+		add_filter( 'wc_add_to_cart_message_html', array( $this, 'edit_in_cart_redirect_message' ) );
 
 		// Strict sold individually.
 		if ( wc_string_to_bool( get_option( 'woocommerce_nyp_strict_sold_individually', 'no' ) === 'yes' ) ) {
@@ -80,6 +92,13 @@ class WC_Name_Your_Price_Cart {
 		// Re-validate prices in cart.
 		add_action( 'woocommerce_check_cart_items', array( $this, 'check_cart_items' ) );
 
+		// Charge the entered price, whatever the customer's tax. After currency conversion, before Subscriptions adds the sign up fee (100).
+		$this->entered_price_products = new SplObjectStorage();
+
+		foreach ( array( 'price', 'regular_price', 'sale_price' ) as $prop ) {
+			add_filter( 'woocommerce_product_get_' . $prop, array( $this, 'filter_entered_price' ), 99, 2 );
+			add_filter( 'woocommerce_product_variation_get_' . $prop, array( $this, 'filter_entered_price' ), 99, 2 );
+		}
 	}
 
 	/**
@@ -114,7 +133,16 @@ class WC_Name_Your_Price_Cart {
 	 * @return string
 	 */
 	public function edit_in_cart_redirect( $url ) {
-		return wc_get_cart_url();
+		/**
+		 * `wc_nyp_redirect_to_cart_after_edit` filter.
+		 *
+		 * @since 3.8.0
+		 * @param bool $redirect_to_cart Whether to redirect to the cart after editing an NYP item in the cart. Default true.
+		 */
+		if ( $this->is_edit_success && apply_filters( 'wc_nyp_redirect_to_cart_after_edit', ! wp_doing_ajax() ) ) {
+			return wc_get_cart_url();
+		}
+		return $url;
 	}
 
 
@@ -122,11 +150,14 @@ class WC_Name_Your_Price_Cart {
 	 * Filter the displayed notice after redirecting to the cart when editing a price "in-cart".
 	 *
 	 * @since   3.0.0
-	 * @param  string $url
+	 * @param  string $message
 	 * @return string
 	 */
 	public function edit_in_cart_redirect_message( $message ) {
-		return esc_html__( 'Cart updated.', 'wc_name_your_price' );
+		if ( $this->is_edit_success ) {
+			return esc_html__( 'Cart updated.', 'wc_name_your_price' );
+		}
+		return $message;
 	}
 
 	/**
@@ -155,32 +186,32 @@ class WC_Name_Your_Price_Cart {
 
 				$updating_cart_key = wc_clean( wp_unslash( $_POST['update-price'] ) );
 
-				if ( WC()->cart->find_product_in_cart( $updating_cart_key ) ) {
+				if ( isset( WC()->cart->cart_contents[ $updating_cart_key ] ) ) {
 
-					// Remove.
-					WC()->cart->remove_cart_item( $updating_cart_key );
+					// Stash the existing item out of cart_contents temporarily.
+					$this->stashed_cart_items[ $updating_cart_key ] = WC()->cart->cart_contents[ $updating_cart_key ];
+					unset( WC()->cart->cart_contents[ $updating_cart_key ] );
 
-					// Redirect to cart.
-					add_filter( 'woocommerce_add_to_cart_redirect', array( $this, 'edit_in_cart_redirect' ) );
-
-					// Edit notice.
-					add_filter( 'wc_add_to_cart_message_html', array( $this, 'edit_in_cart_redirect_message' ) );
+					$this->updating_cart_item = array(
+						'cart_item_key' => $updating_cart_key, // qit-ignore: parent-item-key
+						'product_id'    => (int) $nyp_id,
+					);
 				}
 			}
 
+			// The Store API passes the validated price in $cart_item_data. Don't read the request there, or a query string
+			// could add a price that wasn't validated.
+			$read_request = ! WC()->is_store_api_request();
+
 			// get_posted_price() removes the thousands separators.
-			$posted_price = ! empty( $cart_item_data[ 'request_nyp' ] ) ? $cart_item_data[ 'request_nyp' ] : WC_Name_Your_Price_Helpers::get_posted_price( $product, $suffix );
+			$posted_price = ! empty( $cart_item_data['nyp'] ) ? $cart_item_data['nyp'] : ( $read_request ? WC_Name_Your_Price_Helpers::get_posted_price( $product, $suffix ) : '' );
 
 			if ( $posted_price ) {
 				$cart_item_data['nyp'] = (float) $posted_price;
 			}
-
-			// Add the subscription billing period (the input name is nyp-period).
-			$posted_period = ! empty( $cart_item_data[ 'request_nyp_period' ] ) ? $cart_item_data[ 'request_nyp_period' ] : WC_Name_Your_Price_Helpers::get_posted_period( $product, $suffix );
-
-			if ( WC_Name_Your_Price_Helpers::is_subscription( $nyp_id ) && WC_Name_Your_Price_Helpers::is_billing_period_variable( $nyp_id ) && $posted_period && array_key_exists( $posted_period, WC_Name_Your_Price_Helpers::get_subscription_period_strings() ) ) {
-				$cart_item_data['nyp_period'] = $posted_period;
-			}
+		} else {
+			// Never let a price passed in from elsewhere (e.g. the Store API) through for a product that isn't NYP.
+			unset( $cart_item_data['nyp'] );
 		}
 
 		return $cart_item_data;
@@ -195,14 +226,9 @@ class WC_Name_Your_Price_Cart {
 	 */
 	public function get_cart_item_from_session( $cart_item, $values ) {
 
-		// No need to check is_nyp b/c this has already been validated by validate_add_cart_item().
+		// set_cart_item() drops the price if the product isn't NYP (anymore).
 		if ( isset( $values['nyp'] ) ) {
 			$cart_item['nyp'] = $values['nyp'];
-
-			// Add the subscription billing period.
-			if ( WC_Name_Your_Price_Helpers::is_subscription( $cart_item['data'] ) && isset( $values['nyp_period'] ) && array_key_exists( $values['nyp_period'], WC_Name_Your_Price_Helpers::get_subscription_period_strings() ) ) {
-				$cart_item['nyp_period'] = $values['nyp_period'];
-			}
 
 			$cart_item = $this->set_cart_item( $cart_item );
 		}
@@ -213,12 +239,21 @@ class WC_Name_Your_Price_Cart {
 	/**
 	 * Change the price of the item in the cart.
 	 *
+	 * Sets the entered price on the product. When prices include tax, `filter_entered_price()` adjusts it for the
+	 * customer's tax when it's read. See src/Compatibility/Multicurrency/README.md.
+	 *
 	 * @since 3.0
 	 *
 	 * @param  array $cart_item
 	 * @return  array
 	 */
 	public function set_cart_item( $cart_item ) {
+
+		// Only an NYP product takes the entered price. Drop it from anything else so it isn't shown or saved either.
+		if ( isset( $cart_item['nyp'] ) && isset( $cart_item['data'] ) && ! WC_Name_Your_Price_Helpers::is_nyp( $cart_item['data'] ) ) {
+			unset( $cart_item['nyp'] );
+			return $cart_item;
+		}
 
 		// Adjust price in cart if nyp is set.
 		if ( isset( $cart_item['nyp'] ) && isset( $cart_item['data'] ) ) {
@@ -230,31 +265,11 @@ class WC_Name_Your_Price_Cart {
 			$product->set_sale_price( $price );
 			$product->set_regular_price( $price );
 
-			// Subscription-specific price and variable billing period.
+			$this->entered_price_products->attach( $product );
+
+			// Subscription-specific price.
 			if ( $product->is_type( array( 'subscription', 'subscription_variation' ) ) ) {
-
 				$product->update_meta_data( '_subscription_price', $price );
-
-				if ( WC_Name_Your_Price_Helpers::is_billing_period_variable( $product ) && isset( $cart_item['nyp_period'] ) ) {
-
-					// Length may need to be re-calculated. Hopefully no one is using the length but who knows.
-					// v3.1.3 disables the length selector when in variable billing mode.
-					$original_period = WC_Subscriptions_Product::get_period( $product );
-					$original_length = WC_Subscriptions_Product::get_length( $product );
-
-					if ( $original_length > 0 && $original_period && $cart_item['nyp_period'] !== $original_period ) {
-						$factors    = WC_Name_Your_Price_Helpers::annual_price_factors();
-						$new_length = $original_length * $factors[ $cart_item['nyp_period'] ] / $factors[ $original_period ];
-						$product->update_meta_data( '_subscription_length', floor( $new_length ) );
-					}
-
-					// Set period to the chosen period.
-					$product->update_meta_data( '_subscription_period', $cart_item['nyp_period'] );
-
-					// Variable billing period is always a "per" interval.
-					$product->update_meta_data( '_subscription_period_interval', 1 );
-
-				}
 			}
 		}
 
@@ -293,13 +308,10 @@ class WC_Name_Your_Price_Cart {
 		// Get_posted_price() runs the price through the standardize_number() helper.
 		$price = isset( $cart_item_data['nyp'] ) ? $cart_item_data['nyp'] : WC_Name_Your_Price_Helpers::get_posted_price( $product, $suffix );
 
-		// Get the posted billing period.
-		$period = isset( $cart_item_data['nyp_period'] ) ? $cart_item_data['nyp_period'] : WC_Name_Your_Price_Helpers::get_posted_period( $product, $suffix );
-
 		// Validate.
 		try {
 
-			$this->validate_price( $product, $quantity, $price, $period, array( 'throw_exception' => true ) );
+			$this->validate_price( $product, $quantity, $price, '', array( 'throw_exception' => true ) );
 
 		} catch ( Exception $e ) {
 
@@ -316,7 +328,64 @@ class WC_Name_Your_Price_Cart {
 		}
 
 		return $passed;
+	}
 
+	/**
+	 * Restore stashed cart items back into cart_contents if add to cart validation failed.
+	 *
+	 * @since 3.8.0
+	 *
+	 * @param  bool   $passed
+	 * @param  int    $product_id
+	 * @param  int    $quantity
+	 * @param  int    $variation_id
+	 * @param  array  $variations
+	 * @param  array  $cart_item_data
+	 * @return bool
+	 */
+	public function restore_stashed_cart_items_on_failure( $passed, $product_id, $quantity, $variation_id = '', $variations = '', $cart_item_data = array() ) {
+		if ( ! $passed && ! empty( $this->stashed_cart_items ) ) {
+			foreach ( $this->stashed_cart_items as $key => $stashed_item ) {
+				WC()->cart->cart_contents[ $key ] = $stashed_item;
+			}
+			$this->stashed_cart_items = array();
+			$this->updating_cart_item = array();
+		}
+
+		return $passed;
+	}
+
+	/**
+	 * Handle cleanup and set redirect flag on successful cart item update.
+	 *
+	 * @since 3.8.0
+	 *
+	 * @param string $cart_item_key
+	 * @param int    $product_id
+	 * @param int    $quantity
+	 * @param int    $variation_id
+	 * @param array  $variation
+	 * @param array  $cart_item_data
+	 */
+	public function on_add_to_cart_success( $cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data ) {
+		$added_id = (int) ( $variation_id ? $variation_id : $product_id );
+
+		// Another item, such as a bundled item, can be added while the edited item is.
+		if ( ! empty( $this->updating_cart_item ) && $added_id === $this->updating_cart_item['product_id'] ) {
+			$updating_cart_key        = $this->updating_cart_item['cart_item_key'];
+			$this->updating_cart_item = array();
+
+			// Clear temporary stash entry.
+			unset( $this->stashed_cart_items[ $updating_cart_key ] );
+
+			// Remove old item if a different cart key was generated for the new item.
+			if ( $updating_cart_key !== $cart_item_key && isset( WC()->cart->cart_contents[ $updating_cart_key ] ) ) {
+				WC()->cart->remove_cart_item( $updating_cart_key );
+			}
+
+			// Mark edit operation as successful so redirect and notice filters trigger.
+			$this->is_edit_success = true;
+		}
 	}
 
 	/**
@@ -332,18 +401,19 @@ class WC_Name_Your_Price_Cart {
 
 		foreach ( WC()->cart->cart_contents as $cart_item_key => $cart_item ) {
 
-			if ( isset( $cart_item['nyp'] ) ) {
-				$period = isset( $cart_item['nyp_period'] ) ? $cart_item['nyp_period'] : '';
+			// An NYP item without an entered price (made NYP while in the cart, say) would be charged its saved price.
+			if ( isset( $cart_item['nyp'] ) || $this->needs_entered_price( $cart_item ) ) {
+				$price = isset( $cart_item['nyp'] ) ? $cart_item['nyp'] : '';
 
 				try {
 
-					$this->validate_price( $cart_item['data'], $cart_item['quantity'], $cart_item['nyp'], $period, array( 'throw_exception' => true ) );
+					$this->validate_price( $cart_item['data'], $cart_item['quantity'], $price, '', array( 'throw_exception' => true ) );
 
 				} catch ( Exception $e ) {
 
 					if ( $e->getMessage() ) {
 
-						// translators: %1$s is the product title. %2$s is the reason it cannot be added to the cart.
+						// translators: %1$s is the product title. %2$s is the reason it cannot be purchased.
 						$notice = sprintf( wp_kses_post( __( '&quot;%1$s&quot; cannot be purchased. %2$s', 'wc_name_your_price' ) ), $cart_item['data']->get_title(), $e->getMessage() );
 
 						wc_add_notice( $notice, 'error' );
@@ -355,6 +425,44 @@ class WC_Name_Your_Price_Cart {
 	}
 
 	/**
+	 * Whether a cart item is an NYP product charged its own price, so it must have an entered price.
+	 *
+	 * A bundled item that isn't priced individually is paid for in its bundle's price, and Mix and Match has no price
+	 * input for its child items.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param  array $cart_item The cart item.
+	 * @return bool
+	 */
+	public function needs_entered_price( $cart_item ) {
+
+		if ( ! isset( $cart_item['data'] ) || ! WC_Name_Your_Price_Helpers::is_nyp( $cart_item['data'] ) ) {
+			return false;
+		}
+
+		$needs_price = true;
+
+		if ( ! empty( $cart_item['bundled_by'] ) && function_exists( 'wc_pb_get_bundled_cart_item_container' ) ) {
+			$container    = wc_pb_get_bundled_cart_item_container( $cart_item );
+			$bundled_item = $container && isset( $cart_item['bundled_item_id'] ) && is_callable( array( $container['data'], 'get_bundled_item' ) ) ? $container['data']->get_bundled_item( $cart_item['bundled_item_id'] ) : false;
+			$needs_price  = ! $bundled_item || $bundled_item->is_priced_individually();
+		} elseif ( ! empty( $cart_item['mnm_container'] ) ) {
+			$needs_price = false;
+		}
+
+		/**
+		 * `wc_nyp_cart_item_needs_entered_price` filter.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @param bool  $needs_price Whether the cart item must have a valid entered price to be purchased.
+		 * @param array $cart_item   The cart item.
+		 */
+		return (bool) apply_filters( 'wc_nyp_cart_item_needs_entered_price', $needs_price, $cart_item );
+	}
+
+	/**
 	 * Validate an NYP product's price is valid.
 	 *
 	 * @since 3.0
@@ -362,7 +470,7 @@ class WC_Name_Your_Price_Cart {
 	 * @param  int|WC_Product   $product
 	 * @param  int     $quantity
 	 * @param  string  $price
-	 * @param  string  $period
+	 * @param  string  $period - Unused since 4.0.0, when variable billing periods were removed.
 	 * @param  array|string  $args {
 	 *      Optional. An array of arguments.
 	 *      @type string $context           The type of validation. Default is 'add-to-cart'. - Currently unused.
@@ -371,6 +479,7 @@ class WC_Name_Your_Price_Cart {
 	 *
 	 * @param  bool    $deprecated - When true returns the string error message. - Deprecated 3.5.0.
 	 * @return boolean
+	 * @throws Exception When price validation fails and throw_exception arg is true.
 	 */
 	public function validate_price( $product, $quantity, $price, $period = '', $args = array(), $deprecated = false ) {
 
@@ -416,43 +525,6 @@ class WC_Name_Your_Price_Cart {
 
 				throw new Exception( $reason );
 
-				// Check that it is greater than minimum price for variable billing subscriptions.
-			} elseif ( $minimum && $period && WC_Name_Your_Price_Helpers::is_subscription( $product ) && WC_Name_Your_Price_Helpers::is_billing_period_variable( $product ) ) {
-
-				// Minimum billing period.
-				$minimum_period = WC_Name_Your_Price_Helpers::get_minimum_billing_period( $product );
-
-				// Annual minimum.
-				$minimum_annual = WC_Name_Your_Price_Helpers::annualize_price( $minimum, $minimum_period );
-
-				// Annual price.
-				$annual_price = WC_Name_Your_Price_Helpers::annualize_price( $price, $period );
-
-				// By standardizing the prices over the course of a year we can safely compare them.
-				if ( $annual_price < $minimum_annual ) {
-
-					$factors = WC_Name_Your_Price_Helpers::annual_price_factors();
-
-					// If set period is in the $factors array we can calc the min price shown in the error according to entered period.
-					if ( isset( $factors[ $period ] ) ) {
-						$error_price  = $minimum_annual / $factors[ $period ];
-						$error_period = $period;
-						// Otherwise, just show the saved minimum price and period.
-					} else {
-						$error_price  = $minimum;
-						$error_period = $minimum_period;
-					}
-
-					if ( $min_hidden ) {
-						$reason = esc_html__( 'Please enter a higher amount.', 'wc_name_your_price' );
-					} else {
-						// translators: %s is the minimum price per period.
-						$reason = sprintf( esc_html__( 'Please enter at least %s.', 'wc_name_your_price' ), wc_price( $error_price ) . ' / ' . $error_period );
-					}
-
-					throw new Exception( $reason );
-
-				}
 				// Check that it is greater than minimum price.
 			} elseif ( $minimum && floatval( $price ) < floatval( $minimum ) ) {
 
@@ -488,6 +560,7 @@ class WC_Name_Your_Price_Cart {
 				} elseif ( $args['throw_exception'] ) {
 
 					// Throw the error as an exception.
+					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 					throw new Exception( $e->getMessage() );
 
 				}
@@ -495,13 +568,12 @@ class WC_Name_Your_Price_Cart {
 		}
 
 		return $passed_validation;
-
 	}
 
 
 	/**
 	 * Regenerate a cart ID that *only* includes the Product ID
-	 * 
+	 *
 	 * @since 3.6.0
 	 *
 	 * @param string cart item key.
@@ -509,13 +581,13 @@ class WC_Name_Your_Price_Cart {
 	 * @param int   $variation_id of the product the key is being generated for.
 	 * @param array $variation data for the cart item.
 	 * @param array $cart_item_data other cart item data passed which affects this items uniqueness in the cart.
-	 * @return string 
+	 * @return string
 	 */
 	public function force_sold_individually( $cart_id, $product_id, $variation_id, $variation, $cart_item_data ) {
 
 		$nyp_id = $variation_id ? $variation_id : $product_id;
 
-		if ( WC_Name_Your_Price_Helpers::is_nyp( $nyp_id  ) ) {
+		if ( WC_Name_Your_Price_Helpers::is_nyp( $nyp_id ) ) {
 
 			$product = wc_get_product( $product_id );
 
@@ -526,12 +598,100 @@ class WC_Name_Your_Price_Cart {
 				$cart_id = md5( implode( '_', $id_parts ) );
 
 			}
-
 		}
 
 		return $cart_id;
 	}
-		
+
+	/**
+	 * ---------------------------------------------------------------------------------
+	 * Tax
+	 * ---------------------------------------------------------------------------------
+	 */
+
+	/**
+	 * Give a cart item's product the price that WooCommerce turns back into the entered price, tax included.
+	 *
+	 * When prices include tax, WooCommerce takes the store's base tax off a price and adds the customer's own, or
+	 * takes it off without adding any for a tax exempt customer. That keeps a merchant's price before tax the same for
+	 * every customer, but the customer typed the entered price, so it's the total they expect to pay.
+	 * See: https://github.com/Backcourt/woocommerce-name-your-price/issues/310
+	 *
+	 * Filtered when the price is read, so that it follows the customer's address as it changes at checkout. It multiplies
+	 * whatever price the product has, so it also applies to costs other extensions add with `set_price()`, such as add-ons.
+	 * Known limitations and the order of the price filters: src/Compatibility/Multicurrency/README.md.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param  mixed      $price   The price.
+	 * @param  WC_Product $product The product.
+	 * @return mixed
+	 */
+	public function filter_entered_price( $price, $product ) {
+
+		if ( ! is_numeric( $price ) || ! $this->entered_price_products->contains( $product ) ) {
+			return $price;
+		}
+
+		return $this->get_price_including_customer_tax( (float) $price, $product );
+	}
+
+	/**
+	 * Get the price that the current customer pays in full, tax included, in a store whose prices include tax.
+	 *
+	 * The reverse of `WC_Cart_Totals::adjust_non_base_location_price()` and `WC_Cart_Totals::remove_item_base_taxes()`.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param  float      $price   The price the customer entered.
+	 * @param  WC_Product $product The product.
+	 * @return float
+	 */
+	public function get_price_including_customer_tax( $price, $product ) {
+
+		if ( ! wc_prices_include_tax() || ! $product->is_taxable() || ! WC()->customer instanceof WC_Customer ) {
+			return $price;
+		}
+
+		/**
+		 * `wc_nyp_price_includes_customer_tax` filter.
+		 *
+		 * Return false to charge an entered price the way WooCommerce charges any other price that includes tax: the
+		 * store's base tax is taken off, and the customer's own tax is added.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @param bool       $includes_customer_tax Whether the customer pays the price they entered, whatever their tax.
+		 * @param WC_Product $product               The product.
+		 */
+		if ( ! apply_filters( 'wc_nyp_price_includes_customer_tax', true, $product ) ) {
+			return $price;
+		}
+
+		$adjust_non_base_location_prices = apply_filters( 'woocommerce_adjust_non_base_location_prices', true );
+		$base_tax_rates                  = WC_Tax::get_base_tax_rates( $product->get_tax_class( 'unfiltered' ) );
+
+		if ( WC()->customer->get_is_vat_exempt() ) {
+			// WooCommerce takes off the base tax, or the customer's own tax without the adjustment. Add it on beforehand.
+			$removed_rates = $adjust_non_base_location_prices ? $base_tax_rates : WC_Tax::get_rates( $product->get_tax_class(), WC()->customer );
+			return $price + array_sum( WC_Tax::calc_tax( $price, $removed_rates, false ) );
+		}
+
+		if ( ! $adjust_non_base_location_prices ) {
+			return $price;
+		}
+
+		$tax_rates = WC_Tax::get_rates( $product->get_tax_class(), WC()->customer );
+
+		if ( $tax_rates === $base_tax_rates ) {
+			return $price;
+		}
+
+		// Take off the customer's tax, then add the base tax that WooCommerce will take off again.
+		$price_excluding_tax = $price - array_sum( WC_Tax::calc_tax( $price, $tax_rates, true ) );
+
+		return $price_excluding_tax + array_sum( WC_Tax::calc_tax( $price_excluding_tax, $base_tax_rates, false ) );
+	}
 
 	/**
 	 * ---------------------------------------------------------------------------------
@@ -549,5 +709,4 @@ class WC_Name_Your_Price_Cart {
 		wc_deprecated_function( 'WC_Name_Your_Price_Cart::add_cart_item', '3.0', 'Renamed to set_cart_item()' );
 		return $this->set_cart_item( $cart_item );
 	}
-
 } // End class.

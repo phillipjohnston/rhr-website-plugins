@@ -13,5 +13,5 @@
  * @return WC_Name_Your_Price
  */
 function WC_Name_Your_Price() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-	return WC_Name_Your_Price::instance();
+	return WC_Name_Your_Price::get_instance();
 }

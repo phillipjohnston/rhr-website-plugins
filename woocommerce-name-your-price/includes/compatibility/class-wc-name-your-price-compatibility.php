@@ -4,8 +4,12 @@
  *
  * @package  WooCommerce Name Your Price/Compatibility
  * @since    2.7.0
- * @version  3.6.2
+ * @version  4.0.0
  */
+
+use Backcourt\NameYourPrice\Traits\Singleton;
+use Backcourt\NameYourPrice\Compatibility\Elementor;
+use Backcourt\NameYourPrice\Compatibility\Multicurrency;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Handle loading of modules depending on active pluginss.
  */
 class WC_Name_Your_Price_Compatibility {
+	use Singleton;
 
 	/**
 	 * Define dependencies
@@ -30,57 +35,32 @@ class WC_Name_Your_Price_Compatibility {
 	);
 
 	/**
-	 * The single instance of the class.
-	 *
-	 * @var WC_Name_Your_Price_Compatibility
-	 *
-	 * @since 3.0.0
-	 */
-	protected static $instance = null;
-
-	/**
 	 * Main class instance. Ensures only one instance of class is loaded or can be loaded.
 	 *
-	 * @static
-	 * @return WC_Name_Your_Price_Compatibility
+	 * @return WC_Name_Your_Price_Cart
 	 * @since  3.0.0
+	 * @deprecated 4.0.0
 	 */
 	public static function instance() {
-		if ( is_null( self::$instance ) ) {
-			self::$instance = new self();
-		}
-		return self::$instance;
+		wc_deprecated_function( __METHOD__, '4.0.0', 'get_instance.' );
+		return self::get_instance();
 	}
 
 	/**
-	 * Cloning is forbidden.
+	 * Attach hooks.
 	 *
-	 * @since 3.0.0
+	 * @since  2.11.0
+	 * @private since 4.0.0
 	 */
-	public function __clone() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cloning this object is forbidden.', 'wc_name_your_price' ), '3.0.0' );
-	}
+	private function setup() {
+		// Deactivate functionality from mini-extensions.
+		add_action( 'plugins_loaded', array( $this, 'unload' ), 11 );
 
-	/**
-	 * Unserializing instances of this class is forbidden.
-	 *
-	 * @since 3.0.0
-	 */
-	public function __wakeup() {
-		_doing_it_wrong( __FUNCTION__, esc_html__( 'Unserializing instances of this class is forbidden.', 'wc_name_your_price' ), '3.0.0' );
-	}
+		// Declare Features compatibility.
+		add_action( 'before_woocommerce_init', array( $this, 'declare_features_compatibility' ) );
 
-	/**
-	 * WC_Name_Your_Price Constructor.
-	 *
-	 * @return WC_Name_Your_Price
-	 * @since 2.7.0
-	 */
-	public function __construct() {
-
-		// Initialize.
-		$this->init();
-
+		// Load modules.
+		add_action( 'plugins_loaded', array( $this, 'load_modules' ), 100 );
 	}
 
 	/**
@@ -96,25 +76,6 @@ class WC_Name_Your_Price_Compatibility {
 	}
 
 	/**
-	 * Init compatibility classes.
-	 *
-	 * @since  2.11.0
-	 */
-	public function init() {
-
-		// Deactivate functionality from mini-extensions.
-		add_action( 'plugins_loaded', array( $this, 'unload' ), 11 );
-
-		// Declare Features compatibility.
-		add_action( 'before_woocommerce_init', array( $this, 'declare_features_compatibility' ) );
-
-		// Load modules.
-		add_action( 'plugins_loaded', array( $this, 'load_modules' ), 100 );
-
-	}
-
-
-	/**
 	 * Unload mini-extensions.
 	 *
 	 * @since 3.5.0
@@ -128,13 +89,12 @@ class WC_Name_Your_Price_Compatibility {
 			// Prompt deactivation.
 			add_action(
 				'admin_notices',
-				function() {
+				function () {
 					$notice = __( 'The <strong>WC Name Your Price + Aelia Currency Converter Bridge</strong> mini-extension is now part of <strong>WooCommerce Name Your Price</strong>. Please deactivate and remove the <strong>WC Name Your Price + Aelia Currency Converter Bridge</strong> plugin.', 'wc_name_your_price' );
 					echo '<div class="notice notice-error"><p>' . wp_kses_post( $notice ) . '</p></div>';
 				}
 			);
 		}
-
 	}
 
 	/**
@@ -153,6 +113,9 @@ class WC_Name_Your_Price_Compatibility {
 
 		// Cart/Checkout Blocks compatibility.
 		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', WC_Name_Your_Price()->plugin_basename(), true );
+
+		// Product Instance caching compatibility.
+		+ \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'product_instance_caching', WC_Name_Your_Price()->plugin_basename(), true );
 	}
 
 	/**
@@ -167,7 +130,22 @@ class WC_Name_Your_Price_Compatibility {
 
 		// Aelia Currency Converter.
 		if ( ! empty( apply_filters( 'wc_aelia_cs_enabled_currencies', array() ) ) ) {
-			$module_paths['aelia_currency'] = 'modules/class-wc-nyp-aelia-compatibility.php';
+			$module_paths['aelia_currency'] = Multicurrency\Aelia::class;
+		}
+
+		// WC Multicurrency.
+		if ( defined( 'WOOCOMMERCE_MULTICURRENCY_VERSION' ) ) {
+			$module_paths['woomc'] = Multicurrency\WOOMC::class;
+		}
+
+		// PeachPay currency switcher.
+		if ( defined( 'PEACHPAY_VERSION' ) && function_exists( 'peachpay_update_raw_price' ) ) {
+			$module_paths['peachpay'] = Multicurrency\PeachPay::class;
+		}
+
+		// WooCommerce Multilingual multicurrency.
+		if ( defined( 'WCML_VERSION' ) ) {
+			$module_paths['wcml'] = Multicurrency\WCML::class;
 		}
 
 		// WooCommerce Cart/Checkout Blocks support.
@@ -195,6 +173,11 @@ class WC_Name_Your_Price_Compatibility {
 			$module_paths['subscriptions'] = 'modules/class-wc-nyp-subscriptions-compatibility.php';
 		}
 
+		// All Products for WooCommerce Subscriptions (standalone, or bundled in Subscriptions 9.0+).
+		if ( class_exists( 'WCS_ATT' ) ) {
+			$module_paths['apfs'] = 'modules/class-wc-nyp-apfs-compatibility.php';
+		}
+
 		// Stripe fixes.
 		if ( class_exists( 'WC_Stripe' ) ) {
 			$module_paths['stripe'] = 'modules/class-wc-nyp-stripe-compatibility.php';
@@ -215,13 +198,23 @@ class WC_Name_Your_Price_Compatibility {
 			$module_paths['quickview'] = 'modules/class-wc-nyp-qv-compatibility.php';
 		}
 
+		// Elementor Pro single product widgets.
+		if ( defined( 'ELEMENTOR_PRO_VERSION' ) ) {
+			$module_paths['elementor'] = Elementor::class;
+		}
+
 		// WooCommerce Payments request buttons.
 		if ( class_exists( 'WC_Payments' ) ) {
 			$module_paths['wcpay'] = 'modules/class-wc-nyp-wcpay-compatibility.php';
 		}
 
+		// WooPayments Multi-Currency.
+		if ( function_exists( 'WC_Payments_Multi_Currency' ) && class_exists( 'WCPay\MultiCurrency\MultiCurrency' ) ) {
+			$module_paths['wcpay_multicurrency'] = Multicurrency\WCPay::class;
+		}
+
 		// WooCommerce PayPal Payments request buttons.
-		if ( class_exists( 'WooCommerce\PayPalCommerce\Plugin' ) ) {
+		if ( class_exists( 'WooCommerce\PayPalCommerce\PluginModule' ) ) {
 			$module_paths['wcpaypal'] = 'modules/class-wc-nyp-paypal-payments-compatibility.php';
 		}
 
@@ -241,13 +234,22 @@ class WC_Name_Your_Price_Compatibility {
 		 * Use this to filter the required compatibility modules.
 		 *
 		 * @since  2.11.0
+		 * @since  4.0.0 A module can be a class name instead of a file path. Its static init() method is called.
 		 * @param  array $module_paths
 		 */
 		$module_paths = apply_filters( 'wc_nyp_compatibility_modules', $module_paths );
-		foreach ( $module_paths as $name => $path ) {
-			require_once $path;
+		foreach ( $module_paths as $name => $module ) {
+			if ( '.php' === substr( $module, -4 ) ) {
+				require_once $module;
+			} elseif ( class_exists( $module ) ) {
+				$module::init();
+			}
 		}
 
+		// Keep the pre-4.0 Aelia class name working.
+		if ( isset( $module_paths['aelia_currency'] ) ) {
+			require_once 'modules/class-wc-nyp-aelia-compatibility.php';
+		}
 	}
 
 	/**
@@ -390,7 +392,6 @@ class WC_Name_Your_Price_Compatibility {
 			wc_delete_product_transients( $product_id );
 
 		}
-
 	}
 
 	/**
@@ -404,10 +405,6 @@ class WC_Name_Your_Price_Compatibility {
 	public function product_period( $period, $product ) {
 
 		wc_deprecated_function( 'WC_Name_Your_Price_Compatibility::product_period', '2.7.0', 'No longer need to filter the period as the period is modified at runtime.' );
-
-		if ( WC_Name_Your_Price_Helpers::is_billing_period_variable( $product ) && empty( $period ) ) {
-			$period = is_admin() ? WC_Name_Your_Price_Helpers::get_minimum_billing_period( $product ) : WC_Name_Your_Price_Helpers::get_posted_period( $product );
-		}
 
 		return $period;
 	}
@@ -428,5 +425,4 @@ class WC_Name_Your_Price_Compatibility {
 
 		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WC_Name_Your_Price()->plugin_basename(), true );
 	}
-
 } // end class

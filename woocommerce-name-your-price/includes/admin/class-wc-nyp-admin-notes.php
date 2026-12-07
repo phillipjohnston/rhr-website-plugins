@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * WC_NYP_Admin_Notes class.
+ */
 class WC_NYP_Admin_Notes {
 
 	/**
@@ -32,10 +35,7 @@ class WC_NYP_Admin_Notes {
 		// Start adding our notes/messages.
 		WC_NYP_Notes_Get_Support::possibly_add_note();
 		WC_NYP_Notes_Help_Improve::possibly_add_note();
-
 	}
-
-
 } // END class
 
 return WC_NYP_Admin_Notes::init();

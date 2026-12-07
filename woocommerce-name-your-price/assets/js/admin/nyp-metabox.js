@@ -6,26 +6,20 @@
 (function($) {
 
 	var NYPMetabox = {
+		priceFields: [
+			'._regular_price_field',
+			'._sale_price_field',
+		],
 		addClasstoRegularPrice: function() {
-			$( '.options_group.pricing' ).addClass( 'hide_if_nyp' );
+			$( '.options_group.pricing' ).find( this.priceFields.join( ', ' ) ).addClass( 'hide_if_nyp' );
 		},
 		addClasstoVariablePrice: function() {
-			$( '.woocommerce_variation .variable_pricing' ).addClass( 'hide_if_variable_nyp' );
-		},
-		enableDisableSubscriptionLength: function( disable ) {
-			if ( disable ) {
-				$( '#_subscription_length' ).prop( 'disabled', true ).css( 'background', '#CCC' );
-			} else {
-				$( '#_subscription_length' ).prop( 'disabled', false ).css( 'background', '#FFF' );
-			}
-		},
-		enableDisableSubscriptionPeriod: function( disable ) {
-			var $subscription_period = $( '#_subscription_period_interval, #_subscription_period' );
-			if ( disable ) {
-				$subscription_period.prop( 'disabled', true ).css( 'background','#CCC' );
-			} else {
-				$subscription_period.prop( 'disabled', false ).css( 'background', '#FFF' );
-			}
+			// Only the first .variable_pricing holds the prices. WooCommerce puts the Cost field in a second one, which stays visible.
+			$( '.woocommerce_variation' ).each(
+				function() {
+					$( this ).find( '.variable_pricing' ).first().addClass( 'hide_if_nyp' );
+				}
+			);
 		},
 		enableDisableSubscriptionPrice: function( enable ) {
 			if ( enable ) {
@@ -35,12 +29,14 @@
 			}
 		},
 		moveNYPmetaFields: function() {
-			$( '.options_group.show_if_nyp' ).insertBefore( '.options_group.pricing' );
+			if ( ! $( '.options_group.show_if_nyp' ).hasClass( 'nyp_moved' ) ) {
+				$( '.options_group.show_if_nyp' ).insertBefore( '.options_group.pricing:first' ).addClass( 'nyp_moved' );
+			}
 		},
 		moveNYPvariationFields: function() {
 			$( '#variable_product_options .variable_nyp_pricing' ).not( '.nyp_moved' ).each(
 				function() {
-					$( this ).insertAfter( $( this ).siblings( '.variable_pricing' ) ).addClass( 'nyp_moved' );
+					$( this ).insertAfter( $( this ).siblings( '.variable_pricing' ).first() ).addClass( 'nyp_moved' );
 				}
 			);
 		},
@@ -48,56 +44,36 @@
 			var product_type = $( 'select#product-type' ).val();
 			var is_nyp       = $( '#_nyp' ).prop( 'checked' );
 
-			this.toggleRegularPriceClass( is_nyp );
+			var is_simple_type   = woocommerce_nyp_metabox.simple_types.indexOf( product_type ) > -1;
+			var is_variable_type = woocommerce_nyp_metabox.variable_types.indexOf( product_type ) > -1;
+
+			// Simple types are NYP when the box is checked: swap the price fields for the NYP ones.
+			$( '#woocommerce-product-data' ).toggleClass( 'is_nyp', is_nyp && is_simple_type );
+
+			// The NYP tab holds the display settings, which variable types need too: they are NYP per variation, so there is no checkbox.
+			$( '#woocommerce-product-data' ).toggleClass( 'nyp_has_tab', ( is_nyp && is_simple_type ) || is_variable_type );
 
 			switch ( true ) {
 				case 'subscription' === product_type:
-					this.showHideNYPprices( is_nyp, true );
 					this.enableDisableSubscriptionPrice( is_nyp );
-					var is_variable_billing = $( '#_variable_billing' ).prop( 'checked' );
-					this.showHideNYPvariablePeriods( is_variable_billing );
-					this.enableDisableSubscriptionPeriod( is_nyp && is_variable_billing );
-					this.enableDisableSubscriptionLength( is_nyp && is_variable_billing );
 					break;
 				case 'variable-subscription' === product_type:
-					this.showHideNYPprices( false );
 					this.moveNYPvariationFields();
-					this.showHideNYPmetaforVariableSubscriptions();
-					break;
-				case woocommerce_nyp_metabox.simple_types.indexOf( product_type ) > -1:
-					this.showHideNYPprices( is_nyp, true );
-					this.showHideNYPvariablePeriods( false );
+					this.showHideNYPvariableMeta();
 					break;
 				case woocommerce_nyp_metabox.variable_types.indexOf( product_type ) > -1:
-					this.showHideNYPprices( false );
 					this.moveNYPvariationFields();
 					this.showHideNYPmetaforVariableProducts();
 					break;
-				default:
-					this.showHideNYPprices( false );
-				break;
 			}
 		},
 		showHideNYPmetaforVariableProducts: function() {
 
 			$( '.variation_is_nyp' ).each(
 				function() {
-
-					var $variable_pricing = $( this ).closest( '.woocommerce_variation' ).find( '.variable_pricing' );
-
-					var $nyp_pricing = $( this ).closest( '.woocommerce_variation' ).find( '.variable_nyp_pricing' );
-
-					// Hide or display on load.
-					if ( $( this ).prop( 'checked' ) ) {
-							$nyp_pricing.show();
-							$variable_pricing.hide();
-
-					} else {
-						$nyp_pricing.hide();
-						$variable_pricing.removeAttr( 'style' );
-
-					}
-
+					var product_type = $( 'select#product-type' ).val();
+					var is_nyp       = $( this ).prop( 'checked' );
+					$( this ).closest( '.woocommerce_variation' ).toggleClass( 'is_nyp', is_nyp && woocommerce_nyp_metabox.variable_types.indexOf( product_type ) > -1 );
 				}
 			);
 
@@ -106,7 +82,7 @@
 
 			$( '.variation_is_nyp' ).each(
 				function() {
-					var $variable_pricing            = $( this ).closest( '.woocommerce_variation' ).find( '.variable_pricing' );
+					var $variable_pricing            = $( this ).closest( '.woocommerce_variation' ).find( '.variable_pricing' ).first();
 					var $variable_subscription_price = $( this ).closest( '.woocommerce_variation' ).find( '.wc_input_subscription_price' );
 
 					var $nyp_pricing = $( this ).closest( '.woocommerce_variation' ).find( '.variable_nyp_pricing' );
@@ -128,7 +104,6 @@
 		showHideNYPprices: function( show, restore ) {
 			// For simple and sub types we'll want to restore the regular price inputs.
 			restore = typeof restore !== 'undefined' ? restore : false;
-
 			if ( show ) {
 				$( '.show_if_nyp' ).show();
 				$( '.hide_if_nyp' ).hide();
@@ -145,33 +120,18 @@
 			} else {
 				this.showHideNYPmetaforVariableProducts();
 			}
-		},
-		showHideNYPvariablePeriods: function( show ) {
-			var $variable_periods = $( '.show_if_variable_billing' );
-			if ( show ) {
-				$variable_periods.show();
-			} else {
-				$variable_periods.hide();
-			}
-		},
-		toggleRegularPriceClass: function( is_nyp ) {
-			if ( is_nyp ) {
-				$( '.options_group.pricing' ).removeClass( 'show_if_simple' );
-			} else {
-				$( '.options_group.pricing' ).addClass( 'show_if_simple' );
-			}
 		}
 
 	}; // End NYPMetabox.
 
-	// Magically move the simple inputs into the sample location as the normal pricing section.
+	// Magically move the simple inputs into the same location as the normal pricing section.
 	if ( $( '.options_group.pricing' ).length > 0) {
 		NYPMetabox.moveNYPmetaFields();
 		NYPMetabox.addClasstoRegularPrice();
 		NYPMetabox.showHideNYPelements();
 	}
 
-	// Adjust fields when the product type is changed.
+	// Adjust the tab and fields when the product type is changed.
 	$( 'body' ).on(
 		'woocommerce-product-type-change',
 		function() {
@@ -184,16 +144,6 @@
 		'change',
 		function() {
 			NYPMetabox.showHideNYPelements();
-		}
-	);
-
-	// Adjust the fields when variable billing period status is changed.
-	$( '#_variable_billing' ).on(
-		'change',
-		function() {
-			NYPMetabox.showHideNYPvariablePeriods( this.checked );
-			NYPMetabox.enableDisableSubscriptionPeriod( this.checked );
-			NYPMetabox.enableDisableSubscriptionLength( this.checked );
 		}
 	);
 
@@ -277,3 +227,285 @@
 	);
 
 })( jQuery ); // End.
+
+
+/**
+ * Advanced Settings admin metabox interactions.
+ *
+ * @package WooCommerce Name Your Price/Admin/Scripts
+ */
+jQuery( document ).ready( function( $ ) {
+	var $panel = $( '#nyp_advanced_product_data' );
+
+	// Switch between the Prices and Display sub-panels inside the Name Your Price tab.
+	function showNYPSubpanel( target ) {
+		$panel.find( '.nyp-advanced-nav a' ).removeClass( 'active' ).filter( '[data-target="' + target + '"]' ).addClass( 'active' );
+		$panel.find( '.nyp-subpanel-prices' ).toggleClass( 'hidden', 'display' === target ).toggle( 'display' !== target );
+		$panel.find( '.nyp-subpanel-display' ).toggleClass( 'hidden', 'display' !== target ).toggle( 'display' === target );
+	}
+
+	function toggleNYPSidebarTab() {
+		var strings = ( typeof woocommerce_nyp_metabox !== 'undefined' ) ? woocommerce_nyp_metabox : {},
+			product_type = $( 'select#product-type' ).val() || 'simple',
+			isNYP = $( '#_nyp' ).is( ':checked' ),
+			simpleTypes = strings.simple_types || [ 'simple', 'subscription', 'bundle', 'composite', 'deposit', 'mix-and-match' ],
+			variableTypes = strings.variable_types || [ 'variable', 'variable-subscription' ],
+			isSimple = simpleTypes.indexOf( product_type ) > -1,
+			isVariable = variableTypes.indexOf( product_type ) > -1,
+			$nypTab = $( 'ul.wc-tabs li.nyp_advanced_options, ul.wc-tabs li.nyp_advanced_tab, ul.product_data_tabs li.nyp_advanced_options, ul.product_data_tabs li.nyp_advanced_tab' ),
+			$pricesTab = $panel.find( '.nyp-advanced-nav .nyp-tab-prices' );
+
+		// Variable types are NYP per variation: the parent has no checkbox and no prices of its own,
+		// but the Display overrides are saved on the parent and the variations inherit them.
+		// So the tab shows for variable types with the Display sub-panel only.
+		$panel.toggleClass( 'nyp-variable-type', isVariable );
+		$pricesTab.toggle( ! isVariable );
+		if ( isVariable && $pricesTab.find( 'a' ).hasClass( 'active' ) ) {
+			showNYPSubpanel( 'display' );
+		}
+
+		if ( ( isNYP && isSimple ) || isVariable ) {
+			$nypTab.show();
+		} else {
+			if ( $nypTab.hasClass( 'active' ) ) {
+				$( 'ul.wc-tabs li.general_options a, ul.product_data_tabs li.general_options a' ).first().trigger( 'click' );
+			}
+			$nypTab.hide();
+		}
+	}
+
+	// Sub-tab toggling inside NYP panel (#nyp_advanced_product_data).
+	$panel.on( 'click', '.nyp-advanced-nav a', function( e ) {
+		e.preventDefault();
+		showNYPSubpanel( $( this ).data( 'target' ) );
+	} );
+
+	$( '#woocommerce-product-data' ).on( 'change', '#_nyp, select#product-type', toggleNYPSidebarTab );
+	toggleNYPSidebarTab();
+} );
+
+
+/* global woocommerce_nyp_metabox, wp, accounting */
+(function($) {
+	/**
+	 * Suggested Prices Metabox controller.
+	 */
+	var SuggestedPricesMetabox = {
+		init: function() {
+			$( '.wc-nyp-suggested-prices-editor' ).each( function() {
+				SuggestedPricesMetabox.initEditor( $( this ) );
+			} );
+		},
+
+		/**
+		 * Set up one editor. Besides the store currency's, there may be one for each currency with its own prices.
+		 *
+		 * @param {jQuery} $editor The editor container.
+		 */
+		initEditor: function( $editor ) {
+			var $fieldset = $editor.find( '.wc_nyp_suggested_prices' );
+			if ( ! $fieldset.length ) {
+				return;
+			}
+
+			var config = $.extend( {}, typeof woocommerce_nyp_metabox !== 'undefined' ? woocommerce_nyp_metabox : {} );
+			if ( $editor.data( 'currency-symbol' ) ) {
+				config.currency_format_symbol = $editor.data( 'currency-symbol' );
+			}
+			var $textarea = $editor.find( '.wc_nyp_suggested_prices_data' );
+			var $addInput = $editor.find( '.wc_nyp_add_suggested_price' );
+			var $addButton = $editor.find( '.wc_nyp_add_suggested_prices_field .add_prompt' );
+			var minInput = $editor.data( 'min-input' ) || '#_min_price';
+			var maxInput = $editor.data( 'max-input' ) || '#_maximum_price';
+			var template = wp.template( 'nyp-suggested-price' );
+
+			var amounts = [];
+			try {
+				amounts = JSON.parse( $textarea.val() || '[]' );
+			} catch( e ) {
+				amounts = [];
+			}
+
+			function updateData() {
+				$textarea.val( JSON.stringify( amounts ) );
+			}
+
+			function formatPrice( price ) {
+				var currency_format = config.currency_format || '%s%v';
+				var formatted = accounting.formatMoney( price, {
+					symbol : config.currency_format_symbol || '$',
+					decimal : config.currency_format_decimal_sep || '.',
+					thousand: config.currency_format_thousand_sep || ',',
+					precision : parseInt( config.currency_format_num_decimals || '2' ),
+					format: currency_format
+				} ).trim();
+
+				if ( config.trim_zeroes ) {
+					var regex = new RegExp('\\' + config.currency_format_decimal_sep + '0+$', 'i');
+					formatted = formatted.replace( regex, '' );
+				}
+				return formatted;
+			}
+
+			function unformatPrice( price ) {
+				return Math.abs( parseFloat( accounting.unformat( price, config.currency_format_decimal_sep ) ) );
+			}
+
+			var $wrapper = $editor.find( '.wc_nyp_suggested_prices_wrapper' );
+
+			function render() {
+				$fieldset.empty();
+
+				// Only show the table once there is a price to list.
+				$wrapper.toggle( amounts.length > 0 );
+
+				if ( ! amounts.length ) {
+					return;
+				}
+
+				// A single price is always the default, as it's saved, so its star can't be toggled off.
+				var isSingle = 1 === amounts.length;
+				if ( isSingle && true !== amounts[0].default ) {
+					amounts[0].default = true;
+					updateData();
+				}
+
+				$.each( amounts, function( index, item ) {
+					var isDefault = item.default === true || item.default === 'true' || item.default === 'yes' || item.default === 1;
+					var formatted = formatPrice( item.price );
+
+					var html = template({
+						price: item.price,
+						default: isDefault,
+						locked: isSingle,
+						formatted_price: formatted
+					});
+
+					var $el = $( html );
+					$el.data( 'amount-data', item );
+					$fieldset.append( $el );
+				} );
+
+				// Enable sortable ordering
+				$fieldset.sortable({
+					items: '.wc-nyp-suggested-price-row',
+					handle: '.move',
+					cursor: 'move',
+					axis: 'y',
+					scrollSensitivity: 40,
+					forcePlaceholderSize: true,
+					helper: 'clone',
+					opacity: 0.65,
+					placeholder: 'ui-sortable-placeholder',
+					stop: function() {
+						var newAmounts = [];
+						$fieldset.find('.wc-nyp-suggested-price-row').each(function() {
+							newAmounts.push( $(this).data('amount-data') );
+						});
+						amounts = newAmounts;
+						updateData();
+					}
+				});
+			}
+
+			render();
+
+			function addAmount() {
+				var valStr = $addInput.val().trim();
+				if ( ! valStr ) {
+					return;
+				}
+
+				// Validate the raw number before unformatPrice() drops the sign, so "-5" is refused rather than added as 5.
+				var val = parseFloat( accounting.unformat( valStr, config.currency_format_decimal_sep ) );
+				if ( isNaN( val ) || val <= 0 ) {
+					window.alert( config.i18n_invalid_price_error );
+					$addInput.trigger( 'focus' ).trigger( 'select' );
+					return;
+				}
+
+				var min = unformatPrice( $( minInput ).val() || '' );
+				var max = unformatPrice( $( maxInput ).val() || '' );
+
+				var isDuplicate = false;
+				$.each( amounts, function( i, item ) {
+					if ( parseFloat( item.price ) === val ) {
+						isDuplicate = true;
+						return false;
+					}
+				} );
+
+				if ( isDuplicate ) {
+					window.alert( config.i18n_duplicate_error );
+					return;
+				}
+
+				if ( ! isNaN( min ) && min > 0 && val < min ) {
+					window.alert( config.i18n_minimum_error );
+					return;
+				}
+
+				if ( ! isNaN( max ) && max > 0 && val > max ) {
+					window.alert( config.i18n_maximum_error );
+					return;
+				}
+
+				amounts.push({
+					price: String( val ),
+					default: false
+				});
+
+				$addInput.val('');
+				updateData();
+				render();
+			}
+
+			$addButton.on( 'click', addAmount );
+			$addInput.on( 'keypress', function( e ) {
+				if ( e.which === 13 ) {
+					e.preventDefault();
+					addAmount();
+				}
+			} );
+
+			$fieldset.on( 'click', '.wc-nyp-default-toggle', function( e ) {
+				e.preventDefault();
+				if ( 'true' === $( this ).attr( 'aria-disabled' ) ) {
+					return;
+				}
+				var $row = $(this).closest('.wc-nyp-suggested-price-row');
+				var rowData = $row.data('amount-data');
+				var isCurrentlyDefault = rowData.default === true || rowData.default === 'true' || rowData.default === 'yes' || rowData.default === 1;
+
+				$.each( amounts, function( i, item ) {
+					item.default = false;
+				} );
+
+				if ( ! isCurrentlyDefault ) {
+					rowData.default = true;
+				}
+
+				updateData();
+				render();
+			} );
+
+			$fieldset.on( 'click', '.wc-nyp-remove-price', function( e ) {
+				e.preventDefault();
+				if ( window.confirm( config.i18n_remove_price ) ) {
+					var $row = $(this).closest('.wc-nyp-suggested-price-row');
+					var rowData = $row.data('amount-data');
+
+					amounts = $.grep( amounts, function( item ) {
+						return parseFloat( item.price ) !== parseFloat( rowData.price );
+					} );
+
+					updateData();
+					render();
+				}
+			} );
+		}
+	};
+
+	SuggestedPricesMetabox.init();
+
+})( jQuery );

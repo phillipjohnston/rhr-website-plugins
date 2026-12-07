@@ -27,7 +27,6 @@ class WC_NYP_Stripe_Compatibility {
 
 		// Hide Stripe's payment request buttons on NYP product.
 		add_filter( 'wc_stripe_hide_payment_request_on_product_page', array( __CLASS__, 'hide_request_on_nyp' ), 10, 2 );
-
 	}
 
 	/**
@@ -44,8 +43,6 @@ class WC_NYP_Stripe_Compatibility {
 		}
 		return $hide;
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_Stripe_Compatibility::init();

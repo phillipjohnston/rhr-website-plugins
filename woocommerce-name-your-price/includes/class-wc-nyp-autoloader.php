@@ -3,7 +3,7 @@
  * WooCommerce Name Your Price Autoloader.
  *
  * @package WooCommerce Name Your Price\Classes
- * @version 3.5.5
+ * @version 4.0.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -40,6 +40,10 @@ class WC_NYP_Autoloader {
 	 * @return string
 	 */
 	private function get_file_name_from_class( $class ) {
+		// Only allow alphanumeric and underscores.
+		if ( ! preg_match( '/^wc_nyp_[a-z0-9_]+$/i', $class ) ) {
+			return '';
+		}
 		return 'class-' . str_replace( '_', '-', $class ) . '.php';
 	}
 
@@ -50,11 +54,21 @@ class WC_NYP_Autoloader {
 	 * @return bool Successful or not.
 	 */
 	private function load_file( $path ) {
-		if ( $path && is_readable( $path ) ) {
-			include_once $path; // nosemgrep: audit.php.lang.security.file.inclusion-arg
-			return true;
+		if ( ! $path || ! is_readable( $path ) ) {
+			return false;
 		}
-		return false;
+
+		// Ensure the resolved path is within the intended directory.
+		$real_path = realpath( $path );
+		$base_path = realpath( $this->include_path );
+
+		if ( ! $real_path || ! $base_path || 0 !== strpos( $real_path, $base_path ) ) {
+			return false;
+		}
+
+		// phpcs:ignore Squiz.Commenting.InlineComment.InvalidEndChar -- semgrep needs its rule ID to end the comment.
+		include_once $real_path; // nosemgrep: audit.php.lang.security.file.inclusion-arg
+		return true;
 	}
 
 	/**

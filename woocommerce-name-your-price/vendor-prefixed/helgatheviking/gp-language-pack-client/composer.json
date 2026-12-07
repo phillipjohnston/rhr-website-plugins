@@ -1,0 +1,14 @@
+{
+  "name": "helgatheviking/gp-language-pack-client",
+  "description": "Client integration package for GP Language Packs. Hooks into WordPress updates to pull translations from a custom GlotPress server.",
+  "type": "library",
+  "license": "GPL-3.0-or-later",
+  "require": {
+    "php": ">=7.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "HelgaTheViking\\GPLanguagePack\\": "src/"
+    }
+  }
+}

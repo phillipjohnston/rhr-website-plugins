@@ -3,7 +3,7 @@
  * WooCommerce Name Your Price Settings
  *
  * @package     WC_Name_Your_Price/Admin
- * @version     2.0
+ * @version     4.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -94,6 +94,16 @@ if ( ! class_exists( 'WC_Settings_NYP' ) ) :
 						'type'     => 'text',
 						'css'      => 'min-width:300px;',
 						'default'  => '',
+						'desc_tip' => true,
+					),
+
+					array(
+						'title'    => __( 'Edit Amount Button Text for Cart', 'wc_name_your_price' ),
+						'desc'     => __( 'This is the text that appears on the link/button to edit the price from the cart page.', 'wc_name_your_price' ),
+						'id'       => 'woocommerce_nyp_button_text_edit',
+						'type'     => 'text',
+						'css'      => 'min-width:300px;',
+						'default'  => __( 'Edit amount', 'wc_name_your_price' ),
 						'desc_tip' => true,
 					),
 

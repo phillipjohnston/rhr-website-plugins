@@ -40,7 +40,6 @@ class WC_NYP_QV_Compatibility {
 
 		}
 	}
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_QV_Compatibility::init();

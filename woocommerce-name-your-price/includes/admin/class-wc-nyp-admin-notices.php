@@ -4,7 +4,7 @@
  *
  * @package  WooCommerce Name Your Price/Admin
  * @since    2.10.0
- * @version  3.5.1
+ * @version  4.0.0
  */
 
 // Exit if accessed directly.
@@ -22,8 +22,6 @@ class WC_NYP_Admin_Notices {
 	/**
 	 * Metabox Notices.
 	 *
-	 * @deprecated 3.5.0
-	 *
 	 * @var array
 	 */
 	public static $meta_box_notices = array();
@@ -31,16 +29,12 @@ class WC_NYP_Admin_Notices {
 	/**
 	 * Admin Notices.
 	 *
-	 * @deprecated 3.5.0
-	 *
 	 * @var array
 	 */
 	public static $admin_notices = array();
 
 	/**
 	 * Maintenance Notices.
-	 *
-	 * @deprecated 3.5.0
 	 *
 	 * @var array
 	 */
@@ -57,7 +51,6 @@ class WC_NYP_Admin_Notices {
 
 		// Show notices.
 		add_action( 'admin_notices', array( __CLASS__, 'output_notices' ) );
-
 	}
 
 	/**
@@ -77,7 +70,7 @@ class WC_NYP_Admin_Notices {
 				wp_die( esc_html__( 'You do not have permission to dismiss this notice.', 'wc_name_your_price' ) );
 			}
 
-			$notice_name = sanitize_text_field( $_GET['wc-nyp-hide-notice'] );
+			$notice_name = sanitize_text_field( wp_unslash( $_GET['wc-nyp-hide-notice'] ) );
 
 			self::hide_notice( $notice_name );
 		}
@@ -127,7 +120,6 @@ class WC_NYP_Admin_Notices {
 		);
 
 		self::$admin_notices[] = $notice;
-
 	}
 
 	/**
@@ -205,7 +197,7 @@ class WC_NYP_Admin_Notices {
 	 * @deprecated 3.5.0
 	 */
 	public static function add_maintenance_notice( $notice_name ) {
-		wc_deprecated_function( 'WC_NYP_Admin_Notices::hook_maintenance_notices()', '3.5.0', 'Maintenance notices are no longer handled in Name Your Price. Use WC Admin Notes.' );
+		wc_deprecated_function( 'WC_NYP_Admin_Notices::add_maintenance_notice()', '3.5.0', 'Maintenance notices are no longer handled in Name Your Price. Use WC Admin Notes.' );
 		self::$maintenance_notices = array_unique( array_merge( self::$maintenance_notices, array( $notice_name ) ) );
 	}
 
@@ -215,7 +207,7 @@ class WC_NYP_Admin_Notices {
 	 * @deprecated 3.5.0
 	 */
 	public static function remove_maintenance_notice( $notice_name ) {
-		wc_deprecated_function( 'WC_NYP_Admin_Notices::hook_maintenance_notices()', '3.5.0', 'Maintenance notices are no longer handled in Name Your Price. Use WC Admin Notes.' );
+		wc_deprecated_function( 'WC_NYP_Admin_Notices::remove_maintenance_notice()', '3.5.0', 'Maintenance notices are no longer handled in Name Your Price. Use WC Admin Notes.' );
 		self::$maintenance_notices = array_diff( self::$maintenance_notices, array( $notice_name ) );
 	}
 
@@ -276,7 +268,7 @@ class WC_NYP_Admin_Notices {
 			}
 
 			if ( ! current_user_can( 'manage_woocommerce' ) ) {
-				wp_die( esc_html__( 'You do not have perission to dismiss this notice.', 'wc_name_your_price' ) );
+				wp_die( esc_html__( 'You do not have permission to dismiss this notice.', 'wc_name_your_price' ) );
 			}
 
 			$notice = sanitize_text_field( wp_unslash( $_GET['dismiss_wc_nyp_notice'] ) );

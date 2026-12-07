@@ -49,20 +49,18 @@ class WC_NYP_PDF_Vouchers_Compatibility {
 		}
 
 		$item = WC_Order_Factory::get_order_item( $args['order_item_id'] );
-		
+
 		if ( ! $item ) {
 			return $args;
 		}
-	
-		$lineTax = $item->get_total_tax('edit');
-	
-		$args['product_price'] = $item->get_subtotal('edit') / $item->get_quantity();
-		$args['product_tax']   = $lineTax ? $lineTax / $item->get_quantity() : 0;
+
+		$line_tax = $item->get_total_tax( 'edit' );
+
+		$args['product_price'] = $item->get_subtotal( 'edit' ) / $item->get_quantity();
+		$args['product_tax']   = $line_tax ? $line_tax / $item->get_quantity() : 0;
 
 		return $args;
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_PDF_Vouchers_Compatibility::init();

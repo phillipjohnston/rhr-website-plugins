@@ -1,18 +1,20 @@
 === WooCommerce Name Your Price ===
 
 Contributors: Kathy Darling    
-Requires at least: 4.4.0    
-Tested up to: 6.8.0    
-Stable tag: 3.6.2
+Requires at least: 6.5.0    
+Tested up to: 7.1.0    
+Stable tag: 4.0.1
 License: GPLv3    
-License URI: http://www.gnu.org/licenses/gpl-3.0.html    
-WC requires at least: 4.0.0    
-WC tested up to: 9.9.0   
+License URI: https://www.gnu.org/licenses/gpl-3.0.html    
+WC requires at least: 9.7.0    
+WC tested up to: 11.3.0   
 
 Allow customers to set their own prices for WooCommerce products
 
 == Upgrade Notice ==
-WooCommerce 2.6.x is no longer supported. Do not upgrade unless you are using at least WooCommerce 3.0.
+
+= 4.0.0 =
+Requires WordPress 6.5 and WooCommerce 9.7. If a headless storefront, app or custom code adds Name Your Price products to the cart through the Store API, update it first: the Store API now takes `nyp` in the smallest unit of the currency (750 for 7.50).
 
 == Description ==
 
@@ -80,6 +82,10 @@ function nyp_move_price_input(){
 }
 add_action( 'woocommerce_before_single_product' , 'nyp_move_price_input' );
 ```
+
+== Translations ==
+
+Name Your Price downloads language packs from [translate.backcourt.io](https://translate.backcourt.io/projects/name-your-price/) when WordPress updates translations. If your language is missing or a string needs fixing, sign up there and add your suggestions. Once a translation is approved, every store using that language gets it in the next update.
 
 == Plugin Settings ==
 

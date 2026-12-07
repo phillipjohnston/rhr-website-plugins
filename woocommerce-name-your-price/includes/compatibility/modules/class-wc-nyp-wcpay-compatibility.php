@@ -4,7 +4,7 @@
  *
  * @package  WooCommerce Name Your Price/Compatibility
  * @since    3.3.7
- * @version  3.3.7
+ * @version  4.0.0
  */
 
 // Exit if accessed directly.
@@ -25,7 +25,6 @@ class WC_NYP_WCPay_Compatibility {
 		add_filter( 'wcpay_payment_request_is_product_supported', array( __CLASS__, 'hide_request_buttons' ), 10, 2 );
 	}
 
-
 	/**
 	 * Hide payment request pay buttons
 	 *
@@ -40,8 +39,6 @@ class WC_NYP_WCPay_Compatibility {
 		}
 		return $supported;
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_WCPay_Compatibility::init();

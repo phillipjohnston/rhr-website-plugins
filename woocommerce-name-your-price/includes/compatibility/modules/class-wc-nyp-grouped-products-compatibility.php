@@ -30,7 +30,6 @@ class WC_NYP_Grouped_Products_Compatibility {
 		add_action( 'woocommerce_grouped_add_to_cart', array( __CLASS__, 'add_filter_for_nyp_attributes' ), 0 );
 		add_action( 'woocommerce_grouped_add_to_cart', array( __CLASS__, 'remove_filter_for_nyp_attributes' ), 9999 );
 		add_filter( 'wc_nyp_field_suffix', array( __CLASS__, 'grouped_cart_suffix' ), 10, 2 );
-
 	}
 
 	/**
@@ -55,7 +54,6 @@ class WC_NYP_Grouped_Products_Compatibility {
 		}
 
 		return $html;
-
 	}
 
 	/**
@@ -105,8 +103,6 @@ class WC_NYP_Grouped_Products_Compatibility {
 		$attributes['optional'] = 'yes';
 		return $attributes;
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_Grouped_Products_Compatibility::init();

@@ -5,13 +5,15 @@
  * Adds a note to ask users to complete feedback survey.
  *
  * @since 3.5.0
+ * @version 4.0.0
  *
  * @package WooCommerce Mix and Match/Admin/Notes
  */
+
 defined( 'ABSPATH' ) || exit;
 
-use \Automattic\WooCommerce\Admin\Notes\Note;
-use \Automattic\WooCommerce\Admin\Notes\NoteTraits;
+use Automattic\WooCommerce\Admin\Notes\Note;
+use Automattic\WooCommerce\Admin\Notes\NoteTraits;
 
 /**
  * Add_First_Product.
@@ -25,7 +27,7 @@ class WC_NYP_Notes_Help_Improve {
 	/**
 	 * Name of the note for use in the database.
 	 */
-	const NOTE_NAME = 'wc-nyp-admin-help-improve-note';
+	const NOTE_NAME = 'wc-nyp-admin-help-improve-note-2026';
 
 	/**
 	 * Get the note.
@@ -34,7 +36,8 @@ class WC_NYP_Notes_Help_Improve {
 	 */
 	public static function get_note() {
 
-		if ( WC_Name_Your_Price_Helpers::is_plugin_active_for( 7 * DAY_IN_SECONDS ) ) {
+		// Ask established stores, who have real use to tell us about.
+		if ( ! WC_Name_Your_Price_Helpers::is_plugin_active_for( 30 * DAY_IN_SECONDS ) ) {
 			return;
 		}
 
@@ -63,7 +66,7 @@ class WC_NYP_Notes_Help_Improve {
 			'role' => 'administrator',
 		);
 
-		$survey_url = esc_url( 'https://forms.gle/TTb7MTh6Dhy8CgLn9' );
+		$survey_url = esc_url( 'https://forms.gle/GbVTodjQNEGYBQFS9' );
 
 		$note = new Note();
 		$note->set_title( esc_html__( 'Help improve Name Your Price', 'wc_name_your_price' ) );

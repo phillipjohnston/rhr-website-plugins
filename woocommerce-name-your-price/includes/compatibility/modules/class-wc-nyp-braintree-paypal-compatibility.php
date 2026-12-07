@@ -25,7 +25,6 @@ class WC_NYP_Braintree_PayPal_Compatibility {
 
 		// Hide payment request buttons on NYP product.
 		add_filter( 'wc_braintree_paypal_product_buy_now_enabled', array( __CLASS__, 'hide_request_on_nyp' ), 10, 2 );
-
 	}
 
 	/**
@@ -48,7 +47,5 @@ class WC_NYP_Braintree_PayPal_Compatibility {
 
 		return $show;
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 WC_NYP_Braintree_PayPal_Compatibility::init();

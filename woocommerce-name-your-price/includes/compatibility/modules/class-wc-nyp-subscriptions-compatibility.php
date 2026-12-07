@@ -4,7 +4,7 @@
  *
  * @package  WooCommerce Name Your Price/Compatibility
  * @since    3.0.0
- * @version  3.5.0
+ * @version  4.0.0
  */
 
 // Exit if accessed directly.
@@ -25,7 +25,7 @@ class WC_NYP_Subscriptions_Compatibility {
 		// Extra 'Allow Switching' checkboxes.
 		add_filter( 'woocommerce_subscriptions_allow_switching_options', array( __CLASS__, 'allow_switching_options' ) );
 
-		// Add the settings to control whether Switching is enabled and how it will behave
+		// Add the settings to control whether Switching is enabled and how it will behave.
 		add_filter( 'woocommerce_subscription_settings', array( __CLASS__, 'add_settings' ), 20 );
 
 		// Handle subscription price switching.
@@ -117,18 +117,19 @@ class WC_NYP_Subscriptions_Compatibility {
 	public static function add_switch_query_args( $permalink, $subscription_id, $item_id ) {
 		$subscription  = wcs_get_subscription( $subscription_id );
 		$existing_item = wcs_get_order_item( $item_id, $subscription );
-		$args          = array();
+
+		if ( ! $existing_item instanceof WC_Order_Item_Product ) {
+			return $permalink;
+		}
+
+		$args = array();
 
 		$nyp_product = $existing_item->get_product();
 
 		if ( $nyp_product && WC_Name_Your_Price_Helpers::is_nyp( $nyp_product ) ) {
 
 			$suffix                      = WC_Name_Your_Price_Helpers::get_suffix( $nyp_product->get_id() );
-			$args[ 'nyp_raw' . $suffix ] = $subscription->get_item_subtotal( $existing_item, $subscription->get_prices_include_tax() );
-
-			if ( WC_Name_Your_Price_Helpers::is_billing_period_variable( $nyp_product ) ) {
-				$args[ 'nyp-period' . $suffix ] = WC_Name_Your_Price_Core_Compatibility::get_prop( $subscription, 'billing_period' );
-			}
+			$args[ 'nyp_raw' . $suffix ] = self::get_existing_price( $subscription, $existing_item );
 
 			$permalink = add_query_arg( $args, $permalink );
 
@@ -137,6 +138,29 @@ class WC_NYP_Subscriptions_Compatibility {
 		return $permalink;
 	}
 
+
+	/**
+	 * Get the price the customer entered for an existing subscription item.
+	 *
+	 * Uses the stored entered price, so subscriptions created before the store switched
+	 * to tax-inclusive prices don't fall back to the amount before tax.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param WC_Subscription       $subscription
+	 * @param WC_Order_Item_Product $item
+	 * @return float
+	 */
+	protected static function get_existing_price( $subscription, $item ) {
+
+		$entered = $item->get_meta( '_wc_nyp_price', true );
+
+		if ( '' !== $entered && is_numeric( $entered ) ) {
+			return (float) $entered;
+		}
+
+		return (float) $subscription->get_item_subtotal( $item, $subscription->get_prices_include_tax() );
+	}
 
 	/**
 	 * Disable the attribute select if switching is not allowed
@@ -164,7 +188,6 @@ class WC_NYP_Subscriptions_Compatibility {
 				}
 			}
 		}
-
 	}
 
 	/**
@@ -207,22 +230,14 @@ class WC_NYP_Subscriptions_Compatibility {
 
 				$prefix = WC_Name_Your_Price_Helpers::get_suffix( $nyp_id );
 
-				$nyp_product = wc_get_product( $nyp_id );
+				$initial_subscription_price = floatval( self::get_existing_price( $subscription, $item ) );
+				$new_subscription_price     = floatval( WC_Name_Your_Price_Helpers::get_posted_price( $nyp_id, $prefix ) );
 
-				$initial_subscription_price  = floatval( $subscription->get_item_subtotal( $item, $subscription->get_prices_include_tax() ) );
-				$new_subscription_price      = floatval( WC_Name_Your_Price_Helpers::get_posted_price( $nyp_id, $prefix ) );
-				$initial_subscription_period = WC_Name_Your_Price_Core_Compatibility::get_prop( $subscription, 'billing_period' );
-				$new_subscription_period     = WC_Name_Your_Price_Helpers::get_posted_period( $nyp_id, $prefix );
-
-				// If variable billing period check both price and billing period.
-				if ( WC_Name_Your_Price_Helpers::is_billing_period_variable( $nyp_id ) && $new_subscription_price === $initial_subscription_price && $new_subscription_period === $initial_subscription_period ) {
-					throw new Exception( __( 'Please modify the price or billing period so that it is not the same as your existing subscription.', 'wc_name_your_price' ) );
-
-					// Check price only.
-				} elseif ( $new_subscription_price === $initial_subscription_price ) {
+				if ( $new_subscription_price === $initial_subscription_price ) {
+					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 					throw new Exception( __( 'Please modify the price so that it is not the same as your existing subscription.', 'wc_name_your_price' ) );
 
-					// If the price/period is different then this is NOT and identical product. Do not remove!
+					// If the price is different then this is NOT and identical product. Do not remove!
 				} else {
 					$is_identical = false;
 				}
@@ -337,7 +352,6 @@ class WC_NYP_Subscriptions_Compatibility {
 		}
 		return $show;
 	}
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_Subscriptions_Compatibility::init();

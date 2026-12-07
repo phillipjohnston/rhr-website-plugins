@@ -32,7 +32,6 @@ class WC_NYP_Variable_Products_Compatibility {
 			// Trigger whenever product is saved. Solves issue #25552" where "WC_Product_Variable::sync() does not run when a variation is removed in WC<4.4.
 			add_action( 'wc_nyp_variable_product_sync_data', array( __CLASS__, 'variable_sync_has_nyp_status' ) );
 		}
-
 	}
 
 	/**
@@ -84,8 +83,6 @@ class WC_NYP_Variable_Products_Compatibility {
 			}
 		}
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_Variable_Products_Compatibility::init();

@@ -4,7 +4,7 @@
  *
  * @package  WooCommerce Name Your Price/Admin/Export
  * @since    3.5.0
- * @version  3.5.0
+ * @version  4.0.0
  */
 
 // Exit if accessed directly.
@@ -36,7 +36,6 @@ class WC_NYP_Product_Export {
 		add_filter( 'woocommerce_product_export_product_column_wc_nyp_maximum_price', array( __CLASS__, 'export_maximum_price' ), 10, 2 );
 		add_filter( 'woocommerce_product_export_product_column_wc_nyp_hide_min', array( __CLASS__, 'export_hide_min' ), 10, 2 );
 		add_filter( 'woocommerce_product_export_product_column_wc_nyp_hide_variable_price', array( __CLASS__, 'export_hide_variable_price' ), 10, 2 );
-
 	}
 
 
@@ -95,7 +94,8 @@ class WC_NYP_Product_Export {
 	 * @return mixed       $value
 	 */
 	public static function export_suggested_price( $value, $product ) {
-		$price = $product->get_meta( '_suggested_price', true, 'edit' );
+		// Unfiltered, so multicurrency plugins can't convert it. Falls back to _suggested_price when there are no suggested prices.
+		$price = \Backcourt\NameYourPrice\SuggestedPrices\Feature::get_instance()->get_default_suggested_price( $product, 'edit' );
 		return $price ? wc_format_localized_price( $price ) : '';
 	}
 
@@ -144,7 +144,6 @@ class WC_NYP_Product_Export {
 	public static function export_hide_variable_price( $value, $product ) {
 		return wc_string_to_bool( $product->get_meta( '_nyp_hide_variable_price', true, 'edit' ) ) ? 1 : 0;
 	}
-
 }
 
 WC_NYP_Product_Export::init();

@@ -1,5 +1,100 @@
 === WooCommerce Name Your Price ===
 
+2026.11.19 - version 4.0.1
+* IMPORTANT: Template single-product/suggested-prices.php updated. Themes that override it should update their copy.
+* Fix: Suggested prices are styled as chips, like WooCommerce's product filter chips, instead of buttons, so they no longer look like the add to cart button. They follow the theme's text colour, or the --wc-product-filter-chips-* CSS variables when set.
+* Dev: New `wc_nyp_suggested_price_chip_classes` filter to add or remove classes on the suggested price labels, ex: to use the theme's own button or swatch classes.
+* Fix: Add to cart no longer shifts to the right when the price input appears in the Add to Cart with Options block, ex: after picking the Custom suggested price.
+
+2026.11.18 - version 4.0.0
+* IMPORTANT: WordPress 6.5.0 is required. WooCommerce 9.7 is required.
+* Update: Tested up to WooCommerce 11.3.0
+* New: Suggested prices feature. Show swatches to suggest multiple price points to customers.
+* IMPORTANT: The Suggested Amounts mini-extension is now part of Name Your Price. On upgrade, each product's suggested amounts move into its Suggested Prices, and the amount the mini-extension preselected (usually the second) becomes the default and replaces the product's single suggested price. An inbox note asks you to review your products' suggested prices.
+* New: Edit amount in cart without redirect.
+* New: Move Name Your Price settings to their own tab/panel in the Product Data metabox.
+* New: Add advanced string customization for NYP strings at the product level.
+* New: The REST API's order endpoints show Name Your Price data on line items (`nyp`, `nyp_price`, `nyp_suggested_price`, `nyp_minimum_price`, `nyp_maximum_price`). The fields are read-only: set a line's price with its `subtotal` and `total`, as for any product.
+* New: Analytics integration.
+* New: A "Translate" link on the Plugins screen leads to https://translate.backcourt.io/projects/name-your-price/, where anyone can help translate Name Your Price.
+* Tweak: The "Help improve Name Your Price" inbox note now goes to stores that have used Name Your Price for 30 days or more, and links to a new feedback survey. The old note is removed on upgrade.
+* Tweak: Show the store's price display suffix (WooCommerce > Settings > Tax) after a Name Your Price product's suggested price and a variable product's "From:" price, as WooCommerce does for other products. A product with no suggested price shows it after the minimum price instead. Placeholders like `{price_excluding_tax}` are worked out for the price shown.
+* Tweak: Validate the price on paste and autofill as well as typing. An error now clears as soon as the price is valid, and a new error shows once typing pauses, instead of waiting until the input loses focus.
+* Fix: Order again used a lower price than the customer entered when prices include tax and the customer was tax exempt or not charged the store's base tax rate. New orders store the entered price, and older orders now add back the tax WooCommerce removed.
+* IMPORTANT: Fix: When prices include tax, customers pay the price they enter, whatever their tax rate. Customers outside the store's base location, and tax exempt customers, previously paid less, as WooCommerce took the store's base tax off the entered price. Return false from the `wc_nyp_price_includes_customer_tax` filter to keep the old behaviour. Closes #310.
+* Fix: The REST API's product variation endpoints (`/wc/v3/products/<id>/variations`) now read and write the Name Your Price fields (`nyp`, `nyp_minimum_price`, `nyp_suggested_price`, `nyp_maximum_price`, `nyp_hide_minimum`), as the products endpoint does. Writes were previously ignored. Closes #330.
+* Fix: Elementor Pro single product templates showed the suggested price twice, in the Product Price widget and again above the price input in the Product Add to Cart widget. The suggested price now shows only where the Product Price widget is placed. Closes #205.
+* Fix: The Cost field (WooCommerce's Cost of Goods Sold) disappeared from a variation when Name Your Price was enabled on it.
+* Fix: A product sold on a single subscription plan, without a one-time purchase option, gave no sign on the product page that the price recurs. The price input label now shows the plan's billing period, e.g. "Name your price ( $ / month )". Closes #329.
+* Fix: A REST API product update that left out `nyp_minimum_price` (for example, a stock-only update from an inventory system) reset the product's price and regular price to 0, which broke sorting by price. The saved minimum (or suggested) price is now kept. Closes #331.
+* IMPORTANT: Security fix: The Store API (used by the cart and checkout blocks) applied an entered price to any product, not only Name Your Price products, so a visitor could add any product to the cart at a price of their choosing. Only Name Your Price products now take an entered price. Affects 3.5.0 and later. Closes #334.
+* Fix: Adding to cart through the Store API (`/wc/store/v1/cart/add-item`) with `nyp` sent as an array or object caused a PHP fatal error and an HTTP 500. It now returns a 400 "Please enter a valid, positive number." error. Closes #335.
+* Fix: Adding to cart through CoCart checked the price as entered, but added a price with a thousand separator or a comma decimal to the cart as a smaller amount: 1,000.00 as 1, or 7,50 as 7 on a comma-decimal store. The cart now gets the price that was checked.
+* Fix: On a store whose decimal separator is a comma, a price typed with a dot (7.50) was read as 750,00 and charged 100 times over, and the reverse on a dot-decimal store. Entered prices are now read in the store's format, and anything that could mean a different amount is refused with a message naming the store's decimal mark (Please use "," for decimals.) instead of being guessed at: 7.50 on a comma-decimal store, or 7.500 when prices have 3 decimals. Input that isn't a number, such as 7e0 or 7.5.0, is refused too. Closes #336.
+* IMPORTANT: The Store API now takes `nyp` in the smallest unit of the currency, as a whole number or a string of digits, like the prices the Store API returns: send 750 for 7.50, in add to cart (`/wc/store/v1/cart/add-item`) and edit in cart (`/wc/store/v1/cart/extensions`, namespace `wc-name-your-price`). Clients that send the price in major units need updating: a decimal such as 7.50 is refused with a 400 error, and a whole number such as 7 is now read as 0.07. The cart item's `nyp` in Store API responses was already in minor units, so a client can send back what it reads. On a store updated from 3.x, an inbox note goes to the store owner the first time a Store API request sends a price.
+* IMPORTANT: Security fix: On a subscription with a variable billing period (a setting from older versions), adding to cart through the Store API checked the price against the minimum for the minimum billing period, while a billing period in the request's query string was applied to the cart, so a customer could pay the monthly minimum once a year. The Store API no longer reads the price from the query string, and variable billing periods are removed (see below).
+* IMPORTANT: Security fix: The classic checkout didn't check a Name Your Price item in the cart that had no entered price, such as a bundled item added through the Store API without one, or a product made Name Your Price while it was in a cart. It was charged the product's saved price, which could be below the minimum or nothing. The classic checkout now refuses it, as the Store API checkout does.
+* Fix: The Store API checkout refused a bundle with a Name Your Price item that isn't priced individually. That item is paid for in the bundle's price, so it needs no entered price.
+* Fix: After a price was edited in the cart, adding the same product at the same price again made a second cart line instead of adding to the edited one, and the edited line saved the replaced line's cart key with it.
+* Update: Add `wc_nyp_before` and `wc_nyp_after` hooks to `templates/single-product/price-input.php`
+* Tweak: `WC_Name_Your_Price_Compatibility::init()` method is now static. Use `WC_Name_Your_Price_Compatibility::init()` or preferably `WC_Name_Your_Price_Compatibility::get_instance()` to get an instance of the class.
+* IMPORTANT: Removed variable billing periods, deprecated since 2.4.0, which let customers choose how often a simple subscription bills. To offer that choice, add several subscription plans to the product. On upgrade, each of these subscriptions bills at its minimum billing period, so its minimum and maximum prices keep their meaning; its suggested price and length are converted to that period. Existing subscribers keep the period they chose. An inbox note lists the products that were updated.
+* DEV: Deprecated with variable billing periods: `WC_Name_Your_Price_Helpers::is_billing_period_variable()` (always false), `get_posted_period()` (always empty), `get_suggested_billing_period()`, `get_minimum_billing_period()`, `get_period_value_attr()` and `get_initial_period()` (the subscription's billing period), `get_subscription_period_input()`, `annualize_price()`, `annual_price_factors()`, `WC_Name_Your_Price_Display::display_variable_billing_periods()` and `WC_NYP_Meta_Box_Product_Data::add_variable_billing_input()`. Removed the `wc_nyp_is_billing_period_variable`, `wc_nyp_supports_variable_billing_period`, `wc_nyp_suggested_billing_period`, `wc_nyp_minimum_billing_period`, `wc_nyp_get_posted_period` and `wc_nyp_annual_factors` filters, the `nyp-period` request parameter, the `nyp_period` cart item data and the `annual_price_factors` script parameter. `WC_Name_Your_Price_Cart::validate_price()` ignores its `$period` argument, and the `$show_billing_period_options` argument of the `wc_nyp_options_pricing` hooks is always false.
+* DEV: Removed deprecated WC_NYP_Meta_Box_Product_Data::$simple_supported_types. Use WC_Name_Your_Price_Helpers::get_simple_supported_types() instead.
+* DEV: Removed deprecated WC_Name_Your_Price_Admin::$simple_supported_types. Use WC_Name_Your_Price_Helpers::get_simple_supported_types() instead.
+* IMPORTANT: Removed backwards compatibility for action and filter hooks deprecated in 3.x. Callbacks still attached to an old hook name will silently stop running. Switch them to the `wc_nyp_` replacement listed below.
+* DEV: Removed deprecated action hooks (deprecated in 3.0.0). Use the replacements:
+  - `wc_name_your_price_loaded` → `wc_nyp_loaded`
+  - `woocommerce_name_your_price_options_pricing` → `wc_nyp_options_pricing`
+  - `woocommerce_name_your_price_options_variation_pricing` → `wc_nyp_options_variation_pricing`
+  - `woocommerce_nyp_before_price_input` → `wc_nyp_before_price_input`
+  - `woocommerce_nyp_price_input_label_hint` → `wc_nyp_price_input_label_hint`
+  - `woocommerce_nyp_after_price_input` → `wc_nyp_after_price_input`
+* DEV: Removed deprecated filter hooks (deprecated in 3.0.0). Most old `woocommerce_*` and `nyp_*` names map to the same name with a `wc_nyp_` prefix (e.g. `woocommerce_is_nyp` → `wc_nyp_is_nyp`, `woocommerce_nyp_price_string` → `wc_nyp_price_string`). Exceptions: `nyp_field_prefix` → `wc_nyp_field_suffix`, `woocommerce_nyp_html` → `wc_nyp_price_html`, `woocommerce_variable_nyp_html` → `wc_nyp_variable_price_html`.
+* DEV: Removed deprecated `wc_nyp_isset_disable_edit_it_cart` filter (deprecated in 3.3.3). Use `wc_nyp_show_edit_link_in_cart`, which returns true to show the edit link rather than true to hide it.
+* DEV: Removed deprecated `wc_nyp_supports_formatting_on_done_typing` filter (deprecated in 3.5.12) and the unused `done_typing` script param. It had no effect.
+* DEV: Removed notices for the `woocommerce_get_price_input` and `wc_nyp_subscription_period_input` filters, which were removed in 3.0.0. Use the `wc_nyp_price_input_attributes` filter or override the `price-input.php` template.
+* DEV: Removed the `WC_NYP_Deprecated_Action_Hooks` and `WC_NYP_Deprecated_Filter_Hooks` classes and the `WC_Name_Your_Price::$deprecated_hook_handlers` property.
+
+2026.10.08 - version 3.8.3
+* Fix: Fatal error calling protected `get_store_currency_properties()` in Store API cart item schema. Currency data is already provided by the core `prices` response, so it's no longer duplicated in the Name Your Price extension data. Closes #289.
+
+2026.08.31 - version 3.8.2
+* New: Opt in to optional, react-based WooCommerce Settings UI. Closes #285.
+* Fix: Implement realpath validation in autoloader.
+* Fix: Revert dynamic update price in scheme strings. (Subs 9/APFS compat #287).
+
+2026.08.24 - version 3.8.1
+* Update: Tested up to WooCommerce 11.1.0
+* Fix: Dynamic update price in scheme strings, keep scheme selected when editing, fix add to cart button text when editing. (Subs 9/APFS compat #286).
+* Fix: Run get_edit_url() through `woocommerce_cart_item_permalink` filter to allow for broader compatibility with custom products. Maintains APFS scheme when editing. #241.
+
+2026.07.20 - version 3.8.0
+* Update: Tested up to WooCommerce 10.9.0
+* Fix: Revamp Edit in Cart flow. Introduce `wc_nyp_redirect_to_cart_after_edit` filter to disable redirecting to cart after editing price in cart.
+* Fix: Declare compatibility with product instance caching feature.
+
+2026.05.06- version 3.7.4
+* Fix: Fatal error in Subscription switching args with RankMath canonical generation.
+
+2026.03.31- version 3.7.3
+* Fix: Launch PayPal compatibility module to disable Smart Pay Buttons on Name Your Price products.
+
+2026.02.04 - version 3.7.2
+* Fix: COG causing variation NYP fields to insert twice and not save properly.
+* Fix: Incorrect hide/show of regular/sale price fields for unsupported product types.
+* Fix: Restore Store API cart item response for Name Your Price data. Slight tweak to shape of extended cart item data.
+
+2026.01.28 - version 3.7.1
+* Fix: Prune translation file of unreleased strings.
+* Fix: Don't hide COG field in metabox when NYP is enabled.
+
+2025.10.09 - version 3.7.0
+* IMPORTANT: PHP 7.4 is required | WordPress 6.2.0 is required | WooCommerce 8.2.0.
+* New: Extend cart and product Store API endpoints with NYP properties. #273 #274.
+* Fix: Fatal call to a member function get_cart() on null. Pay-for-order conflict with WooPayments.
+* Fix: throw `InvalidCartException` on `woocommerce_store_api_validate_cart_item` instead of `RouteException`.
+
 2025.04.23 - version 3.6.2
 * Update: Tested up to WordPress 6.8.0
 * Fix: Updated compatibility for PDF Product Vouchers plugin.
@@ -227,7 +322,7 @@
 * Fix: Script error with Composite products when selecting a non-NYP product.
 
 2020.05.04 - version 3.0.0
-* Read more about this update here: https://woo.com/document/name-your-price/whats-new-in-3-0
+* Read more about this update here: https://woocommerce.com/document/name-your-price/whats-new-in-3-0
 * IMPORTANT: Introduce Placeholders for Minimum Text field and Suggested Text field. The Database is lightly updated to account for this. For mono-lingual sites this should be seamless. For multi-lingual sites, you will need to revisit your translations of the minimum and suggested text strings and add the %PRICE% placeholder where the price is expected to appear.
 * IMPORTANT: woocommerce_get_price_input filter has been removed for security reasons. Attributes for the price input can be modified via the wc_nyp_price_input_attributes filter or by overriding the price-input.php template
 * New: Total rewrite of validation scripts! Finally fixing the UX problem of needing to click on empty space before you can click on the add to cart button, when the initial input value is lower than the minimum. Still prevents adding to cart if any Name Your Price product is not valid.

@@ -6,7 +6,7 @@
  *
  * @package  WooCommerce Name Your Price/Admin
  * @since    3.0.0
- * @version  3.5.0
+ * @version  4.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,7 +33,14 @@ class WC_NYP_Install {
 	 */
 	private static $db_updates = array(
 		'3.0.0' => array(
-			'wc_nyp_300_update_text_options', // This will run on install, but leaving this as an example.
+			'wc_nyp_300_update_text_options',
+		),
+		'4.0.0' => array(
+			'wc_nyp_400_create_analytics_tables'  => 'auto',
+			'wc_nyp_400_migrate_suggested_prices' => 'auto',
+			'wc_nyp_400_delete_old_survey_note'   => 'auto',
+			'wc_nyp_400_remove_variable_billing'  => 'auto',
+			'wc_nyp_400_watch_store_api_prices'   => 'auto',
 		),
 	);
 
@@ -60,8 +67,14 @@ class WC_NYP_Install {
 	 * Check version and run the installer if necessary.
 	 */
 	public static function check_version() {
+		// Just after the plugin's files are replaced, PHP's opcode cache can serve some of the old files for up to a minute
+		// (e.g. an update made with WP-CLI or SFTP), so the updates' classes may not load yet. Wait for a request where they do.
+		if ( ! class_exists( 'Backcourt\\NameYourPrice\\Analytics\\Installer' ) ) {
+			return;
+		}
 
-		if ( ! defined( 'IFRAME_REQUEST' ) && self::is_new_install() ) {
+		$version = get_option( 'wc_nyp_version', get_option( 'woocommerce_nyp_version', 0 ) );
+		if ( ! defined( 'IFRAME_REQUEST' ) && version_compare( $version, WC_Name_Your_Price()->version, '<' ) ) {
 			self::install();
 		}
 	}
@@ -72,7 +85,7 @@ class WC_NYP_Install {
 	 * @since  3.5.0
 	 */
 	private static function is_wc_admin_active() {
-		return WC()->is_wc_admin_active() && false !== get_option( 'woocommerce_admin_install_timestamp' );
+		return wc()->is_wc_admin_active() && false !== get_option( 'woocommerce_admin_install_timestamp' );
 	}
 
 	/**
@@ -103,7 +116,7 @@ class WC_NYP_Install {
 		include_once WC_Name_Your_Price()->plugin_path() . '/includes/admin/wc-nyp-update-functions.php';
 
 		if ( is_callable( $update_callback ) ) {
-			self::run_update_callback_start( $update_callback );
+			self::run_update_callback_start();
 			$result = (bool) call_user_func( $update_callback );
 			self::run_update_callback_end( $update_callback, $result );
 		}
@@ -128,7 +141,7 @@ class WC_NYP_Install {
 	 */
 	protected static function run_update_callback_end( $callback, $result ) {
 		if ( $result ) {
-			WC()->queue()->add(
+			wc()->queue()->add(
 				'wc_nyp_run_update_callback',
 				array(
 					'update_callback' => $callback,
@@ -148,7 +161,7 @@ class WC_NYP_Install {
 	public static function install_actions() {
 		if ( ! empty( $_GET['wc_nyp_do_update'] ) ) {
 
-			$action = wc_clean( $_GET['wc_nyp_do_update'] );
+			$action = wc_clean( wp_unslash( $_GET['wc_nyp_do_update'] ) );
 
 			check_admin_referer( 'wc_nyp_do_update', 'wc_nyp_do_update_nonce' );
 
@@ -180,16 +193,47 @@ class WC_NYP_Install {
 		// Running for the first time? Set a transient now.
 		set_transient( 'wc_nyp_installing', 'yes', MINUTE_IN_SECONDS * 10 );
 
-		self::remove_admin_notices();
+		try {
+			// Because no DB option existed pre-3.0, we need to *maybe* tweak pre-existing option strings.
+			if ( self::is_new_install() ) {
+				wc_nyp_300_update_text_options();
+			}
 
-		// Because no DB option existed pre-3.0, we need to *maybe* tweak pre-existing option strings.
-		wc_nyp_300_update_text_options();
+			self::remove_admin_notices();
 
-		// Update plugin version - once set, will not call 'install' again.
-		self::update_db_version();
+			// Run any automatic DB updates.
+			self::run_auto_db_updates();
 
-		delete_transient( 'wc_nyp_installing' );
+			// Update plugin version.
+			self::update_db_version();
+		} finally {
+			// Released even if an update fails, so the next request can try again instead of waiting 10 minutes.
+			delete_transient( 'wc_nyp_installing' );
+		}
+	}
 
+	/**
+	 * Run automatic DB updates directly during install or plugin version upgrade.
+	 *
+	 * @since 4.0.0
+	 */
+	private static function run_auto_db_updates() {
+		include_once WC_Name_Your_Price()->plugin_path() . '/includes/admin/wc-nyp-update-functions.php';
+
+		$current_db_version = self::get_current_db_version();
+
+		foreach ( self::$db_updates as $version => $update_list ) {
+			if ( version_compare( $current_db_version, $version, '<' ) ) {
+				foreach ( $update_list as $key => $val ) {
+					$callback = ! is_numeric( $key ) && 'auto' === $val ? $key : null;
+					if ( $callback && is_callable( $callback ) ) {
+						// A callback that returns true has more work to do, so the rest continues in the background.
+						$result = (bool) call_user_func( $callback );
+						self::run_update_callback_end( $callback, $result );
+					}
+				}
+			}
+		}
 	}
 
 
@@ -221,12 +265,29 @@ class WC_NYP_Install {
 	/**
 	 * DB update needed?
 	 *
+	 * Returns true only if there are pending updates that are not marked as automatic.
+	 *
 	 * @since  3.5.0
 	 *
 	 * @return boolean
 	 */
 	public static function needs_db_update() {
-		return self::get_current_db_version() && version_compare( self::get_current_db_version(), self::get_latest_update_version(), '<' );
+		$current_db_version = self::get_current_db_version();
+		if ( ! $current_db_version ) {
+			return false;
+		}
+
+		foreach ( self::$db_updates as $version => $update_list ) {
+			if ( version_compare( $current_db_version, $version, '<' ) ) {
+				foreach ( $update_list as $key => $val ) {
+					if ( is_numeric( $key ) || 'auto' !== $val ) {
+						return true;
+					}
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -250,7 +311,14 @@ class WC_NYP_Install {
 	 * @return array
 	 */
 	public static function get_db_update_callbacks() {
-		return self::$db_updates;
+		$callbacks = array();
+		foreach ( self::$db_updates as $version => $update_list ) {
+			$callbacks[ $version ] = array();
+			foreach ( $update_list as $key => $val ) {
+				$callbacks[ $version ][] = is_numeric( $key ) ? $val : $key;
+			}
+		}
+		return $callbacks;
 	}
 
 	/**
@@ -265,7 +333,7 @@ class WC_NYP_Install {
 
 			if ( version_compare( self::get_current_db_version(), $version, '<' ) ) {
 				foreach ( $update_callbacks as $update_callback ) {
-					WC()->queue()->schedule_single(
+					wc()->queue()->schedule_single(
 						time() + $loop,
 						'wc_nyp_run_update_callback',
 						array(
@@ -273,15 +341,15 @@ class WC_NYP_Install {
 						),
 						'wc_nyp_db_updates'
 					);
-					$loop++;
+					++$loop;
 				}
 			}
 		}
 
 		// After the callbacks finish, update the db version to the current WC version.
 		if ( version_compare( self::get_current_db_version(), self::get_latest_update_version(), '<' ) &&
-			! WC()->queue()->get_next( 'wc_nyp_update_db_to_current_version' ) ) {
-			WC()->queue()->schedule_single(
+			! wc()->queue()->get_next( 'wc_nyp_update_db_to_current_version' ) ) {
+			wc()->queue()->schedule_single(
 				time() + $loop,
 				'wc_nyp_update_db_to_current_version',
 				array(
@@ -290,7 +358,6 @@ class WC_NYP_Install {
 				'wc_nyp_db_updates'
 			);
 		}
-
 	}
 
 	/*
@@ -318,14 +385,14 @@ class WC_NYP_Install {
 	 * Gets the NYP db version of the site
 	 *
 	 * @since 3.0.0
-	 * @return float|int
+	 *
+	 * @return string
 	 */
 	public static function get_current_db_version() {
 		if ( is_null( self::$db_version ) ) {
-			self::$db_version = get_option( 'woocommerce_nyp_db_version', 0 );
+			self::$db_version = get_option( 'wc_nyp_db_version', get_option( 'woocommerce_nyp_db_version', '0' ) );
 		}
 		return self::$db_version;
-
 	}
 
 	/**
@@ -335,6 +402,10 @@ class WC_NYP_Install {
 	 */
 	public static function update_db_version( $version = null ) {
 		$version = is_null( $version ) ? self::get_latest_update_version() : $version;
+		update_option( 'wc_nyp_db_version', $version );
+		update_option( 'wc_nyp_version', WC_Name_Your_Price()->version );
+
+		// Kept so a site rolled back to 3.x doesn't take itself for a new install, which appends %PRICE% to the price texts again.
 		update_option( 'woocommerce_nyp_db_version', $version );
 	}
 
@@ -356,8 +427,6 @@ class WC_NYP_Install {
 	public static function update_300_options() {
 		wc_deprecated_function( 'WC_NYP_Install::update_300_options()', '3.5.0', 'wc_nyp_300_update_text_options()' );
 		return wc_nyp_300_update_text_options();
-
 	}
-
 } // End class: do not remove or there will be no more guacamole for you.
 return WC_NYP_Install::init();

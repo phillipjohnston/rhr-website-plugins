@@ -41,8 +41,6 @@ class WC_NYP_PayPal_Payments_Compatibility {
 		}
 		return $hide;
 	}
-
-
 } // End class: do not remove or there will be no more guacamole for you.
 
 WC_NYP_PayPal_Payments_Compatibility::init();

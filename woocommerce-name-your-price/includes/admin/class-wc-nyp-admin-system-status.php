@@ -7,7 +7,7 @@
  * @class    WC_NYP_Admin_System_Status
  * @package  WooCommerce Name Your Price/Admin
  * @since    3.0.0
- * @version  3.5.10
+ * @version  4.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -49,14 +49,33 @@ class WC_NYP_Admin_System_Status {
 	public static function render_system_status_items() {
 
 		$debug_data = array(
-			'version'    => array(
-				'name' => _x( 'Version', 'label for the system staus page', 'wc_name_your_price' ),
-				'note' => get_option( 'wc_mix_and_match_version', null ),
-			),
 			'db_version' => array(
-				'name' => _x( 'Database Version', 'label for the system staus page', 'wc_name_your_price' ),
-				'note' => get_option( 'wc_mix_and_match_db_version', null ),
+				'name' => _x( 'Database Version', 'label for the system status page', 'wc_name_your_price' ),
+				'note' => get_option( 'wc_nyp_db_version', null ),
 			),
+		);
+
+		$nyp_products = wc_get_products(
+			array(
+				'name-your-price' => true,
+				'limit'           => 1,
+			)
+		);
+
+		$nyp_product = ! empty( $nyp_products ) ? reset( $nyp_products ) : false;
+
+		if ( $nyp_product ) {
+			$permalink    = $nyp_product->get_permalink();
+			$product_note = $permalink
+				? sprintf( '<a href="%1$s">#%2$d &ndash; %3$s</a> &ndash; <code>%1$s</code>', esc_url( $permalink ), $nyp_product->get_id(), $nyp_product->get_name() )
+				: sprintf( '#%1$d &ndash; %2$s', $nyp_product->get_id(), $nyp_product->get_name() );
+		} else {
+			$product_note = '&ndash;';
+		}
+
+		$debug_data['nyp_product'] = array(
+			'name' => _x( 'Sample Product', 'label for the system status page', 'wc_name_your_price' ),
+			'note' => $product_note,
 		);
 
 		$theme_overrides = self::get_template_overrides();
@@ -132,6 +151,5 @@ class WC_NYP_Admin_System_Status {
 			'overridden_templates'   => $overridden,
 		);
 	}
-
 }
 WC_NYP_Admin_System_Status::init();

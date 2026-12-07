@@ -1,3 +1,269 @@
+/**
+ * Suggested Prices Frontend Styles
+ */
+.nyp[data-has_suggested_prices=yes] {
+  margin-top: 0;
+}
+.nyp[data-has_suggested_prices=yes][data-suggested_prices_layout=before] {
+  display: none;
+}
+.nyp[data-has_suggested_prices=yes][data-suggested_prices_layout=before][data-custom_checked=yes] {
+  display: block;
+}
+
+.wc-nyp-suggested-prices {
+  border: 0;
+  display: grid;
+  margin: 1rem 0;
+  padding: 0;
+  grid-gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  align-items: start;
+}
+.wc-nyp-suggested-prices.grid-template-columns-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+}
+.wc-nyp-suggested-prices.grid-template-columns-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+}
+.wc-nyp-suggested-prices.grid-template-columns-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+}
+.wc-nyp-suggested-prices__terms {
+  grid-column: 1/-1;
+  margin: 0;
+  color: inherit;
+  font-size: 0.75em;
+  opacity: 0.7;
+}
+.wc-nyp-suggested-prices:has(input[type=radio][value=custom]:checked) .wc-nyp-suggested-prices__terms {
+  display: none;
+}
+.wc-nyp-suggested-prices__price {
+  display: block;
+}
+.wc-nyp-suggested-prices__price input[type=radio] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.wc-nyp-suggested-prices .wc-nyp-suggested-prices__chip {
+  background: var(--wc-product-filter-chips-background, transparent);
+  border: 1px solid var(--wc-product-filter-chips-border, color-mix(in srgb, currentColor 40%, transparent));
+  border-radius: var(--wc-product-filter-chips-radius, 2px);
+  box-sizing: border-box;
+  color: var(--wc-product-filter-chips-text, inherit);
+  cursor: pointer;
+  display: block;
+  float: none;
+  font-size: inherit;
+  font-weight: normal;
+  margin: 0;
+  overflow: hidden;
+  padding: 0.6em 0.75em;
+  text-align: center;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  width: 100%;
+}
+.wc-nyp-suggested-prices .wc-nyp-suggested-prices__chip .amount {
+  color: inherit;
+  font-size: inherit;
+  white-space: nowrap;
+}
+.wc-nyp-suggested-prices input[type=radio]:checked + .wc-nyp-suggested-prices__chip {
+  background: var(--wc-product-filter-chips-selected-background, var(--wc-product-filter-chips-text, var(--wp--preset--color--contrast, CanvasText)));
+  border-color: var(--wc-product-filter-chips-selected-border, var(--wc-product-filter-chips-text, var(--wp--preset--color--contrast, CanvasText)));
+  color: var(--wc-product-filter-chips-selected-text, var(--wc-product-filter-chips-background, var(--wp--preset--color--base, Canvas)));
+}
+.wc-nyp-suggested-prices input[type=radio]:focus-visible + .wc-nyp-suggested-prices__chip {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.wc-nyp-suggested-prices input[type=radio]:disabled + .wc-nyp-suggested-prices__chip {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.wc-nyp-cart-item__edit-link {
+  transition: color 0.2s ease, -webkit-text-decoration 0.2s ease;
+  transition: color 0.2s ease, text-decoration 0.2s ease;
+  transition: color 0.2s ease, text-decoration 0.2s ease, -webkit-text-decoration 0.2s ease;
+  vertical-align: middle;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--wp--preset--font-size--x-small, calc(var(--wp--preset--font-size--small, 14px) * 0.875));
+}
+.wc-nyp-cart-item__edit-link[hidden] {
+  display: none;
+}
+
+.wc-block-cart-item__edit {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  overflow: visible;
+}
+
+.wc-block-components-product-metadata__description > .wc-nyp-cart-item__edit-link,
+.wc-block-components-product-metadata__description > .wc-nyp-cart-item__edit-form {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.wc-nyp-cart-item__edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: stretch;
+  margin-top: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wc-nyp-cart-item__edit-form {
+    animation: fadeIn 0.2s ease-in;
+  }
+}
+.wc-nyp-cart-item__edit-form[hidden],
+.wc-nyp-cart-item__edit-form [hidden] {
+  display: none;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-edit-in-cart-dialog__error {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__button-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__price-input {
+  height: 2rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid #ddd;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  text-align: right;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__price-input::-webkit-outer-spin-button, .wc-nyp-cart-item__edit-form .wc-nyp-cart-item__price-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__price-input[type=number] {
+  -moz-appearance: textfield;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__price-input:focus {
+  outline: none;
+  border-color: #007cba;
+  box-shadow: 0 0 0 1px #007cba;
+}
+.wc-nyp-cart-item__edit-form button {
+  font-size: var(--wp--preset--font-size--x-small, calc(var(--wp--preset--font-size--small, 14px) * 0.875));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  text-decoration: none !important;
+  height: auto;
+  min-height: 0;
+  vertical-align: text-top;
+  padding: 0.25rem 0.5rem;
+}
+.wc-nyp-cart-item__edit-form button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__confirm-button {
+  transition: opacity 0.2s ease;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__confirm-button:hover {
+  opacity: 0.75;
+  text-decoration: underline !important;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__confirm-button:disabled, .wc-nyp-cart-item__edit-form .wc-nyp-cart-item__confirm-button[aria-disabled=true] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__cancel-button {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__cancel-button:hover {
+  opacity: 1;
+  text-decoration: underline !important;
+}
+.wc-nyp-cart-item__edit-form .wc-nyp-cart-item__cancel-button:disabled, .wc-nyp-cart-item__edit-form .wc-nyp-cart-item__cancel-button[aria-disabled=true] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.wc-block-components-order-summary .wc-block-cart-item__edit,
+.wc-block-components-order-summary .wc-nyp-cart-item__edit-link,
+.wc-block-checkout__order-summary .wc-block-cart-item__edit,
+.wc-block-checkout__order-summary .wc-nyp-cart-item__edit-link {
+  display: none;
+}
+
+.wc-block-cart-items__row:has(.wc-nyp-mini-cart-item__edit-link) .wc-block-components-product-metadata .wc-block-cart-item__edit {
+  display: none;
+}
+
+.wc-nyp-mini-cart-item__edit-link {
+  align-self: flex-start;
+}
+.wc-nyp-mini-cart-item__edit-link[hidden] {
+  display: none;
+}
+
+:where(.nyp .nyp-input) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 10em;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 2px;
+  background-color: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--wp--preset--font-size--small, 1rem);
+  line-height: normal;
+  text-align: center;
+}
+
+:where(.nyp .nyp-input:focus) {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+:where(.nyp > label) {
+  display: block;
+  margin-bottom: 0.25em;
+}
+
 .product .nyp-disabled, .wcopc .product-item .nyp-disabled {
   opacity: 0.2;
 }
@@ -21,6 +287,9 @@
   text-align: center;
   font-weight: bold;
   min-width: 10em;
+  padding: 0.5rem 0.75rem;
+  font-size: 1em;
+  line-height: normal;
 }
 .product .nyp .minimum-price, .wcopc .product-item .nyp .minimum-price {
   margin: 0;
@@ -51,4 +320,24 @@
 /* Integration: WooCommerce Payments */
 .nyp-product #wcpay-payment-request-wrapper, .nyp-product #wcpay-payment-request-button-separator {
   display: none !important;
+}
+
+/*
+ * Hidden quantity input ("Hide quantity input"). The nyp-hide-quantity class is on the product,
+ * or on the body in block themes. WooCommerce keeps a 4px margin on the empty quantity wrapper,
+ * which pushes Add to cart out of line.
+ */
+.woocommerce div.product.nyp-hide-quantity form.cart div.quantity,
+.woocommerce.nyp-hide-quantity div.product form.cart div.quantity,
+.nyp-hide-quantity .wp-block-woocommerce-add-to-cart-form form.cart .quantity {
+  margin-left: 0;
+}
+
+/*
+ * Add to Cart with Options block. WooCommerce makes form.cart a grid whose first column is min-content,
+ * sized for the quantity input. The full-width price input still adds its width to that column, so
+ * revealing it (ex: picking Custom) pushes Add to cart over. Size containment stops that.
+ */
+.wp-block-woocommerce-add-to-cart-form form.cart > .nyp {
+  contain: inline-size;
 }

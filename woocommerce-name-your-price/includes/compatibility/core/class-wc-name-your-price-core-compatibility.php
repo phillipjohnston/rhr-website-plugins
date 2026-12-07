@@ -144,7 +144,6 @@ class WC_Name_Your_Price_Core_Compatibility {
 	 * @param  WC_Product $product
 	 * @param  string     $prop
 	 * @param  mixed      $value
-	 * @return void
 	 */
 	public static function set_prop( $obj, $name, $value ) {
 		if ( self::is_wc_version_gte( '3.0.0' ) ) {
@@ -169,5 +168,4 @@ class WC_Name_Your_Price_Core_Compatibility {
 	public static function get_price_html_from_text( $product ) {
 		return self::is_wc_version_gte( '3.0.0' ) ? wc_get_price_html_from_text() : $product->get_price_html_from_text();
 	}
-
 }
