@@ -1,0 +1,11 @@
+[submodule "wordpress-github-sync"]
+	path = wordpress-github-sync
+	url = https://github.com/embeddedartistry/wordpress-github-sync.git
+[submodule "ea-website-optimization"]
+	path = ea-website-optimization
+	url = git@github.com:phillipjohnston/wp-website-optimization.git
+	branch = main
+[submodule "ea-contact-form"]
+	path = ea-contact-form
+	url = git@github.com:phillipjohnston/wp-contact-form.git
+	branch = main
