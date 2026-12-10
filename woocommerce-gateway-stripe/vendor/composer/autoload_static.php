@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitda4b3ee0b79bfb0ab685e290c9645ddd
+class ComposerStaticInit3ee4faff95a91022ec1b51a1043c9ff5
 {
     public static $classMap = array (
         'Allowed_Payment_Request_Button_Types_Update' => __DIR__ . '/../..' . '/includes/migrations/class-allowed-payment-request-button-types-update.php',
@@ -63,6 +63,7 @@ class ComposerStaticInitda4b3ee0b79bfb0ab685e290c9645ddd
         'WC_Stripe_Checkout_Session_Lifecycle' => __DIR__ . '/../..' . '/includes/class-wc-stripe-checkout-session-lifecycle.php',
         'WC_Stripe_Checkout_Session_Manager' => __DIR__ . '/../..' . '/includes/class-wc-stripe-checkout-session-manager.php',
         'WC_Stripe_Checkout_Sessions_Ajax_Handler' => __DIR__ . '/../..' . '/includes/ajax-handlers/class-wc-stripe-checkout-sessions-ajax-handler.php',
+        'WC_Stripe_Checkout_State' => __DIR__ . '/../..' . '/includes/class-wc-stripe-checkout-state.php',
         'WC_Stripe_Co_Branded_CC_Compatibility' => __DIR__ . '/../..' . '/includes/class-wc-stripe-co-branded-cc-compatibility.php',
         'WC_Stripe_Country_Code' => __DIR__ . '/../..' . '/includes/constants/class-wc-stripe-country-code.php',
         'WC_Stripe_Currency_Code' => __DIR__ . '/../..' . '/includes/constants/class-wc-stripe-currency-code.php',
@@ -70,6 +71,10 @@ class ComposerStaticInitda4b3ee0b79bfb0ab685e290c9645ddd
         'WC_Stripe_Email_Failed_Authentication' => __DIR__ . '/../..' . '/includes/compat/class-wc-stripe-email-failed-authentication.php',
         'WC_Stripe_Email_Failed_Preorder_Authentication' => __DIR__ . '/../..' . '/includes/compat/class-wc-stripe-email-failed-preorder-authentication.php',
         'WC_Stripe_Email_Failed_Renewal_Authentication' => __DIR__ . '/../..' . '/includes/compat/class-wc-stripe-email-failed-renewal-authentication.php',
+        'WC_Stripe_Event_Post_Store' => __DIR__ . '/../..' . '/includes/class-wc-stripe-event-post-store.php',
+        'WC_Stripe_Event_Reconciler' => __DIR__ . '/../..' . '/includes/class-wc-stripe-event-reconciler.php',
+        'WC_Stripe_Event_Record' => __DIR__ . '/../..' . '/includes/class-wc-stripe-event-record.php',
+        'WC_Stripe_Event_Store_Interface' => __DIR__ . '/../..' . '/includes/interface-wc-stripe-event-store.php',
         'WC_Stripe_Exception' => __DIR__ . '/../..' . '/includes/class-wc-stripe-exception.php',
         'WC_Stripe_Express_Checkout_Add_Change_Payment_Method_Location_Update' => __DIR__ . '/../..' . '/includes/migrations/class-wc-stripe-express-checkout-add-change-payment-method-location-update.php',
         'WC_Stripe_Express_Checkout_Button_States' => __DIR__ . '/../..' . '/includes/constants/class-wc-stripe-express-checkout-button-states.php',
@@ -86,6 +91,8 @@ class ComposerStaticInitda4b3ee0b79bfb0ab685e290c9645ddd
         'WC_Stripe_OCS_AP_Default_On_Update' => __DIR__ . '/../..' . '/includes/migrations/class-wc-stripe-ocs-ap-default-on-update.php',
         'WC_Stripe_OCS_Payment_Gateway' => __DIR__ . '/../..' . '/includes/payment-methods/class-wc-stripe-ocs-payment-gateway.php',
         'WC_Stripe_Option_Lock' => __DIR__ . '/../..' . '/includes/class-wc-stripe-option-lock.php',
+        'WC_Stripe_Order_Reconciliation' => __DIR__ . '/../..' . '/includes/class-wc-stripe-order-reconciliation.php',
+        'WC_Stripe_Order_Reconciliation_Admin' => __DIR__ . '/../..' . '/includes/admin/class-wc-stripe-order-reconciliation-admin.php',
         'WC_Stripe_Payment_Cancelled_Exception' => __DIR__ . '/../..' . '/includes/class-wc-stripe-payment-cancelled-exception.php',
         'WC_Stripe_Payment_Method_Comparison_Interface' => __DIR__ . '/../..' . '/includes/payment-tokens/interface-wc-stripe-payment-method-comparison.php',
         'WC_Stripe_Payment_Methods' => __DIR__ . '/../..' . '/includes/constants/class-wc-stripe-payment-methods.php',
@@ -100,7 +107,9 @@ class ComposerStaticInitda4b3ee0b79bfb0ab685e290c9645ddd
         'WC_Stripe_Remote_Config_Client' => __DIR__ . '/../..' . '/includes/remote-config/class-wc-stripe-remote-config-client.php',
         'WC_Stripe_Remote_Config_Flags' => __DIR__ . '/../..' . '/includes/remote-config/class-wc-stripe-remote-config-flags.php',
         'WC_Stripe_Remote_Config_Scheduler' => __DIR__ . '/../..' . '/includes/remote-config/class-wc-stripe-remote-config-scheduler.php',
+        'WC_Stripe_Remove_Duplicate_Webhook_Keys' => __DIR__ . '/../..' . '/includes/migrations/class-wc-stripe-remove-duplicate-webhook-keys.php',
         'WC_Stripe_Restore_Adaptive_Pricing_After_Amount_Mismatch_Update' => __DIR__ . '/../..' . '/includes/migrations/class-wc-stripe-restore-adaptive-pricing-after-amount-mismatch-update.php',
+        'WC_Stripe_Tracks' => __DIR__ . '/../..' . '/includes/class-wc-stripe-tracks.php',
         'WC_Stripe_UPE_Compatibility' => __DIR__ . '/../..' . '/includes/class-wc-stripe-upe-compatibility.php',
         'WC_Stripe_UPE_Compatibility_Controller' => __DIR__ . '/../..' . '/includes/admin/class-wc-stripe-upe-compatibility-controller.php',
         'WC_Stripe_Update_Manager' => __DIR__ . '/../..' . '/includes/class-wc-stripe-update-manager.php',
@@ -111,7 +120,7 @@ class ComposerStaticInitda4b3ee0b79bfb0ab685e290c9645ddd
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInitda4b3ee0b79bfb0ab685e290c9645ddd::$classMap;
+            $loader->classMap = ComposerStaticInit3ee4faff95a91022ec1b51a1043c9ff5::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Stripe Gateway 11.2.0\n"
+"Project-Id-Version: WooCommerce Stripe Gateway 11.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-gateway-stripe\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-10T11:37:33+00:00\n"
+"POT-Creation-Date: 2026-12-08T11:20:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-gateway-stripe\n"
@@ -32,7 +32,7 @@ msgstr ""
 #. Author of the plugin
 #: woocommerce-gateway-stripe.php
 #: includes/admin/class-wc-stripe-privacy.php:23
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:217
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:220
 msgid "Stripe"
 msgstr ""
 
@@ -319,9 +319,9 @@ msgstr ""
 
 #: includes/abstracts/abstract-wc-stripe-payment-gateway-voucher.php:278
 #: includes/abstracts/abstract-wc-stripe-payment-gateway-voucher.php:402
-#: includes/class-wc-stripe-intent-controller.php:728
-#: includes/class-wc-stripe-webhook-handler.php:1472
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2144
+#: includes/class-wc-stripe-intent-controller.php:729
+#: includes/class-wc-stripe-webhook-handler.php:1582
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2580
 msgid "Awaiting payment."
 msgstr ""
 
@@ -344,8 +344,8 @@ msgstr ""
 #: includes/abstracts/abstract-wc-stripe-payment-gateway-voucher.php:396
 #: includes/class-wc-stripe-intent-controller.php:264
 #: includes/class-wc-stripe-intent-controller.php:504
-#: includes/class-wc-stripe-intent-controller.php:1217
-#: includes/class-wc-stripe-intent-controller.php:1222
+#: includes/class-wc-stripe-intent-controller.php:1218
+#: includes/class-wc-stripe-intent-controller.php:1223
 msgid "Unable to verify your request. Please reload the page and try again."
 msgstr ""
 
@@ -361,7 +361,7 @@ msgid "Return to payments"
 msgstr ""
 
 #: includes/abstracts/abstract-wc-stripe-payment-gateway.php:151
-#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:1104
+#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:1111
 msgid "Save payment information to my account for future purchases."
 msgstr ""
 
@@ -385,7 +385,7 @@ msgstr ""
 #: includes/abstracts/abstract-wc-stripe-payment-gateway.php:377
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-becs-debit.php:43
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-becs-debit.php:45
-#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:671
+#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:672
 #: client/payment-methods-map.js:305
 msgid "BECS Direct Debit"
 msgstr ""
@@ -395,7 +395,7 @@ msgid "iDEAL | Wero"
 msgstr ""
 
 #: includes/abstracts/abstract-wc-stripe-payment-gateway.php:392
-#: includes/class-wc-stripe-blocks-support.php:498
+#: includes/class-wc-stripe-blocks-support.php:500
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-cc.php:27
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-cc.php:29
 msgid "Credit / Debit Card"
@@ -403,7 +403,7 @@ msgstr ""
 
 #. translators: 1) amount (including currency symbol)
 #: includes/abstracts/abstract-wc-stripe-payment-gateway.php:423
-#: includes/class-wc-stripe-order-helper.php:1530
+#: includes/class-wc-stripe-order-helper.php:1610
 #, php-format
 msgid "Sorry, the minimum allowed order total is %1$s to use this payment method."
 msgstr ""
@@ -420,116 +420,116 @@ msgstr ""
 #: includes/abstracts/abstract-wc-stripe-payment-gateway.php:627
 #: includes/abstracts/abstract-wc-stripe-payment-gateway.php:670
 #: includes/abstracts/abstract-wc-stripe-payment-gateway.php:678
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:768
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1229
-#: includes/class-wc-stripe-intent-controller.php:1139
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2973
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:784
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1254
+#: includes/class-wc-stripe-intent-controller.php:1140
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3409
 msgid "Payment processing failed. Please retry."
 msgstr ""
 
 #. translators: transaction id
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:729
-#: includes/class-wc-stripe-webhook-handler.php:1459
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:745
+#: includes/class-wc-stripe-webhook-handler.php:1569
 #, php-format
 msgid "Stripe charge awaiting payment: %s."
 msgstr ""
 
 #. translators: transaction id
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:759
-#: includes/class-wc-stripe-order-handler.php:417
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:775
+#: includes/class-wc-stripe-order-handler.php:446
 #, php-format
 msgid "Stripe charge complete (Charge ID: %s)"
 msgstr ""
 
 #. translators: transaction id
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:785
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:801
 #, php-format
 msgid "Stripe charge authorized (Charge ID: %s). Process order to take payment, or cancel to remove the pre-authorization. Refunding is unavailable until payment has been captured."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1014
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2695
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1039
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2720
 msgid "Sorry, we're not accepting prepaid cards at this time. Your credit card has not been charged. Please try with alternative payment method."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1107
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1132
 msgid "Invalid payment method. Please input a new card number."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1335
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1360
 msgid "The refund amount must be greater than or equal to zero."
 msgstr ""
 
 #. translators: %1$s is a stripe error message
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1373
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1456
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1470
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1398
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1481
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1495
 #, php-format
 msgid "There was a problem initiating a refund: %1$s"
 msgstr ""
 
 #. translators: amount (including currency symbol)
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1484
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1509
 #, php-format
 msgid "Pre-Authorization for %s voided."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1489
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1514
 msgid "The authorization was voided and the order cancelled. Click okay to continue, then refresh the page."
 msgstr ""
 
 #. translators: 1) amount (including currency symbol) 2) transaction id 3) refund message
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1523
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1548
 #, php-format
 msgid "Refunded %1$s - Refund ID: %2$s - Reason: %3$s"
 msgstr ""
 
 #. translators: %s: Stripe charge ID
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1577
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1602
 #, php-format
 msgid "Recovered the missing Stripe charge ID (%s) from the stored payment intent so the order can be refunded."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1611
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:1636
 msgid "The captured state of the charge could not be determined from Stripe."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2654
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2679
 msgid "Please accept the terms and conditions first"
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2655
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2680
 msgid "Please fill in required checkout fields first"
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2696
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2721
 msgid "Please enter your IBAN account name."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2697
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2722
 msgid "Please enter your IBAN account number."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2698
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2723
 msgid "We couldn't initiate the payment. Please try again."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2720
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2745
 msgid "Billing First Name and Last Name are required."
 msgstr ""
 
-#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2738
+#: includes/abstracts/abstract-wc-stripe-payment-gateway.php:2763
 msgid "CPF/CNPJ is a required field"
 msgstr ""
 
 #: includes/admin/class-wc-rest-stripe-account-keys-controller.php:63
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:104
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:109
 msgid "Your Stripe API Publishable key, obtained from your Stripe dashboard."
 msgstr ""
 
 #: includes/admin/class-wc-rest-stripe-account-keys-controller.php:68
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:109
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:141
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:114
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:146
 msgid "Your Stripe API Secret, obtained from your Stripe dashboard."
 msgstr ""
 
@@ -538,12 +538,12 @@ msgid "Your Stripe webhook endpoint URL, obtained from your Stripe dashboard."
 msgstr ""
 
 #: includes/admin/class-wc-rest-stripe-account-keys-controller.php:78
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:114
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:119
 msgid "Your Stripe testing API Publishable key, obtained from your Stripe dashboard."
 msgstr ""
 
 #: includes/admin/class-wc-rest-stripe-account-keys-controller.php:83
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:119
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:124
 msgid "Your Stripe testing API Secret, obtained from your Stripe dashboard."
 msgstr ""
 
@@ -551,31 +551,35 @@ msgstr ""
 msgid "Your Stripe testing webhook endpoint URL, obtained from your Stripe dashboard."
 msgstr ""
 
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:136
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:93
+msgid "Whether to also revoke the Connect API keys issued for the account when disconnecting."
+msgstr ""
+
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:141
 msgid "Whether the account is in live mode."
 msgstr ""
 
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:211
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:216
 msgid "The \"Live Publishable Key\" should start with \"pk_live\", enter the correct key."
 msgstr ""
 
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:231
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:236
 msgid "The \"Live Secret Key\" should start with \"sk_live\" or \"rk_live\", enter the correct key."
 msgstr ""
 
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:251
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:256
 msgid "The \"Test Publishable Key\" should start with \"pk_test\", enter the correct key."
 msgstr ""
 
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:271
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:276
 msgid "The \"Test Secret Key\" should start with \"sk_test\" or \"rk_test\", enter the correct key."
 msgstr ""
 
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:429
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:450
 msgid "Cannot configure webhooks: no Stripe API secret key is saved for the requested mode."
 msgstr ""
 
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:434
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:455
 msgid "Please wait at least 1 minute before trying to configure webhooks again."
 msgstr ""
 
@@ -584,8 +588,8 @@ msgstr ""
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
 #: build/link-settings.js:1
-#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:451
-#: client/data/account-keys/actions.js:151
+#: includes/admin/class-wc-rest-stripe-account-keys-controller.php:471
+#: client/data/account-keys/actions.js:153
 msgid "Webhooks have been setup successfully."
 msgstr ""
 
@@ -752,13 +756,35 @@ msgstr ""
 msgid "The order for the payment method IDs to be saved."
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:199
+#: includes/admin/class-wc-stripe-admin-notices.php:200
+msgid "Stripe has been disconnected from your store, however we could not confirm that the live API keys were revoked. These keys may still be active."
+msgstr ""
+
+#: includes/admin/class-wc-stripe-admin-notices.php:201
+msgid "Stripe has been disconnected from your store, however we could not confirm that the test API keys were revoked. These keys may still be active."
+msgstr ""
+
+#: includes/admin/class-wc-stripe-admin-notices.php:202
+msgid "Stripe has been disconnected from your store, however we could not confirm that the live and test API keys were revoked. These keys may still be active."
+msgstr ""
+
+#: includes/admin/class-wc-stripe-admin-notices.php:204
+msgid "Stripe disconnected - API key revocation unconfirmed"
+msgstr ""
+
+#: build/upe-settings.js:1
+#: includes/admin/class-wc-stripe-admin-notices.php:212
+#: client/settings/payment-settings/index.js:36
+msgid "Get support"
+msgstr ""
+
+#: includes/admin/class-wc-stripe-admin-notices.php:227
 #: includes/migrations/class-wc-stripe-express-checkout-password-cleanup.php:611
 msgid "WooCommerce Stripe removed account password data from order records."
 msgstr ""
 
 #. translators: %d: affected customer account count
-#: includes/admin/class-wc-stripe-admin-notices.php:203
+#: includes/admin/class-wc-stripe-admin-notices.php:231
 #: includes/migrations/class-wc-stripe-express-checkout-password-cleanup.php:615
 #, php-format
 msgid "%d customer account was identified as still using a password that appeared in the removed data."
@@ -766,221 +792,221 @@ msgid_plural "%d customer accounts were identified as still using a password tha
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:207
+#: includes/admin/class-wc-stripe-admin-notices.php:235
 msgid "No customer passwords were reset."
 msgstr ""
 
 #. translators: 1) HTML strong open tag 2) HTML strong closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:273
+#: includes/admin/class-wc-stripe-admin-notices.php:301
 #, php-format
 msgid "%1$sTest mode active:%2$s All transactions are simulated. Customers can't make real purchases through Stripe."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:287
+#: includes/admin/class-wc-stripe-admin-notices.php:315
 #, php-format
 msgid "WooCommerce Stripe - We see that you had the \"Require 3D secure when applicable\" setting turned on. This setting is not available here anymore, because it is now replaced by Stripe Radar. You can learn more about it %1$shere%2$s "
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:315
+#: includes/admin/class-wc-stripe-admin-notices.php:343
 #, php-format
 msgid "WooCommerce Stripe - We recently made changes to Stripe that may impact the appearance of your checkout. If your checkout has changed unexpectedly, please follow these %1$sinstructions%2$s to fix."
 msgstr ""
 
 #. translators: 1) int version 2) int version
-#: includes/admin/class-wc-stripe-admin-notices.php:329
+#: includes/admin/class-wc-stripe-admin-notices.php:357
 #, php-format
 msgid "WooCommerce Stripe - The minimum PHP version required for this plugin is %1$s. You are running %2$s."
 msgstr ""
 
 #. translators: 1) int version 2) int version
-#: includes/admin/class-wc-stripe-admin-notices.php:340
+#: includes/admin/class-wc-stripe-admin-notices.php:368
 #, php-format
 msgid "WooCommerce Stripe - This is the last version of the plugin compatible with WooCommerce %1$s. All future versions of the plugin will require WooCommerce %2$s or greater."
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:347
+#: includes/admin/class-wc-stripe-admin-notices.php:375
 msgid "WooCommerce Stripe - cURL is not installed."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:362
+#: includes/admin/class-wc-stripe-admin-notices.php:390
 #, php-format
 msgid "Stripe is almost ready. To get started, go to %1$syour settings%2$s and use the <strong>Configure Connection</strong> button to connect."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:378
+#: includes/admin/class-wc-stripe-admin-notices.php:406
 #, php-format
 msgid "Stripe is in test mode however your API keys may not be valid. Please go to %1$syour settings%2$s and use the <strong>Configure Connection</strong> button to reconnect."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:393
+#: includes/admin/class-wc-stripe-admin-notices.php:421
 #, php-format
 msgid "Stripe is in live mode however your API keys may not be valid. Please go to %1$syour settings%2$s and use the <strong>Configure Connection</strong> button to reconnect."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:411
+#: includes/admin/class-wc-stripe-admin-notices.php:439
 #, php-format
 msgid "Your customers cannot use Stripe on checkout, because we couldn't connect to your account. Please go to %1$syour settings%2$s and use the <strong>Configure Connection</strong> button to connect."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:425
+#: includes/admin/class-wc-stripe-admin-notices.php:453
 #, php-format
 msgid "Stripe is enabled, but a SSL certificate is not detected. Your checkout may not be secure! Please ensure your server has a valid %1$sSSL certificate%2$s."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:437
+#: includes/admin/class-wc-stripe-admin-notices.php:465
 #, php-format
 msgid "Stripe is now ready for Strong Customer Authentication (SCA) and 3D Secure 2! %1$sRead about SCA%2$s."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:448
+#: includes/admin/class-wc-stripe-admin-notices.php:476
 #, php-format
 msgid "Credentials used for the Stripe gateway have been changed. This might cause errors for existing customers and saved payment methods. %1$sClick here to learn more%2$s."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:471
+#: includes/admin/class-wc-stripe-admin-notices.php:499
 #, php-format
 msgid "WooCommerce Stripe - Your live-mode webhook endpoint saved in your settings no longer exists in your Stripe account, so live order updates from Stripe are not being received. Please %1$sre-configure your webhooks%2$s."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:479
+#: includes/admin/class-wc-stripe-admin-notices.php:507
 #, php-format
 msgid "WooCommerce Stripe - Your test-mode webhook endpoint saved in your settings no longer exists in your Stripe account, so test order updates from Stripe are not being received. Please %1$sre-configure your webhooks%2$s."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:498
+#: includes/admin/class-wc-stripe-admin-notices.php:526
 #, php-format
 msgid "WooCommerce Stripe - Automatic reconfiguration of your live-mode webhook was skipped because its signing secret in your settings was set manually. Please verify your live webhook configuration in the Stripe Dashboard, or %1$sre-configure your webhooks%2$s to let the plugin manage them."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:506
+#: includes/admin/class-wc-stripe-admin-notices.php:534
 #, php-format
 msgid "WooCommerce Stripe - Automatic reconfiguration of your test-mode webhook was skipped because its signing secret in your settings was set manually. Please verify your test webhook configuration in the Stripe Dashboard, or %1$sre-configure your webhooks%2$s to let the plugin manage them."
 msgstr ""
 
 #. translators: 1) HTML strong open tag 2) HTML strong closing tag
-#: includes/admin/class-wc-stripe-admin-notices.php:535
+#: includes/admin/class-wc-stripe-admin-notices.php:563
 #, php-format
 msgid "%1$sStripe is temporarily unreachable.%2$s Payments and account updates may not go through until the connection is restored. This notice will clear automatically once requests start succeeding again."
 msgstr ""
 
 #. translators: %1$s Payment method, %2$s List of supported currencies
-#: includes/admin/class-wc-stripe-admin-notices.php:604
+#: includes/admin/class-wc-stripe-admin-notices.php:632
 #, php-format
 msgid "%1$s is enabled - it requires store currency to be %2$s<br>"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:626
+#: includes/admin/class-wc-stripe-admin-notices.php:654
 msgid "Review Stripe payment method settings"
 msgstr ""
 
 #. translators: 1) HTML strong open tag 2) HTML strong closing tag 3) HTML line break tag
-#: includes/admin/class-wc-stripe-admin-notices.php:678
+#: includes/admin/class-wc-stripe-admin-notices.php:706
 #, php-format
 msgid "%1$sAction Required: Review your Stripe express checkout settings.%2$s%3$sA recent update to the Stripe plugin may have unintentionally changed where Apple Pay and Google Pay buttons appear. Currently, they are active on the product and cart pages but not on the checkout page. Please review your express checkout settings to ensure your customers have the best checkout experience."
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:687
+#: includes/admin/class-wc-stripe-admin-notices.php:715
 msgid "Review Settings"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: includes/admin/class-wc-stripe-admin-notices.php:723
+#: includes/admin/class-wc-stripe-admin-notices.php:751
 #: client/brand-logos/stripe-mark/index.js:20
 msgid "Stripe logo"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:728
+#: includes/admin/class-wc-stripe-admin-notices.php:756
 msgid "Learn more ↗"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:734
+#: includes/admin/class-wc-stripe-admin-notices.php:762
 msgid "Review settings"
 msgstr ""
 
 #. translators: 1) Image tag 2) HTML strong open tag 3) HTML strong closing tag 4) HTML line break tag
-#: includes/admin/class-wc-stripe-admin-notices.php:748
+#: includes/admin/class-wc-stripe-admin-notices.php:776
 #, php-format
 msgid "%1$s%2$sStripe Optimized Checkout Suite and Adaptive Pricing are now active%3$s%4$sYour checkout dynamically displays available payment methods most likely to drive conversions. International shoppers also see prices in their local currency, growing cross-border revenue by an average of 17.8%%.%4$s*Data is from Stripe global holdback study conducted in 2024"
 msgstr ""
 
 #. translators: 1) Image tag 2) HTML strong open tag 3) HTML strong closing tag 4) HTML line break tag
-#: includes/admin/class-wc-stripe-admin-notices.php:761
+#: includes/admin/class-wc-stripe-admin-notices.php:789
 #, php-format
 msgid "%1$s%2$sStripe Adaptive Pricing is now active%3$s%4$sYour checkout now shows prices in shoppers' local currency across 150+ countries, growing cross-border revenue by an average of 17.8%%. Stripe handles real-time exchange rates with no currency conversion fees.%4$s*Data is from Stripe global holdback study conducted in 2024"
 msgstr ""
 
 #. translators: 1) Image tag 2) HTML strong open tag 3) HTML strong closing tag 4) HTML line break tag
-#: includes/admin/class-wc-stripe-admin-notices.php:774
+#: includes/admin/class-wc-stripe-admin-notices.php:802
 #, php-format
 msgid "%1$s%2$sStripe Optimized Checkout is now active%3$s%4$sYour checkout is optimized for sales by dynamically displaying the most relevant payment methods you've enabled for each customer."
 msgstr ""
 
 #. translators: this is a text for a link pointing to the customer's payment method page
-#: includes/admin/class-wc-stripe-admin-notices.php:832
+#: includes/admin/class-wc-stripe-admin-notices.php:860
 #: includes/compat/class-wc-stripe-subscriptions-helper.php:269
 msgid "Payment method page &rarr;"
 msgstr ""
 
 #. translators: this is a text for a link pointing to the customer's page on Stripe
-#: includes/admin/class-wc-stripe-admin-notices.php:838
+#: includes/admin/class-wc-stripe-admin-notices.php:866
 #: includes/compat/class-wc-stripe-subscriptions-helper.php:275
 msgid "Stripe customer page &rarr;"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:841
+#: includes/admin/class-wc-stripe-admin-notices.php:869
 msgid "The payment method for this subscription has been detached, <strong>preventing renewals</strong>. "
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:842
+#: includes/admin/class-wc-stripe-admin-notices.php:870
 msgid "To fix this, either: <br />"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:843
+#: includes/admin/class-wc-stripe-admin-notices.php:871
 msgid "1) Share the payment method page link with the customer to update it: "
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:844
+#: includes/admin/class-wc-stripe-admin-notices.php:872
 msgid " or <br />"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:845
+#: includes/admin/class-wc-stripe-admin-notices.php:873
 msgid "2) Manually update the payment method in the subscription's billing details using a valid payment method from the customer's Stripe account: "
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag 3) The already-translated title of the tool
-#: includes/admin/class-wc-stripe-admin-notices.php:848
+#: includes/admin/class-wc-stripe-admin-notices.php:876
 #, php-format
 msgid "To list all your current subscriptions with payment methods detached, go to WooCommerce -> Status -> %1$sTools%2$s -> <strong>%3$s</strong>."
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:851
+#: includes/admin/class-wc-stripe-admin-notices.php:879
 #: includes/class-wc-stripe-status.php:225
 msgid "List Stripe subscriptions with detached payment method"
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:864
+#: includes/admin/class-wc-stripe-admin-notices.php:892
 #: includes/class-wc-stripe-status.php:268
 msgid "No detached subscriptions found."
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:911
+#: includes/admin/class-wc-stripe-admin-notices.php:939
 msgid "Action failed. Please refresh the page and retry."
 msgstr ""
 
-#: includes/admin/class-wc-stripe-admin-notices.php:915
+#: includes/admin/class-wc-stripe-admin-notices.php:943
 msgid "Cheatin&#8217; huh?"
 msgstr ""
 
@@ -1027,11 +1053,36 @@ msgstr ""
 #: includes/notes/class-wc-stripe-bnpl-promotion-note.php:47
 #: client/settings/payment-methods/index.js:46
 #: client/settings/payment-settings/promotional-banner/ap-only-banner.js:62
-#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:73
+#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:74
 #: client/settings/payment-settings/promotional-banner/ocs-ap-banner.js:62
 #: client/settings/payment-settings/promotional-banner/ocs-only-banner.js:55
 msgid "Learn more"
 msgstr ""
+
+#: includes/admin/class-wc-stripe-order-reconciliation-admin.php:65
+#: includes/admin/class-wc-stripe-order-reconciliation-admin.php:103
+msgid "Re-check payment status with Stripe"
+msgstr ""
+
+#: includes/admin/class-wc-stripe-order-reconciliation-admin.php:84
+msgid "No Stripe payment status check was run: the order is no longer pending, or it has no Stripe payment to look up. Check the payment in your Stripe Dashboard."
+msgstr ""
+
+#. translators: %d: number of queued Stripe payment status checks.
+#: includes/admin/class-wc-stripe-order-reconciliation-admin.php:169
+#, php-format
+msgid "%d Stripe payment status check scheduled."
+msgid_plural "%d Stripe payment status checks scheduled."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of orders that were not checked.
+#: includes/admin/class-wc-stripe-order-reconciliation-admin.php:173
+#, php-format
+msgid "%d order was skipped: it is no longer pending, has no Stripe payment to look up, or already has a check queued."
+msgid_plural "%d orders were skipped: they are no longer pending, have no Stripe payment to look up, or already have a check queued."
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/admin/class-wc-stripe-plugins-page-controller.php:146
 msgid "Release notes"
@@ -1067,10 +1118,10 @@ msgid "Retains any Stripe data such as Stripe customer ID, source ID."
 msgstr ""
 
 #: includes/admin/class-wc-stripe-privacy.php:50
-#: includes/compat/trait-wc-stripe-subscriptions.php:1437
-#: includes/compat/trait-wc-stripe-subscriptions.php:1485
-#: includes/compat/trait-wc-stripe-subscriptions.php:1492
-#: includes/compat/trait-wc-stripe-subscriptions.php:1554
+#: includes/compat/trait-wc-stripe-subscriptions.php:1465
+#: includes/compat/trait-wc-stripe-subscriptions.php:1513
+#: includes/compat/trait-wc-stripe-subscriptions.php:1520
+#: includes/compat/trait-wc-stripe-subscriptions.php:1582
 msgid "N/A"
 msgstr ""
 
@@ -1248,7 +1299,7 @@ msgstr ""
 
 #: build/upe-settings.js:1
 #: includes/admin/stripe-settings.php:46
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3455
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3895
 #: client/settings/payment-gateway-section/index.js:109
 msgid "Description"
 msgstr ""
@@ -1969,10 +2020,10 @@ msgstr ""
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
 #: includes/agentic-commerce/class-wc-stripe-agentic-commerce-tax-calculator.php:162
-#: includes/class-wc-stripe-helper.php:2494
-#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:532
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:358
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:389
+#: includes/class-wc-stripe-helper.php:2520
+#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:576
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:359
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:394
 #: client/express-checkout/transformers/wc-to-stripe.js:104
 msgid "Tax"
 msgstr ""
@@ -1984,7 +2035,7 @@ msgstr ""
 
 #: includes/ajax-handlers/class-wc-stripe-checkout-sessions-ajax-handler.php:46
 #: includes/ajax-handlers/class-wc-stripe-checkout-sessions-ajax-handler.php:145
-#: includes/class-wc-stripe-checkout-session-manager.php:418
+#: includes/class-wc-stripe-checkout-session-manager.php:516
 msgid "Your cart is currently empty."
 msgstr ""
 
@@ -2010,18 +2061,8 @@ msgid "Checkout Sessions update API returned an error"
 msgstr ""
 
 #: includes/ajax-handlers/class-wc-stripe-checkout-sessions-ajax-handler.php:226
-#: includes/class-wc-stripe-checkout-session-manager.php:368
+#: includes/class-wc-stripe-checkout-session-manager.php:418
 msgid "Cart total"
-msgstr ""
-
-#. Translators: %s is the error message from the Stripe API.
-#: includes/class-wc-stripe-account.php:391
-#, php-format
-msgid "There was a problem setting up your webhooks. %s"
-msgstr ""
-
-#: includes/class-wc-stripe-account.php:395
-msgid "There was a problem setting up your webhooks, please try again later."
 msgstr ""
 
 #: includes/class-wc-stripe-api.php:323
@@ -2034,7 +2075,7 @@ msgid "There was a problem sending a request to the Stripe API endpoint."
 msgstr ""
 
 #: includes/class-wc-stripe-api.php:466
-#: includes/class-wc-stripe-customer.php:934
+#: includes/class-wc-stripe-customer.php:991
 msgid "There was a problem retrieving data from the Stripe API endpoint."
 msgstr ""
 
@@ -2074,36 +2115,36 @@ msgstr ""
 msgid "Please check the %1$slogs%2$s for more details on this issue. Logging must be enabled to see recorded logs."
 msgstr ""
 
-#: includes/class-wc-stripe-blocks-support.php:510
+#: includes/class-wc-stripe-blocks-support.php:512
 msgid "Visa"
 msgstr ""
 
-#: includes/class-wc-stripe-blocks-support.php:514
+#: includes/class-wc-stripe-blocks-support.php:516
 msgid "American Express"
 msgstr ""
 
-#: includes/class-wc-stripe-blocks-support.php:518
+#: includes/class-wc-stripe-blocks-support.php:520
 msgid "Mastercard"
 msgstr ""
 
-#: includes/class-wc-stripe-blocks-support.php:525
+#: includes/class-wc-stripe-blocks-support.php:527
 msgctxt "Name of credit card"
 msgid "Discover"
 msgstr ""
 
-#: includes/class-wc-stripe-blocks-support.php:529
+#: includes/class-wc-stripe-blocks-support.php:531
 msgid "JCB"
 msgstr ""
 
-#: includes/class-wc-stripe-blocks-support.php:533
+#: includes/class-wc-stripe-blocks-support.php:535
 msgid "Diners"
 msgstr ""
 
-#: includes/class-wc-stripe-blocks-support.php:711
+#: includes/class-wc-stripe-blocks-support.php:730
 msgid "This payment method is not available right now. Please try again or use a different one."
 msgstr ""
 
-#: includes/class-wc-stripe-checkout-session-context.php:283
+#: includes/class-wc-stripe-checkout-session-context.php:273
 msgid "The payment amount no longer matches the order total. Please refresh the page and try again."
 msgstr ""
 
@@ -2148,34 +2189,34 @@ msgid "Name: %1$s %2$s, Guest"
 msgstr ""
 
 #. translators: %s is a field name, e.g. 'email' or 'name'.
-#: includes/class-wc-stripe-customer.php:305
-#: includes/class-wc-stripe-customer.php:314
+#: includes/class-wc-stripe-customer.php:306
+#: includes/class-wc-stripe-customer.php:315
 #, php-format
 msgid "Missing required customer field: %s"
 msgstr ""
 
 #. translators: %1$s is a field name, e.g. address, and %2$s is a secondary field name, e.g. line1 or city.
-#: includes/class-wc-stripe-customer.php:323
+#: includes/class-wc-stripe-customer.php:324
 #, php-format
 msgid "Missing required customer field: %1$s->%2$s"
 msgstr ""
 
-#: includes/class-wc-stripe-customer.php:573
+#: includes/class-wc-stripe-customer.php:630
 msgid "Attempting to update a Stripe customer without a customer ID."
 msgstr ""
 
-#: includes/class-wc-stripe-customer.php:798
+#: includes/class-wc-stripe-customer.php:855
 msgid "Unable to add payment source."
 msgstr ""
 
 #. translators: %1$s Name, %2$s Username.
-#: includes/class-wc-stripe-customer.php:1249
+#: includes/class-wc-stripe-customer.php:1306
 #, php-format
 msgid "Name: %1$s, Username: %2$s"
 msgstr ""
 
 #. translators: %1$s Name.
-#: includes/class-wc-stripe-customer.php:1253
+#: includes/class-wc-stripe-customer.php:1310
 #, php-format
 msgid "Name: %1$s, Guest"
 msgstr ""
@@ -2184,12 +2225,12 @@ msgstr ""
 msgid "We already received your payment for this cart, so you were not charged again. Here are your order details."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:246
+#: includes/class-wc-stripe-helper.php:256
 msgid "The amount is too large to process with this payment method."
 msgstr ""
 
 #. translators: 1) blog name 2) order number
-#: includes/class-wc-stripe-helper.php:286
+#: includes/class-wc-stripe-helper.php:296
 #, php-format
 msgid "%1$s - Order %2$s"
 msgstr ""
@@ -2197,27 +2238,27 @@ msgstr ""
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:325
+#: includes/class-wc-stripe-helper.php:335
 #: client/stripe-utils/utils.js:53
 msgid "The card number is not a valid credit card number."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:326
+#: includes/class-wc-stripe-helper.php:336
 msgid "The card's expiration month is invalid."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:327
+#: includes/class-wc-stripe-helper.php:337
 msgid "The card's expiration year is invalid."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:328
+#: includes/class-wc-stripe-helper.php:338
 msgid "The card's security code is invalid."
 msgstr ""
 
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:329
+#: includes/class-wc-stripe-helper.php:339
 #: client/stripe-utils/utils.js:69
 msgid "The card number is incorrect."
 msgstr ""
@@ -2225,47 +2266,47 @@ msgstr ""
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:330
+#: includes/class-wc-stripe-helper.php:340
 #: client/stripe-utils/utils.js:73
 msgid "The card number is incomplete."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:331
+#: includes/class-wc-stripe-helper.php:341
 msgid "The card's security code is incomplete."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:332
+#: includes/class-wc-stripe-helper.php:342
 msgid "The card's expiration date is incomplete."
 msgstr ""
 
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:333
+#: includes/class-wc-stripe-helper.php:343
 #: client/stripe-utils/utils.js:85
 msgid "The card has expired."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:334
+#: includes/class-wc-stripe-helper.php:344
 msgid "The card's security code is incorrect."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:335
+#: includes/class-wc-stripe-helper.php:345
 msgid "The card's zip code failed validation."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:336
+#: includes/class-wc-stripe-helper.php:346
 msgid "Invalid zip code, please correct and try again"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:337
+#: includes/class-wc-stripe-helper.php:347
 msgid "The card's expiration year is in the past"
 msgstr ""
 
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:338
+#: includes/class-wc-stripe-helper.php:348
 #: client/stripe-utils/utils.js:101
 msgid "The card was declined."
 msgstr ""
@@ -2273,7 +2314,7 @@ msgstr ""
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:339
+#: includes/class-wc-stripe-helper.php:349
 #: client/stripe-utils/utils.js:105
 msgid "There is no card on a customer that is being charged."
 msgstr ""
@@ -2281,125 +2322,125 @@ msgstr ""
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:340
+#: includes/class-wc-stripe-helper.php:350
 #: client/stripe-utils/utils.js:109
 msgid "An error occurred while processing the card."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:341
+#: includes/class-wc-stripe-helper.php:351
 msgid "The billing country is not accepted by Sofort. Please try another country."
 msgstr ""
 
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:342
+#: includes/class-wc-stripe-helper.php:352
 #: client/stripe-utils/utils.js:127
 msgid "Invalid email address, please correct and try again."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:344
+#: includes/class-wc-stripe-helper.php:354
 msgid "Unable to save this payment method, please try again or use alternative method."
 msgstr ""
 
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: build/upe-classic.js:1
-#: includes/class-wc-stripe-helper.php:345
-#: includes/class-wc-stripe-order-handler.php:165
+#: includes/class-wc-stripe-helper.php:355
+#: includes/class-wc-stripe-order-handler.php:194
 #: client/stripe-utils/utils.js:132
 msgid "Unable to process this payment, please try again or use alternative method."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:346
+#: includes/class-wc-stripe-helper.php:356
 msgid "The order total is too high for this payment method"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:347
+#: includes/class-wc-stripe-helper.php:357
 msgid "The order total is too low for this payment method"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:348
+#: includes/class-wc-stripe-helper.php:358
 msgid "Invalid country code, please try again with a valid country code"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:349
+#: includes/class-wc-stripe-helper.php:359
 msgid "Invalid Tax Id, please try again with a valid tax id"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:350
+#: includes/class-wc-stripe-helper.php:360
 msgid "Invalid wallet payment type, please try again or use an alternative method."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:351
+#: includes/class-wc-stripe-helper.php:361
 msgid "We are unable to authenticate your payment method. Please choose a different payment method and try again."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:352
+#: includes/class-wc-stripe-helper.php:362
 msgid "Your card has insufficient funds."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2229
+#: includes/class-wc-stripe-helper.php:2255
 msgid "The charge has been disputed"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2231
+#: includes/class-wc-stripe-helper.php:2257
 msgid "The refund was declined"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2233
+#: includes/class-wc-stripe-helper.php:2259
 msgid "The original payment method has expired or was canceled"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2235
+#: includes/class-wc-stripe-helper.php:2261
 msgid "We could not process the refund at this time"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2237
+#: includes/class-wc-stripe-helper.php:2263
 msgid "The original payment method was lost or stolen"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2239
+#: includes/class-wc-stripe-helper.php:2265
 msgid "We stopped processing the refund"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2242
+#: includes/class-wc-stripe-helper.php:2268
 #: includes/compat/class-wc-stripe-email-failed-refund.php:117
 msgid "Unknown reason"
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2307
-#: includes/class-wc-stripe-helper.php:2323
-#: includes/class-wc-stripe-helper.php:2369
+#: includes/class-wc-stripe-helper.php:2333
+#: includes/class-wc-stripe-helper.php:2349
+#: includes/class-wc-stripe-helper.php:2395
 #: includes/class-wc-stripe-intent-controller.php:510
 #: includes/class-wc-stripe-intent-controller.php:559
 #: includes/class-wc-stripe-intent-controller.php:576
 #: includes/class-wc-stripe-intent-controller.php:588
-#: includes/class-wc-stripe-intent-controller.php:708
-#: includes/class-wc-stripe-order-helper.php:1316
-#: includes/class-wc-stripe-order-helper.php:1332
-#: includes/class-wc-stripe-order-helper.php:1376
+#: includes/class-wc-stripe-intent-controller.php:709
+#: includes/class-wc-stripe-order-helper.php:1396
+#: includes/class-wc-stripe-order-helper.php:1412
+#: includes/class-wc-stripe-order-helper.php:1456
 msgid "We're not able to process this request. Please try again later."
 msgstr ""
 
-#: includes/class-wc-stripe-helper.php:2478
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:339
+#: includes/class-wc-stripe-helper.php:2504
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:340
 msgid "Subtotal"
 msgstr ""
 
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
-#: includes/class-wc-stripe-helper.php:2502
-#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:540
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:397
+#: includes/class-wc-stripe-helper.php:2528
+#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:584
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:402
 #: client/express-checkout/transformers/wc-to-stripe.js:119
 msgid "Shipping"
 msgstr ""
 
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
-#: includes/class-wc-stripe-helper.php:2510
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:365
+#: includes/class-wc-stripe-helper.php:2536
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:366
 #: client/express-checkout/transformers/wc-to-stripe.js:130
 msgid "Discount"
 msgstr ""
@@ -2409,9 +2450,9 @@ msgid "We're not able to process this payment."
 msgstr ""
 
 #: includes/class-wc-stripe-intent-controller.php:87
-#: includes/class-wc-stripe-intent-controller.php:998
-#: includes/class-wc-stripe-intent-controller.php:1210
-#: includes/class-wc-stripe-intent-controller.php:1864
+#: includes/class-wc-stripe-intent-controller.php:999
+#: includes/class-wc-stripe-intent-controller.php:1211
+#: includes/class-wc-stripe-intent-controller.php:1865
 msgid "CSRF verification failed."
 msgstr ""
 
@@ -2421,16 +2462,16 @@ msgstr ""
 
 #: includes/class-wc-stripe-intent-controller.php:131
 #: includes/class-wc-stripe-intent-controller.php:137
-#: includes/class-wc-stripe-intent-controller.php:1003
-#: includes/class-wc-stripe-intent-controller.php:1011
-#: includes/class-wc-stripe-intent-controller.php:1073
-#: includes/class-wc-stripe-intent-controller.php:1236
-#: includes/class-wc-stripe-intent-controller.php:1245
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1643
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2937
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2946
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3753
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5342
+#: includes/class-wc-stripe-intent-controller.php:1004
+#: includes/class-wc-stripe-intent-controller.php:1012
+#: includes/class-wc-stripe-intent-controller.php:1074
+#: includes/class-wc-stripe-intent-controller.php:1237
+#: includes/class-wc-stripe-intent-controller.php:1246
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1656
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3373
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3382
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4193
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5798
 msgid "We're not able to process this payment. Please try again later."
 msgstr ""
 
@@ -2451,7 +2492,7 @@ msgstr ""
 
 #: includes/class-wc-stripe-intent-controller.php:368
 #: includes/class-wc-stripe-intent-controller.php:451
-#: includes/class-wc-stripe-intent-controller.php:943
+#: includes/class-wc-stripe-intent-controller.php:944
 msgid "Unable to process your request. Please reload the page and try again."
 msgstr ""
 
@@ -2459,163 +2500,208 @@ msgstr ""
 msgid "Unable to find a matching order."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:896
-#: includes/class-wc-stripe-intent-controller.php:1779
-#: includes/class-wc-stripe-intent-controller.php:1786
+#: includes/class-wc-stripe-intent-controller.php:897
+#: includes/class-wc-stripe-intent-controller.php:1780
+#: includes/class-wc-stripe-intent-controller.php:1787
 msgid "We're not able to add this payment method. Please refresh the page and try again."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1065
+#: includes/class-wc-stripe-intent-controller.php:1066
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2218
 msgid "Stripe took the payment, but a step after the charge failed. The payment was not charged again. Please review this order, and see the Stripe logs (WooCommerce > Status > Logs) for details."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1097
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2675
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2881
+#: includes/class-wc-stripe-intent-controller.php:1098
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3111
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3317
 msgid "Your payment was cancelled. Please try again or use a different payment method."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1430
+#: includes/class-wc-stripe-intent-controller.php:1431
 msgid "Payments as per agreement"
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1563
+#: includes/class-wc-stripe-intent-controller.php:1564
 msgid "There was a problem processing the payment."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1589
+#: includes/class-wc-stripe-intent-controller.php:1590
 msgid "Please reach out to us if the problem persists."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1756
+#: includes/class-wc-stripe-intent-controller.php:1757
 msgid "You cannot add a new payment method so soon after the previous one."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1761
+#: includes/class-wc-stripe-intent-controller.php:1762
 msgid "Unable to verify your request. Please refresh the page and try again."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1773
+#: includes/class-wc-stripe-intent-controller.php:1774
 msgid "Captcha verification failed. Please try again."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1807
+#: includes/class-wc-stripe-intent-controller.php:1808
 msgid "There was an error adding this payment method. Please refresh the page and try again"
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1868
-#: includes/class-wc-stripe-intent-controller.php:1874
-#: includes/class-wc-stripe-intent-controller.php:1885
+#: includes/class-wc-stripe-intent-controller.php:1869
+#: includes/class-wc-stripe-intent-controller.php:1875
+#: includes/class-wc-stripe-intent-controller.php:1886
 msgid "We're not able to process this subscription change payment request payment. Please try again later."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1879
+#: includes/class-wc-stripe-intent-controller.php:1880
 msgid "You do not have permission to update this subscription."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1892
+#: includes/class-wc-stripe-intent-controller.php:1893
 msgid "We can't process your payment method change at this time. Please try again later."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1895
+#: includes/class-wc-stripe-intent-controller.php:1896
 msgid "Payment method updated."
 msgstr ""
 
-#: includes/class-wc-stripe-intent-controller.php:1913
+#: includes/class-wc-stripe-intent-controller.php:1914
 msgid "Payment method updated for all your current subscriptions."
 msgstr ""
 
-#: includes/class-wc-stripe-order-handler.php:94
+#: includes/class-wc-stripe-order-handler.php:123
 msgid "Attempting to capture more than the authorized amount will fail with an error."
 msgstr ""
 
-#: includes/class-wc-stripe-order-handler.php:95
+#: includes/class-wc-stripe-order-handler.php:124
 msgid "You may edit the order to have a total less than or equal to the original authorized amount."
 msgstr ""
 
-#: includes/class-wc-stripe-order-handler.php:207
-#: includes/class-wc-stripe-webhook-handler.php:508
+#: includes/class-wc-stripe-order-handler.php:236
+#: includes/class-wc-stripe-webhook-handler.php:594
 msgid "This card is no longer available and has been removed."
 msgstr ""
 
-#: includes/class-wc-stripe-order-handler.php:230
-#: includes/class-wc-stripe-webhook-handler.php:530
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3116
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3867
+#: includes/class-wc-stripe-order-handler.php:259
+#: includes/class-wc-stripe-webhook-handler.php:616
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3555
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4307
 msgid "Sorry, we are unable to process your payment at this time. Please retry later."
 msgstr ""
 
 #. translators: error message
 #. translators: localized Stripe error message
-#: includes/class-wc-stripe-order-handler.php:276
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2867
+#: includes/class-wc-stripe-order-handler.php:305
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3303
 #, php-format
 msgid "Stripe payment failed: %s"
 msgstr ""
 
 #. translators: error message
-#: includes/class-wc-stripe-order-handler.php:360
-#: includes/class-wc-stripe-order-handler.php:375
-#: includes/class-wc-stripe-order-handler.php:391
-#: includes/class-wc-stripe-order-handler.php:406
+#: includes/class-wc-stripe-order-handler.php:389
+#: includes/class-wc-stripe-order-handler.php:404
+#: includes/class-wc-stripe-order-handler.php:420
+#: includes/class-wc-stripe-order-handler.php:435
 #, php-format
 msgid "Unable to capture charge! %s"
 msgstr ""
 
-#: includes/class-wc-stripe-order-handler.php:650
+#: includes/class-wc-stripe-order-handler.php:685
 msgid "Stripe reports this payment as successful or still processing, but the payment confirmation never reached this site (e.g. a missed webhook). The order was updated from Stripe instead of being auto-cancelled as unpaid."
 msgstr ""
 
-#: includes/class-wc-stripe-order-handler.php:747
+#: includes/class-wc-stripe-order-handler.php:971
 msgid "This order has already been paid, but its status is still pending. The Stripe gateway prevented it from being auto-cancelled as unpaid; please review and update the order status."
 msgstr ""
 
 #. translators: $1%s payment intent ID
-#: includes/class-wc-stripe-order-helper.php:1171
+#: includes/class-wc-stripe-order-helper.php:1251
 #, php-format
 msgid "Stripe payment intent created (Payment Intent ID: %1$s)"
 msgstr ""
 
-#: includes/class-wc-stripe-order-helper.php:1395
+#: includes/class-wc-stripe-order-helper.php:1475
 msgid "unknown amount"
 msgstr ""
 
 #. translators: 1) PaymentIntent ID 2) payment amount and currency 3) order total and currency.
-#: includes/class-wc-stripe-order-helper.php:1399
+#: includes/class-wc-stripe-order-helper.php:1479
 #, php-format
 msgid "Stripe PaymentIntent %1$s (%2$s) does not match this order (%3$s). The order is on hold for manual review."
 msgstr ""
 
-#: includes/class-wc-stripe-order-helper.php:1473
-#: includes/class-wc-stripe-webhook-handler.php:2501
+#: includes/class-wc-stripe-order-helper.php:1553
+#: includes/class-wc-stripe-webhook-handler.php:2796
 msgid "unknown"
 msgstr ""
 
 #. translators: 1) Stripe numeric amount, e.g. '1500'.
-#: includes/class-wc-stripe-order-helper.php:1476
-#: includes/class-wc-stripe-webhook-handler.php:2504
+#: includes/class-wc-stripe-order-helper.php:1556
+#: includes/class-wc-stripe-webhook-handler.php:2799
 #, php-format
 msgid "unknown currency; Stripe amount: %1$d"
 msgstr ""
 
 #. translators: 1) opening anchor tag linking to the Stripe dashboard, 2) Stripe PaymentIntent ID, 3) closing anchor tag
-#: includes/class-wc-stripe-order-helper.php:1487
-#: includes/class-wc-stripe-webhook-handler.php:2516
+#: includes/class-wc-stripe-order-helper.php:1567
+#: includes/class-wc-stripe-webhook-handler.php:2811
 #, php-format
 msgid "PaymentIntent: %1$s%2$s%3$s."
 msgstr ""
 
 #. translators: 1) settled amount and currency 2) expected order total and currency
-#: includes/class-wc-stripe-order-helper.php:1497
+#: includes/class-wc-stripe-order-helper.php:1577
 #, php-format
 msgid "Stripe payment was not marked complete: the settled amount (%1$s) does not match the order total (%2$s). The order was placed on hold for manual review."
 msgstr ""
 
-#: includes/class-wc-stripe-payment-method-configurations.php:526
+#: includes/class-wc-stripe-order-reconciliation.php:653
+msgid "Stripe Radar is reviewing this payment. The order was left pending, because custom code asked to skip status changes for reviews."
+msgstr ""
+
+#: includes/class-wc-stripe-order-reconciliation.php:669
+msgid "Stripe Radar is reviewing this payment, so the order was placed on hold. Review the payment in your Stripe Dashboard. If webhooks are not reaching this site, update the order manually once the review is closed."
+msgstr ""
+
+#: includes/class-wc-stripe-order-reconciliation.php:699
+msgid "A Stripe payment status check updated this order, because no webhook did. If this happens often, check the webhook status in the Stripe settings."
+msgstr ""
+
+#. translators: %s: Stripe PaymentIntent ID.
+#: includes/class-wc-stripe-order-reconciliation.php:739
+#, php-format
+msgid "Stripe payment status check: Stripe confirmed payment %s, but the order could not be updated with it, so it was placed on hold. Review the payment in your Stripe Dashboard and the Stripe logs, then update the order manually."
+msgstr ""
+
+#. translators: %s: payment status reported by Stripe, for example "processing".
+#: includes/class-wc-stripe-order-reconciliation.php:776
+#, php-format
+msgid "Stripe payment status check: Stripe has not confirmed this payment yet (status: %s). Check again later, or look the payment up in your Stripe Dashboard."
+msgstr ""
+
+#: includes/class-wc-stripe-order-reconciliation.php:783
+msgid "Stripe payment status check: the payment status could not be confirmed right now, because Stripe could not be reached or the order was being updated. Check again later."
+msgstr ""
+
+#: includes/class-wc-stripe-order-reconciliation.php:798
+msgid "Stripe payment status check: the Stripe Checkout Session for this order can no longer be paid, for example because it expired. The order was not paid through it; the customer needs to pay again."
+msgstr ""
+
+#: includes/class-wc-stripe-order-reconciliation.php:801
+msgid "Stripe payment status check: the Stripe payment for this order was canceled, so it can no longer be paid. The customer needs to pay again."
+msgstr ""
+
+#: includes/class-wc-stripe-order-reconciliation.php:804
+msgid "Stripe payment status check: Stripe has no record of this payment for the connected account and mode. Check that the store is connected to the Stripe account and mode (live or test) the order was paid with."
+msgstr ""
+
+#: includes/class-wc-stripe-order-reconciliation.php:807
+msgid "Stripe payment status check: the Stripe payment for this order was refunded, disputed, or does not cover the full amount, so the order was not updated. Review the payment in your Stripe Dashboard."
+msgstr ""
+
+#: includes/class-wc-stripe-payment-method-configurations.php:656
 msgid "No primary payment method configuration found."
 msgstr ""
 
-#: includes/class-wc-stripe-payment-method-configurations.php:560
+#: includes/class-wc-stripe-payment-method-configurations.php:690
 msgid "Unable to update payment method configuration."
 msgstr ""
 
@@ -2651,7 +2737,7 @@ msgstr ""
 #: includes/class-wc-stripe-status.php:145
 #: includes/class-wc-stripe-status.php:190
 #: includes/class-wc-stripe-status.php:205
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3487
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3927
 msgid "Yes"
 msgstr ""
 
@@ -2661,7 +2747,7 @@ msgstr ""
 #: includes/class-wc-stripe-status.php:145
 #: includes/class-wc-stripe-status.php:190
 #: includes/class-wc-stripe-status.php:205
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3487
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3927
 msgid "No"
 msgstr ""
 
@@ -2707,7 +2793,7 @@ msgstr ""
 
 #: build/upe-settings.js:1
 #: includes/class-wc-stripe-status.php:171
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3454
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3894
 #: client/settings/account-details/index.js:64
 #: client/settings/account-details/index.js:79
 #: client/settings/account-details/index.js:111
@@ -2795,179 +2881,201 @@ msgid "Stripe database cache cleaned up successfully."
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag
-#: includes/class-wc-stripe-webhook-handler.php:620
+#: includes/class-wc-stripe-webhook-handler.php:706
 #, php-format
 msgid "A dispute was created for this order. Response is needed. Please go to your %1$sStripe Dashboard%2$s to review this dispute."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:621
-#: includes/class-wc-stripe-webhook-handler.php:1220
+#: includes/class-wc-stripe-webhook-handler.php:707
+#: includes/class-wc-stripe-webhook-handler.php:1330
 msgid "Stripe Dashboard"
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:625
+#: includes/class-wc-stripe-webhook-handler.php:711
 msgid "A dispute was created for this order."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:663
+#: includes/class-wc-stripe-webhook-handler.php:761
 msgid "The dispute was lost or accepted."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:665
+#: includes/class-wc-stripe-webhook-handler.php:763
 msgid "The dispute was resolved in your favor."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:667
+#: includes/class-wc-stripe-webhook-handler.php:765
 msgid "The inquiry or retrieval was closed."
 msgstr ""
 
 #. translators: partial captured amount
-#: includes/class-wc-stripe-webhook-handler.php:763
+#: includes/class-wc-stripe-webhook-handler.php:861
 #, php-format
 msgid "This charge was partially captured via Stripe Dashboard in the amount of: %s"
 msgstr ""
 
 #. translators: transaction id
-#: includes/class-wc-stripe-webhook-handler.php:768
-#: includes/class-wc-stripe-webhook-handler.php:874
+#: includes/class-wc-stripe-webhook-handler.php:866
+#: includes/class-wc-stripe-webhook-handler.php:972
 #, php-format
 msgid "Stripe charge complete (Charge ID: %s) (via webhook)"
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:907
+#: includes/class-wc-stripe-webhook-handler.php:1005
 msgid "This payment has expired."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:909
+#: includes/class-wc-stripe-webhook-handler.php:1007
 msgid "This payment failed to clear."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:953
+#: includes/class-wc-stripe-webhook-handler.php:1051
 msgid "This payment was cancelled."
 msgstr ""
 
 #. translators: amount (including currency symbol)
-#: includes/class-wc-stripe-webhook-handler.php:1037
+#: includes/class-wc-stripe-webhook-handler.php:1135
 #, php-format
 msgid "Pre-Authorization for %s voided from the Stripe Dashboard."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:1054
+#: includes/class-wc-stripe-webhook-handler.php:1152
 msgid "Refunded via Stripe Dashboard"
 msgstr ""
 
 #. translators: 1) amount (including currency symbol) 2) transaction id 3) refund message
-#: includes/class-wc-stripe-webhook-handler.php:1087
+#: includes/class-wc-stripe-webhook-handler.php:1185
 #, php-format
 msgid "Refunded %1$s - Refund ID: %2$s - %3$s"
 msgstr ""
 
 #. translators: 1) amount (including currency symbol) 2) transaction id 3) refund failure code
-#: includes/class-wc-stripe-webhook-handler.php:1155
+#: includes/class-wc-stripe-webhook-handler.php:1253
 #, php-format
 msgid "Refund failed for %1$s - Refund ID: %2$s - Reason: %3$s"
 msgstr ""
 
 #. translators: 1) amount (including currency symbol) 2) transaction id 3) refund failure code
-#: includes/class-wc-stripe-webhook-handler.php:1158
+#: includes/class-wc-stripe-webhook-handler.php:1256
 #, php-format
 msgid "Refund canceled for %1$s - Refund ID: %2$s - Reason: %3$s"
 msgstr ""
 
 #. translators: 1) HTML anchor open tag 2) HTML anchor closing tag 3) The reason type.
-#: includes/class-wc-stripe-webhook-handler.php:1219
+#: includes/class-wc-stripe-webhook-handler.php:1329
 #, php-format
 msgid "A review has been opened for this order. Action is needed. Please go to your %1$sStripe Dashboard%2$s to review the issue. Reason: (%3$s)."
 msgstr ""
 
 #. translators: 1) The reason type.
-#: includes/class-wc-stripe-webhook-handler.php:1269
+#: includes/class-wc-stripe-webhook-handler.php:1379
 #, php-format
 msgid "The opened review for this order is now closed. Reason: (%s)"
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:1560
+#: includes/class-wc-stripe-webhook-handler.php:1670
 msgid "Payment not completed in time"
 msgstr ""
 
 #. translators: 1) The error message that was received from Stripe.
-#: includes/class-wc-stripe-webhook-handler.php:1568
-#: includes/class-wc-stripe-webhook-handler.php:1655
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5409
+#: includes/class-wc-stripe-webhook-handler.php:1678
+#: includes/class-wc-stripe-webhook-handler.php:1765
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5865
 #, php-format
 msgid "Stripe SCA authentication failed. Reason: %s"
 msgstr ""
 
 #. translators: 1) formatted amount with currency, 2) Stripe PaymentIntent ID, 3) Stripe charge ID, 4) opening anchor tag for the Stripe dashboard link, 5) closing anchor tag.
-#: includes/class-wc-stripe-webhook-handler.php:1923
+#: includes/class-wc-stripe-webhook-handler.php:2077
 #, php-format
 msgid "Stripe captured a charge of %1$s (PaymentIntent %2$s, charge %3$s) after this order was already paid by another gateway. This unexpected charge needs to be refunded manually from the %4$sStripe dashboard%5$s."
 msgstr ""
 
 #. translators: %s: Stripe PaymentIntent ID.
-#: includes/class-wc-stripe-webhook-handler.php:2163
+#: includes/class-wc-stripe-webhook-handler.php:2343
 #, php-format
 msgid "Stripe PaymentIntent %s was paid or authorized after this order was cancelled, but it could not be refunded or voided automatically because it does not match the order's stored payment. Please refund or void it from the Stripe dashboard."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:2224
+#: includes/class-wc-stripe-webhook-handler.php:2404
 msgid "Payment received in Stripe after the order was cancelled by the customer. Automatically refunded."
 msgstr ""
 
 #. translators: 1: opening anchor tag for the PaymentIntent, 2: Stripe PaymentIntent ID, 3: opening anchor tag for the charge, 4: Stripe charge ID, 5: closing anchor tag.
-#: includes/class-wc-stripe-webhook-handler.php:2243
+#: includes/class-wc-stripe-webhook-handler.php:2423
 #, php-format
 msgid "PaymentIntent: %1$s%2$s%5$s. Charge: %3$s%4$s%5$s."
 msgstr ""
 
 #. translators: %s: Stripe error message (may be empty) followed by the PaymentIntent and charge IDs linked to the Stripe dashboard.
-#: includes/class-wc-stripe-webhook-handler.php:2256
+#: includes/class-wc-stripe-webhook-handler.php:2436
 #, php-format
 msgid "Stripe took a payment after this order was cancelled, but the automatic refund failed. Please refund it manually in the Stripe dashboard. %s"
 msgstr ""
 
 #. translators: %s: Stripe PaymentIntent and charge IDs, linked to the Stripe dashboard.
-#: includes/class-wc-stripe-webhook-handler.php:2271
+#: includes/class-wc-stripe-webhook-handler.php:2451
 #, php-format
 msgid "Stripe authorised this payment after the order was cancelled, so the authorisation was voided to release the shopper's funds. %s"
 msgstr ""
 
 #. translators: %s: Stripe PaymentIntent and charge IDs, linked to the Stripe dashboard.
-#: includes/class-wc-stripe-webhook-handler.php:2279
+#: includes/class-wc-stripe-webhook-handler.php:2459
 #, php-format
 msgid "This payment was received in Stripe after the order was cancelled, so it was automatically refunded. %s"
 msgstr ""
 
-#. translators: 1) Checkout Session settlement amount and currency 2) expected order total and currency 3) Stripe Checkout Session ID
-#: includes/class-wc-stripe-webhook-handler.php:2526
-#, php-format
-msgid "Stripe payment was not marked complete: the Checkout Session settlement amount (%1$s) does not match the order total (%2$s). The order was placed on hold for manual review. Checkout Session: %3$s."
-msgstr ""
-
-#. translators: 1) presentment currency 2) presentment amount
-#: includes/class-wc-stripe-webhook-handler.php:2582
-#, php-format
-msgid "Local currency purchase via Adaptive Pricing. Amount paid was: %1$s %2$s"
-msgstr ""
-
 #. translators: 1) Error message from the exception
-#: includes/class-wc-stripe-webhook-handler.php:2674
+#: includes/class-wc-stripe-webhook-handler.php:2703
 #, php-format
 msgid "Checkout session could not be processed. %s"
 msgstr ""
 
 #. translators: 1) Error message from the exception
-#: includes/class-wc-stripe-webhook-handler.php:2682
+#: includes/class-wc-stripe-webhook-handler.php:2711
 #, php-format
 msgid "Checkout session processing error: %s"
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:2852
+#. translators: 1) Checkout Session settlement amount and currency 2) expected order total and currency 3) Stripe Checkout Session ID
+#: includes/class-wc-stripe-webhook-handler.php:2821
+#, php-format
+msgid "Stripe payment was not marked complete: the Checkout Session settlement amount (%1$s) does not match the order total (%2$s). The order was placed on hold for manual review. Checkout Session: %3$s."
+msgstr ""
+
+#. translators: 1: PaymentIntent ID, 2: amount Stripe charged, 3: amount the order expects. Amounts follow their currency code, for example "USD 12.34".
+#: includes/class-wc-stripe-webhook-handler.php:3023
+#, php-format
+msgid "Stripe payment %1$s was found, but it does not match this order: Stripe has %2$s, the order expects %3$s. The order was placed on hold for review."
+msgstr ""
+
+#. translators: 1) presentment currency 2) presentment amount
+#: includes/class-wc-stripe-webhook-handler.php:3110
+#, php-format
+msgid "Local currency purchase via Adaptive Pricing. Amount paid was: %1$s %2$s"
+msgstr ""
+
+#: includes/class-wc-stripe-webhook-handler.php:3247
 msgid "The async payment for this checkout session has failed."
 msgstr ""
 
-#: includes/class-wc-stripe-webhook-handler.php:2916
+#: includes/class-wc-stripe-webhook-handler.php:3311
 msgid "The checkout session has expired."
+msgstr ""
+
+#: includes/class-wc-stripe-webhook-settings.php:132
+#: includes/class-wc-stripe-webhook-settings.php:275
+msgid "There was a problem setting up your webhooks, please try again later."
+msgstr ""
+
+#: includes/class-wc-stripe-webhook-settings.php:148
+#: includes/class-wc-stripe-webhook-settings.php:153
+msgid "There was a problem checking your webhooks, please try again later."
+msgstr ""
+
+#. Translators: %s is the error message from the Stripe API.
+#: includes/class-wc-stripe-webhook-settings.php:271
+#, php-format
+msgid "There was a problem setting up your webhooks. %s"
 msgstr ""
 
 #: includes/class-wc-stripe-webhook-state.php:151
@@ -3070,7 +3178,7 @@ msgstr[1] ""
 #: build/express-checkout-settings.js:1
 #: build/link-settings.js:1
 #: build/upe-settings.js:1
-#: includes/class-wc-stripe.php:628
+#: includes/class-wc-stripe.php:701
 #: client/entrypoints/amazon-pay-settings/amazon-pay-page.js:30
 #: client/entrypoints/express-checkout-settings/express-checkout-page.js:32
 #: client/entrypoints/link-settings/link-page.js:29
@@ -3078,55 +3186,55 @@ msgstr[1] ""
 msgid "Settings"
 msgstr ""
 
-#: includes/class-wc-stripe.php:644
+#: includes/class-wc-stripe.php:717
 msgid "View Documentation"
 msgstr ""
 
-#: includes/class-wc-stripe.php:644
+#: includes/class-wc-stripe.php:717
 msgid "Docs"
 msgstr ""
 
-#: includes/class-wc-stripe.php:645
+#: includes/class-wc-stripe.php:718
 msgid "Open a support request at WooCommerce.com"
 msgstr ""
 
-#: includes/class-wc-stripe.php:645
+#: includes/class-wc-stripe.php:718
 msgid "Support"
 msgstr ""
 
-#: includes/class-wc-stripe.php:752
+#: includes/class-wc-stripe.php:825
 msgid "Stripe Bancontact"
 msgstr ""
 
-#: includes/class-wc-stripe.php:753
+#: includes/class-wc-stripe.php:826
 msgid "Stripe Sofort"
 msgstr ""
 
-#: includes/class-wc-stripe.php:754
+#: includes/class-wc-stripe.php:827
 msgid "Stripe EPS"
 msgstr ""
 
-#: includes/class-wc-stripe.php:755
+#: includes/class-wc-stripe.php:828
 msgid "Stripe iDEAL"
 msgstr ""
 
-#: includes/class-wc-stripe.php:756
+#: includes/class-wc-stripe.php:829
 msgid "Stripe P24"
 msgstr ""
 
-#: includes/class-wc-stripe.php:757
+#: includes/class-wc-stripe.php:830
 msgid "Stripe Alipay"
 msgstr ""
 
-#: includes/class-wc-stripe.php:758
+#: includes/class-wc-stripe.php:831
 msgid "Stripe SEPA Direct Debit"
 msgstr ""
 
-#: includes/class-wc-stripe.php:759
+#: includes/class-wc-stripe.php:832
 msgid "Stripe Multibanco"
 msgstr ""
 
-#: includes/class-wc-stripe.php:851
+#: includes/class-wc-stripe.php:924
 msgid "Sorry, you cannot view or change these options."
 msgstr ""
 
@@ -3252,8 +3360,8 @@ msgstr ""
 #. translators: %s is the charge Id
 #. translators: %s is the stripe charge Id
 #: includes/compat/trait-wc-stripe-pre-orders.php:292
-#: includes/compat/trait-wc-stripe-subscriptions.php:788
-#: includes/compat/trait-wc-stripe-subscriptions.php:1613
+#: includes/compat/trait-wc-stripe-subscriptions.php:791
+#: includes/compat/trait-wc-stripe-subscriptions.php:1641
 #, php-format
 msgid "Stripe charge awaiting authentication by user: %s."
 msgstr ""
@@ -3268,184 +3376,188 @@ msgstr ""
 msgid "Update the payment method for all of my current subscriptions"
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:509
+#: includes/compat/trait-wc-stripe-subscriptions.php:512
 msgid "Stripe: skipped this renewal payment attempt because another payment attempt for this order was already in progress."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:517
+#: includes/compat/trait-wc-stripe-subscriptions.php:520
 msgid "Stripe: skipped this renewal payment attempt because we could not confirm the payment lock."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:563
+#: includes/compat/trait-wc-stripe-subscriptions.php:566
 msgid "Customer not found"
 msgstr ""
 
 #. translators: 1) error message from Stripe; 2) HTML link to the Stripe request log
-#: includes/compat/trait-wc-stripe-subscriptions.php:639
+#: includes/compat/trait-wc-stripe-subscriptions.php:642
 #, php-format
 msgid "Sorry, we are unable to process the payment at this time. Reason: %1$s %2$s"
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:648
+#: includes/compat/trait-wc-stripe-subscriptions.php:651
 msgid "The mandate used for this renewal payment is invalid. You may need to bring the customer back to your store and ask them to resubmit their payment information."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:695
+#: includes/compat/trait-wc-stripe-subscriptions.php:698
 msgid "Stripe Radar blocked payment for the saved payment method due to a custom Radar rule."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:698
+#: includes/compat/trait-wc-stripe-subscriptions.php:701
 msgid "Stripe blocked payment for the saved payment method due to low probability of authorization."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:701
+#: includes/compat/trait-wc-stripe-subscriptions.php:704
 msgid "Stripe Radar blocked payment for the saved payment method as high risk."
 msgstr ""
 
 #. translators: %s is the Stripe Radar reason code returned by the API.
-#: includes/compat/trait-wc-stripe-subscriptions.php:706
+#: includes/compat/trait-wc-stripe-subscriptions.php:709
 #, php-format
 msgid "Stripe Radar blocked payment for the saved payment method (reason: %s)."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:711
+#: includes/compat/trait-wc-stripe-subscriptions.php:714
 msgid "The automatic retry has been cancelled to prevent further blocked payment attempts."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:780
+#: includes/compat/trait-wc-stripe-subscriptions.php:783
 msgid "This transaction requires authentication."
 msgstr ""
 
 #. translators: 1) a date in the format yyyy-mm-dd, e.g. 2021-09-21; 2) time in the 24-hour format HH:mm, e.g. 23:04
-#: includes/compat/trait-wc-stripe-subscriptions.php:801
+#: includes/compat/trait-wc-stripe-subscriptions.php:804
 #, php-format
 msgid "The customer must authorize this payment via the pre-debit notification sent to them by their card issuing bank, before %1$s at %2$s, when the charge will be attempted."
 msgstr ""
 
 #. translators: 1) a date in the format yyyy-mm-dd, e.g. 2021-09-21; 2) time in the 24-hour format HH:mm, e.g. 23:04
-#: includes/compat/trait-wc-stripe-subscriptions.php:808
+#: includes/compat/trait-wc-stripe-subscriptions.php:811
 #, php-format
 msgid "The charge will be attempted on %1$s at %2$s."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:899
+#: includes/compat/trait-wc-stripe-subscriptions.php:902
 msgid "The payment lock has expired."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:916
+#: includes/compat/trait-wc-stripe-subscriptions.php:919
 msgid "Stripe: abandoned renewal payment retries because the payment lock has expired."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:1139
+#: includes/compat/trait-wc-stripe-subscriptions.php:1167
 msgid "A \"Stripe Customer ID\" value is required."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:1142
+#: includes/compat/trait-wc-stripe-subscriptions.php:1170
 msgid "Invalid customer ID. A valid \"Stripe Customer ID\" must begin with \"cus_\"."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:1152
+#: includes/compat/trait-wc-stripe-subscriptions.php:1180
 msgid "Invalid payment method ID. A valid \"Stripe Payment Method ID\" must begin with \"src_\", \"pm_\", or \"card_\"."
 msgstr ""
 
 #. translators: 1) card brand 2) last 4 digits
-#: includes/compat/trait-wc-stripe-subscriptions.php:1484
-#: includes/compat/trait-wc-stripe-subscriptions.php:1513
+#: includes/compat/trait-wc-stripe-subscriptions.php:1512
+#: includes/compat/trait-wc-stripe-subscriptions.php:1541
 #, php-format
 msgid "Via %1$s card ending in %2$s"
 msgstr ""
 
 #. translators: 1) wallet brand e.g. "Google Pay"; 2) card brand e.g. Visa; 3) last 4 digits
-#: includes/compat/trait-wc-stripe-subscriptions.php:1504
+#: includes/compat/trait-wc-stripe-subscriptions.php:1532
 #, php-format
 msgid "Via %1$s (%2$s) ending in %3$s"
 msgstr ""
 
 #. translators: 1) last 4 digits of SEPA Direct Debit
-#: includes/compat/trait-wc-stripe-subscriptions.php:1519
+#: includes/compat/trait-wc-stripe-subscriptions.php:1547
 #, php-format
 msgid "Via SEPA Direct Debit ending in %1$s"
 msgstr ""
 
 #. translators: 1) Cash App Cashtag
-#: includes/compat/trait-wc-stripe-subscriptions.php:1522
+#: includes/compat/trait-wc-stripe-subscriptions.php:1550
 #, php-format
 msgid "Via Cash App Pay (%1$s)"
 msgstr ""
 
 #. translators: 1) email address associated with the Stripe Link payment method
-#: includes/compat/trait-wc-stripe-subscriptions.php:1525
+#: includes/compat/trait-wc-stripe-subscriptions.php:1553
 #, php-format
 msgid "Via Stripe Link (%1$s)"
 msgstr ""
 
 #. translators: 1) account type (checking, savings), 2) last 4 digits of account.
-#: includes/compat/trait-wc-stripe-subscriptions.php:1529
+#: includes/compat/trait-wc-stripe-subscriptions.php:1557
 #, php-format
 msgid "Via %1$s Account ending in %2$s"
 msgstr ""
 
 #. translators: last 4 digits of account.
-#: includes/compat/trait-wc-stripe-subscriptions.php:1536
+#: includes/compat/trait-wc-stripe-subscriptions.php:1564
 #: includes/payment-tokens/class-wc-stripe-becs-debit-payment-token.php:48
 #, php-format
 msgid "BECS Direct Debit ending in %s"
 msgstr ""
 
 #. translators: 1) bank name, 2) last 4 digits of account.
-#: includes/compat/trait-wc-stripe-subscriptions.php:1542
+#: includes/compat/trait-wc-stripe-subscriptions.php:1570
 #, php-format
 msgid "Via %1$s ending in %2$s"
 msgstr ""
 
 #. translators: 1) the Bacs Direct Debit payment method's last 4 numbers
-#: includes/compat/trait-wc-stripe-subscriptions.php:1548
+#: includes/compat/trait-wc-stripe-subscriptions.php:1576
 #, php-format
 msgid "Via Bacs Direct Debit ending in (%1$s)"
 msgstr ""
 
 #. translators: 1) the Amazon Pay payment method's email
-#: includes/compat/trait-wc-stripe-subscriptions.php:1551
+#: includes/compat/trait-wc-stripe-subscriptions.php:1579
 #, php-format
 msgid "Via Amazon Pay (%1$s)"
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:1648
+#: includes/compat/trait-wc-stripe-subscriptions.php:1676
 msgid "Your early renewal order was successful."
 msgstr ""
 
-#: includes/compat/trait-wc-stripe-subscriptions.php:1663
+#: includes/compat/trait-wc-stripe-subscriptions.php:1691
 msgid "Payment authorization for the renewal order was unsuccessful, please try again."
 msgstr ""
 
-#: includes/connect/class-wc-stripe-connect-api.php:128
+#: includes/connect/class-wc-stripe-connect-api.php:134
+msgid "The WooCommerce Connect server did not confirm API key revocation."
+msgstr ""
+
+#: includes/connect/class-wc-stripe-connect-api.php:215
 msgid "Unable to send request to WooCommerce Connect server. Body must be an array."
 msgstr ""
 
-#: includes/connect/class-wc-stripe-connect-api.php:170
+#: includes/connect/class-wc-stripe-connect-api.php:257
 msgid "Unable to encode body for request to WooCommerce Connect server."
 msgstr ""
 
 #. Translators: HTTP error code.
-#: includes/connect/class-wc-stripe-connect-api.php:241
+#: includes/connect/class-wc-stripe-connect-api.php:330
 #, php-format
 msgid "Error: The WooCommerce Connect server returned HTTP code: %d"
 msgstr ""
 
 #. Translators: content-type error code.
-#: includes/connect/class-wc-stripe-connect-api.php:250
+#: includes/connect/class-wc-stripe-connect-api.php:339
 #, php-format
 msgid "Error: The WooCommerce Connect server returned an invalid content-type: %s."
 msgstr ""
 
 #. Translators: HTTP error code.
-#: includes/connect/class-wc-stripe-connect-api.php:280
+#: includes/connect/class-wc-stripe-connect-api.php:369
 #, php-format
 msgid "Error: The WooCommerce Connect server returned ( %d ) and an empty response body."
 msgstr ""
 
 #. translators: %1$s: error code, %2$s: error message, %3$d: HTTP response code
-#: includes/connect/class-wc-stripe-connect-api.php:294
+#: includes/connect/class-wc-stripe-connect-api.php:383
 #, php-format
 msgid "Error: The WooCommerce Connect server returned: %1$s %2$s ( %3$d )"
 msgstr ""
@@ -3496,7 +3608,7 @@ msgstr ""
 
 #: build/upe-settings.js:1
 #: includes/notes/class-wc-stripe-bnpl-promotion-note.php:37
-#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:38
+#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:39
 msgid "Offer more ways to pay with Buy Now, Pay Later"
 msgstr ""
 
@@ -3506,7 +3618,7 @@ msgstr ""
 
 #: build/upe-settings.js:1
 #: includes/notes/class-wc-stripe-bnpl-promotion-note.php:40
-#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:55
+#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:56
 msgid "*Source: Stripe 2024"
 msgstr ""
 
@@ -3520,7 +3632,7 @@ msgstr ""
 
 #: build/upe-settings.js:1
 #: includes/notes/class-wc-stripe-oc-promotion-note.php:44
-#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:105
+#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:106
 msgid "Activate now"
 msgstr ""
 
@@ -3550,26 +3662,26 @@ msgstr ""
 msgid "See what's new"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:465
+#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:509
 msgid "The chosen subscription product is not supported."
 msgstr ""
 
 #. translators: 1) product name 2) quantity in stock
-#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:502
+#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:546
 #, php-format
 msgid "You cannot add that amount of \"%1$s\"; to the cart because there is not enough stock (%2$s remaining)."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:547
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:540
+#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:591
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:545
 msgid "Pending"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:590
+#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:631
 msgid "This product is not available for purchase."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:614
+#: includes/payment-methods/class-wc-stripe-express-checkout-ajax-handler.php:655
 msgid "This product cannot be added to the cart."
 msgstr ""
 
@@ -3578,263 +3690,277 @@ msgstr ""
 #. translators: %s is the name of a required checkout field.
 #. translators: %s is an input field name
 #: includes/payment-methods/class-wc-stripe-express-checkout-custom-fields.php:147
-#: client/classic/upe/deferred-intent.js:146
-#: client/classic/upe/payment-processing.js:1220
+#: client/classic/upe/deferred-intent.js:145
+#: client/classic/upe/payment-processing.js:1292
 #, php-format,js-format
 msgid "%s is a required field."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:237
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:238
 msgid "Sorry, we're not accepting prepaid cards at this time."
 msgstr ""
 
 #. translators: Do not translate the [option] placeholder
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:239
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:240
 msgid "Unknown shipping option \"[option]\"."
 msgstr ""
 
 #. Translators: %s is the name of the shipping method.
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:373
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:374
 #, php-format
 msgid "Shipping (%s)"
 msgstr ""
 
 #. translators: 1: opening checkout link, 2: closing checkout link
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:491
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:493
 #, php-format
 msgid "Please go to the %1$scheckout page%2$s, fill in the required fields, and complete your order from there."
 msgstr ""
 
 #. translators: %s: Express checkout payment method title, e.g. "Apple Pay (Stripe)".
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:753
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:773
 #, php-format
 msgid "Payment method updated to %s."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:927
+#: includes/payment-methods/class-wc-stripe-express-checkout-element.php:949
 msgid "OR"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1302
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1320
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1401
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1419
 msgid "Unable to find shipping method for address."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1308
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1407
 msgid "Unable to provide shipping options for Payment Requests."
 msgstr ""
 
 #. translators: 1) country.
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1583
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1682
 #, php-format
 msgid "The Express Checkout button is not supported in %1$s because some required fields couldn't be verified. Please proceed to the checkout page and try again."
 msgstr ""
 
 #. translators: The text encapsulated in `**` can be replaced with "Apple Pay" or "Google Pay". Please translate this text, but don't remove the `**`.
-#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:1910
+#: includes/payment-methods/class-wc-stripe-express-checkout-helper.php:2009
 msgid "To complete your transaction with **the selected payment method**, you must log in or create an account with our site."
 msgstr ""
 
 #. translators: link
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:219
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:222
 msgid "Accept debit and credit cards in 135+ currencies, methods such as SEPA, and one-touch checkout with Apple Pay."
 msgstr ""
 
 #. translators: $1. Count of enabled payment methods.
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:282
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:285
 #, php-format
 msgid "%d payment method"
 msgid_plural "%d payment methods"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:376
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:379
 msgid "Copy to clipboard"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:608
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:615
 msgid "There was a problem processing the payment. Please check your email inbox and refresh the page to try again."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1316
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1329
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-acss.php:116
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-blik.php:127
-#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:893
+#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:900
 msgid "An error was encountered when preparing the payment form. Please try again later."
 msgstr ""
 
 #. translators: %1$s Converted amount and currency. %2$s Store currency. %3$s Exchange rate and currency.
 #. translators: %1$s Converted amount and currency. %2$s Order currency. %3$s Exchange rate and currency.
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1466
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1514
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1581
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1479
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1527
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1594
 #, php-format
 msgid "Currency Conversion: You chose to pay %1$s for this order at an exchange rate of 1 %2$s = %3$s."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1472
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1520
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1587
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1485
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1533
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1600
 msgid "This includes a 3.8% conversion fee above the European Central Bank (ECB) interbank rate."
 msgstr ""
 
 #. translators: %1$s Converted amount and currency. %2$s Order currency. %3$s Exchange rate and currency. %4$s Original store amount.
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1504
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1572
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1517
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1585
 #, php-format
 msgid "Adaptive Pricing Applied: The customer opted to pay %1$s (1 %2$s = %3$s). Your settlement remains unchanged at the original store price of %4$s."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1673
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2019
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1686
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2429
 msgid "Your payment is already being processed. Please wait."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1688
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1701
 msgid "We already received a payment for this cart. Please check your email for the order confirmation."
 msgstr ""
 
 #. translators: %s: order number that was already paid for this cart.
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1816
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1832
 #, php-format
 msgid "Cancelled to avoid a duplicate charge: this cart was already paid by order #%s."
 msgstr ""
 
+#. translators: %s: Stripe Checkout Session ID.
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1894
+#, php-format
+msgid "Stripe: a new payment attempt was blocked because the payment for Checkout Session %s is still processing or already paid. The customer was not charged again."
+msgstr ""
+
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:1961
+msgid "A payment for this order is already being processed, so we did not charge you again. You will get a confirmation email once it completes. If you do not, please contact the store."
+msgstr ""
+
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2480
+msgid "This saved payment method is already being used. Please try again."
+msgstr ""
+
 #. translators: localized exception message
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2262
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2708
 #, php-format
 msgid "There was an error processing the payment: %s"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2270
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2716
 msgid "We're not able to process this payment. This may be an error on our side. Please contact us if you need any help placing your order."
 msgstr ""
 
 #. translators: localized exception message
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2286
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2732
 #, php-format
 msgid "Payment failed: %s"
 msgstr ""
 
 #. translators: %s is the order ID
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2321
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2767
 #, php-format
 msgid "We're not able to process this payment. The saved payment method for order %s could not be found."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2494
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2940
 msgid "Payment method successfully added."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2504
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2950
 msgid "Unable to create token for the payment method."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2530
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2976
 msgid "Unable to add this payment method. Please try again or use an alternative method."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2533
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2979
 msgid "Failed to add payment method."
 msgstr ""
 
 #. translators: localized exception message
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:2685
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3121
 #, php-format
 msgid "UPE payment failed: %s"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3449
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3889
 msgid "Select payments available to customers at checkout. We'll only show your customers the most relevant payment methods based on their currency and location."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3453
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3893
 msgid "Method"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3464
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3904
 msgid "enabled"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3464
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3904
 msgid "disabled"
 msgstr ""
 
 #. translators: $1%s payment method ID, $2%s "enabled" or "disabled"
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3470
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3910
 #, php-format
 msgid "The &quot;%1$s&quot; payment method is currently %2$s"
 msgstr ""
 
 #. translators: $1%s payment method label
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3476
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3916
 #, php-format
 msgid "%1$s is not available to your customers when manual capture is enabled."
 msgstr ""
 
 #: build/upe-settings.js:1
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3498
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3938
 #: client/settings/general-settings-section/section-footer.js:14
 msgid "Get more payment methods"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3499
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3939
 msgid "You must save your changes."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3597
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3603
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3610
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3620
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4037
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4043
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4050
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4060
 msgid "We're not able to add this payment method. Please try again later."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3834
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4274
 msgid "This saved payment method is no longer valid. It might be expired, removed, or broken. Please choose a different payment method."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3926
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3956
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4366
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4396
 msgid "The selected payment method isn't valid."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:3947
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4387
 msgid "Your payment details were not submitted. Please review the checkout form and try again."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4474
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4917
 msgid "The selected payment method type is invalid."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4500
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:4943
 msgid "This payment method type is not available in the selected country."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5083
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5539
 msgid "This represents the fee Stripe collects for the transaction."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5084
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5540
 msgid "Stripe Fee:"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5130
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5586
 msgid "The amount the customer paid in their local currency after Adaptive Pricing conversion. Your settlement is unaffected."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5131
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5587
 msgid "Paid by customer:"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5184
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5640
 msgid "This represents the net total that will be credited to your Stripe bank account. This may be in the currency that is set in your Stripe account."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5185
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5641
 msgid "Stripe Payout:"
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5410
+#: includes/payment-methods/class-wc-stripe-upe-payment-gateway.php:5866
 msgid "Stripe SCA authentication failed."
 msgstr ""
 
@@ -3952,7 +4078,7 @@ msgstr ""
 
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-bacs-debit.php:43
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-bacs-debit.php:47
-#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:657
+#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:658
 msgid "Bacs Direct Debit"
 msgstr ""
 
@@ -4051,7 +4177,7 @@ msgstr ""
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-cash-app-pay.php:44
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-cash-app-pay.php:49
 #: includes/payment-tokens/class-wc-stripe-cash-app-payment-token.php:43
-#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:660
+#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:661
 #: client/payment-methods-map.js:260
 msgid "Cash App Pay"
 msgstr ""
@@ -4137,7 +4263,7 @@ msgstr ""
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-klarna.php:97
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-klarna.php:115
 #: includes/payment-tokens/class-wc-stripe-klarna-payment-token.php:40
-#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:691
+#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:692
 #: client/payment-methods-map.js:50
 msgid "Klarna"
 msgstr ""
@@ -4149,7 +4275,7 @@ msgstr ""
 #: build/link-settings.js:1
 #: includes/payment-methods/class-wc-stripe-upe-payment-method-klarna.php:116
 #: client/payment-methods-map.js:51
-msgid "Allow customers to pay over time with Klarna."
+msgid "Offer flexible ways to pay with Klarna: in full, later, or over time."
 msgstr ""
 
 #. translators: %s: "Link" - a product name that should not be translated.
@@ -4325,28 +4451,28 @@ msgstr ""
 msgid "WeChat Pay is a popular mobile payment and digital wallet service by WeChat in China."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:599
+#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:606
 msgid "We're not able to save this payment method. Please try again."
 msgstr ""
 
-#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:688
+#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:695
 msgid "Pending activation"
 msgstr ""
 
 #. translators: %1: Payment method name
-#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:691
+#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:698
 #, php-format
 msgid "%1$s won't be visible to your customers until you provide the required information. Follow the instructions Stripe has sent to your e-mail address."
 msgstr ""
 
 #. translators: %s: List of comma-separated currencies.
-#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:700
+#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:707
 #, php-format
 msgid "In order to be used at checkout, the payment method requires the store currency to be set to one of: %s"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:701
+#: includes/payment-methods/class-wc-stripe-upe-payment-method.php:708
 #: client/components/payment-method-missing-currency-pill/index.js:13
 msgid "Requires currency"
 msgstr ""
@@ -4367,7 +4493,7 @@ msgstr ""
 
 #. translators: customer email
 #: includes/payment-tokens/class-wc-stripe-amazon-pay-payment-token.php:42
-#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:686
+#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:687
 #, php-format
 msgid "Amazon Pay (%s)"
 msgstr ""
@@ -4384,7 +4510,7 @@ msgstr ""
 msgid "%1$s (%2$s) ending in %3$s (expires %4$s/%5$s)"
 msgstr ""
 
-#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:653
+#: includes/payment-tokens/class-wc-stripe-payment-tokens.php:654
 msgid "SEPA IBAN"
 msgstr ""
 
@@ -4478,13 +4604,13 @@ msgid "The refund for order %1$s has failed. Reason: %2$s."
 msgstr ""
 
 #. translators: 1$-2$: opening and closing <strong> tags, 3$-4$: link tags, takes to woocommerce plugin on wp.org, 5$-6$: opening and closing link tags, leads to plugins.php in admin
-#: woocommerce-gateway-stripe.php:57
+#: woocommerce-gateway-stripe.php:56
 #, php-format
 msgid "%1$sWooCommerce Stripe Gateway is inactive.%2$s The %3$sWooCommerce plugin%4$s must be active for the Stripe Gateway to work. Please %5$sinstall & activate WooCommerce &raquo;%6$s"
 msgstr ""
 
 #. translators: $1. Minimum WooCommerce version. $2. Current WooCommerce version.
-#: woocommerce-gateway-stripe.php:78
+#: woocommerce-gateway-stripe.php:77
 #, php-format
 msgid "Stripe requires WooCommerce %1$s or greater to be installed and active. WooCommerce %2$s is no longer supported."
 msgstr ""
@@ -4492,22 +4618,29 @@ msgstr ""
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
 #: build/upe-classic.js:1
-#: client/api/index.js:57
+#: client/api/index.js:62
 msgid "A timeout occurred while connecting to the server. Please try again."
 msgstr ""
 
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
 #: build/upe-classic.js:1
-#: client/api/index.js:62
+#: client/api/index.js:67
 msgid "The connection to the server was aborted. Please try again."
 msgstr ""
 
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
 #: build/upe-classic.js:1
-#: client/api/index.js:68
+#: client/api/index.js:73
 msgid "An error occurred while connecting to the server. Please try again."
+msgstr ""
+
+#: build/express-checkout.js:1
+#: build/upe-blocks.js:1
+#: build/upe-classic.js:1
+#: client/api/index.js:769
+msgid "The response is not a valid JSON response."
 msgstr ""
 
 #: build/upe-blocks.js:1
@@ -4517,30 +4650,30 @@ msgid "Loading payment method…"
 msgstr ""
 
 #: build/upe-blocks.js:1
-#: client/blocks/checkout-sessions/hooks.js:55
+#: client/blocks/checkout-sessions/hooks.js:56
 msgid "There was an error loading the payment information. Please refresh the page and try again."
 msgstr ""
 
 #: build/upe-blocks.js:1
-#: client/blocks/checkout-sessions/hooks.js:65
+#: client/blocks/checkout-sessions/hooks.js:66
 msgid "We could not initialize the payment session. Please refresh the page and try again."
 msgstr ""
 
 #: build/upe-blocks.js:1
-#: client/blocks/checkout-sessions/hooks.js:104
+#: client/blocks/checkout-sessions/hooks.js:105
 #: client/blocks/upe/upe-deferred-intent-creation/payment-processor.js:168
 msgid "Your payment information is incomplete."
 msgstr ""
 
 #: build/upe-blocks.js:1
-#: client/blocks/checkout-sessions/hooks.js:169
+#: client/blocks/checkout-sessions/hooks.js:170
 msgid "Checkout is not ready for confirmation."
 msgstr ""
 
 #: build/upe-blocks.js:1
 #: build/express-checkout.js:1
-#: client/blocks/express-checkout/hooks.js:144
-#: client/entrypoints/express-checkout/index.js:446
+#: client/blocks/express-checkout/hooks.js:145
+#: client/entrypoints/express-checkout/index.js:736
 msgid "Final taxes charged can differ based on your actual billing address when using Express Checkout buttons (Link, Google Pay or Apple Pay)."
 msgstr ""
 
@@ -4561,7 +4694,7 @@ msgstr ""
 #: build/upe-classic.js:1
 #. translators: %s is the payment method title.
 #: client/blocks/upe/upe-deferred-intent-creation/payment-elements.js:81
-#: client/classic/upe/payment-processing.js:402
+#: client/classic/upe/payment-processing.js:441
 #, js-format
 msgid "Failed to load %s payment method. Please refresh the page and try again."
 msgstr ""
@@ -4569,14 +4702,14 @@ msgstr ""
 #: build/upe-blocks.js:1
 #: build/upe-classic.js:1
 #: client/blocks/upe/upe-deferred-intent-creation/payment-processor.js:143
-#: client/classic/upe/payment-processing.js:1238
+#: client/classic/upe/payment-processing.js:1310
 msgid "Invalid or missing payment details. Please ensure the provided payment method is correctly entered."
 msgstr ""
 
 #: build/upe-blocks.js:1
 #: build/upe-settings.js:1
 #: client/blocks/upe/upe-element.js:142
-#: client/settings/payment-settings/account-details-section.js:159
+#: client/settings/payment-settings/account-details-section.js:191
 msgid "Test Mode"
 msgstr ""
 
@@ -4586,41 +4719,35 @@ msgid "Woo logo"
 msgstr ""
 
 #: build/upe-classic.js:1
-#: client/classic/upe/deferred-intent.js:159
+#: client/classic/upe/deferred-intent.js:158
 msgid "Please fill in all required fields."
 msgstr ""
 
 #: build/upe-classic.js:1
-#: client/classic/upe/payment-processing.js:484
+#: client/classic/upe/payment-processing.js:526
 msgid "Failed to load payment method due to missing client secret or session id."
 msgstr ""
 
 #: build/upe-classic.js:1
-#: client/classic/upe/payment-processing.js:988
+#: client/classic/upe/payment-processing.js:1060
 msgid "Failed to load payment method. Please refresh the page and try again."
 msgstr ""
 
 #: build/upe-classic.js:1
-#: client/classic/upe/payment-processing.js:1178
+#: client/classic/upe/payment-processing.js:1250
 msgid "Payment failed. Please try again."
 msgstr ""
 
 #: build/upe-classic.js:1
-#: client/classic/upe/payment-processing.js:1261
-#: client/classic/upe/payment-processing.js:1276
-#: client/classic/upe/payment-processing.js:1342
+#: client/classic/upe/payment-processing.js:1333
+#: client/classic/upe/payment-processing.js:1348
+#: client/classic/upe/payment-processing.js:1433
 msgid "Payment could not be completed. Please try again."
 msgstr ""
 
 #: build/upe-classic.js:1
-#: client/classic/upe/payment-processing.js:1308
+#: client/classic/upe/payment-processing.js:1380
 msgid "An error occurred while processing your checkout. Please try again."
-msgstr ""
-
-#: build/upe-classic.js:1
-#: client/classic/upe/payment-processing.js:1568
-#: client/classic/upe/payment-processing.js:1636
-msgid "There was a problem processing the payment. Please refresh the page to try again."
 msgstr ""
 
 #: build/amazon-pay-settings.js:1
@@ -4742,7 +4869,7 @@ msgstr ""
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
 #: build/link-settings.js:1
-#: client/data/account-keys/actions.js:70
+#: client/data/account-keys/actions.js:72
 msgid "Account disconnected."
 msgstr ""
 
@@ -4751,7 +4878,7 @@ msgstr ""
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
 #: build/link-settings.js:1
-#: client/data/account-keys/actions.js:71
+#: client/data/account-keys/actions.js:73
 msgid "Account connected."
 msgstr ""
 
@@ -4760,7 +4887,7 @@ msgstr ""
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
 #: build/link-settings.js:1
-#: client/data/account-keys/actions.js:77
+#: client/data/account-keys/actions.js:79
 msgid "Error disconnecting account."
 msgstr ""
 
@@ -4769,7 +4896,7 @@ msgstr ""
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
 #: build/link-settings.js:1
-#: client/data/account-keys/actions.js:81
+#: client/data/account-keys/actions.js:83
 msgid "Error connecting account."
 msgstr ""
 
@@ -4921,22 +5048,22 @@ msgid "Preview"
 msgstr ""
 
 #: build/command-palette.js:1
-#: client/entrypoints/command-palette/index.js:18
+#: client/entrypoints/command-palette/index.js:19
 msgid "Stripe: Settings"
 msgstr ""
 
 #: build/command-palette.js:1
-#: client/entrypoints/command-palette/index.js:23
+#: client/entrypoints/command-palette/index.js:24
 msgid "Stripe: Payment methods"
 msgstr ""
 
 #: build/command-palette.js:1
-#: client/entrypoints/command-palette/index.js:28
+#: client/entrypoints/command-palette/index.js:29
 msgid "Stripe: Express Checkout"
 msgstr ""
 
 #: build/command-palette.js:1
-#: client/entrypoints/command-palette/index.js:33
+#: client/entrypoints/command-palette/index.js:34
 msgid "Stripe: Amazon Pay"
 msgstr ""
 
@@ -5005,22 +5132,39 @@ msgid "Theme"
 msgstr ""
 
 #: build/express-checkout.js:1
-#: client/entrypoints/express-checkout/index.js:80
+#: client/entrypoints/express-checkout/index.js:85
 msgid "There was an error getting the product information."
 msgstr ""
 
 #: build/express-checkout.js:1
-#: client/entrypoints/express-checkout/index.js:285
+#: client/entrypoints/express-checkout/index.js:221
+msgid "Express checkout is unavailable because your order could not be updated. "
+msgstr ""
+
+#: build/express-checkout.js:1
+#: build/upe-settings.js:1
+#: client/entrypoints/express-checkout/index.js:227
+#: client/settings/agentic-commerce/index.js:197
+msgid "Retry"
+msgstr ""
+
+#: build/express-checkout.js:1
+#: client/entrypoints/express-checkout/index.js:544
 msgid "Please select your product options before proceeding."
 msgstr ""
 
 #: build/express-checkout.js:1
-#: client/entrypoints/express-checkout/index.js:299
+#: client/entrypoints/express-checkout/index.js:558
 msgid "Sorry, this product is unavailable. Please choose a different combination."
 msgstr ""
 
 #: build/express-checkout.js:1
-#: client/entrypoints/express-checkout/index.js:504
+#: client/entrypoints/express-checkout/index.js:793
+msgid "Your cart has been updated. Please try again."
+msgstr ""
+
+#: build/express-checkout.js:1
+#: client/entrypoints/express-checkout/index.js:810
 msgid "There was an error adding the product to the cart."
 msgstr ""
 
@@ -5075,14 +5219,24 @@ msgstr ""
 
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
-#: client/express-checkout/transformers/wc-to-stripe.js:138
-msgid "Refund"
+#: build/upe-classic.js:1
+#: client/express-checkout/store-api.js:142
+msgid "Your session could not be verified. Please refresh the page and try again."
 msgstr ""
 
 #: build/express-checkout.js:1
 #: build/upe-blocks.js:1
+#: client/express-checkout/transformers/wc-to-stripe.js:138
+msgid "Refund"
+msgstr ""
+
+#: build/amazon-pay-settings.js:1
+#: build/express-checkout.js:1
+#: build/express-checkout-settings.js:1
+#: build/upe-blocks.js:1
+#: build/link-settings.js:1
 #: build/upe-classic.js:1
-#: client/express-checkout/utils/index.js:53
+#: client/express-checkout/utils/index.js:54
 msgid "There was a problem processing the order."
 msgstr ""
 
@@ -5291,31 +5445,31 @@ msgstr ""
 
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
-#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:56
+#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:57
 msgid "Stripe is now the first option in checkout."
 msgstr ""
 
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
-#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:65
+#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:66
 msgid "Review the payment method order"
 msgstr ""
 
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
-#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:79
+#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:80
 msgid "Error moving Stripe to the top of the payment methods list."
 msgstr ""
 
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
-#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:115
+#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:116
 msgid "Move to top"
 msgstr ""
 
 #: build/payment-gateways.js:1
 #: build/upe-settings.js:1
-#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:132
+#: client/settings/advanced-settings-section/optimized-checkout-first-method-notice.js:133
 msgid "Optimized Checkout works best when Stripe is your first payment method. Move it to the top to start optimizing for conversions."
 msgstr ""
 
@@ -5487,11 +5641,6 @@ msgstr ""
 #: client/settings/agentic-commerce/sync-status.js:448
 #: client/settings/agentic-commerce/sync-status.js:600
 msgid "Loading…"
-msgstr ""
-
-#: build/upe-settings.js:1
-#: client/settings/agentic-commerce/index.js:197
-msgid "Retry"
 msgstr ""
 
 #: build/upe-settings.js:1
@@ -6121,7 +6270,7 @@ msgstr ""
 
 #: build/upe-settings.js:1
 #: client/settings/general-settings-section/section-heading.js:116
-#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:58
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:71
 #: client/settings/payments-and-transactions-section/manual-capture-control.js:100
 msgid "Cancel"
 msgstr ""
@@ -6293,34 +6442,34 @@ msgid "Amazon Pay Input"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/account-details-section.js:62
+#: client/settings/payment-settings/account-details-section.js:69
 msgid "Account details reloaded successfully."
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/account-details-section.js:73
+#: client/settings/payment-settings/account-details-section.js:80
 msgid "Edit details or disconnect account"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/account-details-section.js:79
-#: client/settings/payment-settings/account-details-section.js:190
+#: client/settings/payment-settings/account-details-section.js:97
+#: client/settings/payment-settings/account-details-section.js:222
 msgid "Configure connection"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/account-details-section.js:87
+#: client/settings/payment-settings/account-details-section.js:108
 msgid "Refresh account details"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/account-details-section.js:94
-#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:67
+#: client/settings/payment-settings/account-details-section.js:122
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:80
 msgid "Disconnect"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/account-details-section.js:151
+#: client/settings/payment-settings/account-details-section.js:183
 msgid "Account status"
 msgstr ""
 
@@ -6367,18 +6516,33 @@ msgid "Live Stripe account & webhooks"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:37
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:50
 msgid "Disconnect Stripe account"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:73
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:86
 msgid "Are you sure you want to disconnect your Stripe account from your WooCommerce store?"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:79
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:92
 msgid "All settings will be cleared and your customers will no longer be able to pay using cards and other payment methods offered by Stripe. Due to this change, you might be required to create a new Stripe account should you want to reactivate."
+msgstr ""
+
+#: build/upe-settings.js:1
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:105
+msgid "Also revoke test Connect API keys"
+msgstr ""
+
+#: build/upe-settings.js:1
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:109
+msgid "Also revoke live Connect API keys"
+msgstr ""
+
+#: build/upe-settings.js:1
+#: client/settings/payment-settings/disconnect-stripe-confirmation-modal.js:114
+msgid "Permanently revoke the API keys issued for this Stripe account through Stripe Connect. Any other stores, including staging or test copies of this store, and other tools using keys from your WooCommerce connection to this Stripe account will also stop working, including taking payments, until you re-authorize them."
 msgstr ""
 
 #: build/upe-settings.js:1
@@ -6394,11 +6558,6 @@ msgstr ""
 #: build/upe-settings.js:1
 #: client/settings/payment-settings/index.js:28
 msgid "View Stripe plugin docs"
-msgstr ""
-
-#: build/upe-settings.js:1
-#: client/settings/payment-settings/index.js:36
-msgid "Get support"
 msgstr ""
 
 #: build/upe-settings.js:1
@@ -6443,8 +6602,8 @@ msgstr ""
 
 #: build/upe-settings.js:1
 #: client/settings/payment-settings/promotional-banner/ap-only-banner.js:69
-#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:80
-#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:112
+#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:81
+#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:113
 #: client/settings/payment-settings/promotional-banner/ocs-ap-banner.js:69
 #: client/settings/payment-settings/promotional-banner/ocs-only-banner.js:62
 #: client/settings/payment-settings/promotional-banner/stripe-tax-banner.js:106
@@ -6452,43 +6611,43 @@ msgid "Dismiss"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:44
+#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:45
 msgid "Flexible pay-over-time options can boost revenue by up to 14%*."
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:49
+#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:50
 msgid "Affirm and Klarna payments are auto-enabled with Stripe for eligible merchants."
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:64
+#: client/settings/payment-settings/promotional-banner/bnpl-promotion-banner.js:65
 msgid "Try Buy Now, Pay Later"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:43
+#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:44
 msgid "Optimized Checkout suite enabled"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:52
-#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:25
+#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:53
+#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:26
 msgid "There was an error. Please reload the page and try again."
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:69
+#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:70
 msgid "Increase conversion with Stripe's Optimized Checkout Suite"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:76
+#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:77
 msgid "Optimize your checkout experience for more sales by dynamically displaying the most relevant payment methods you've enabled for each customer. {{docLink}}Learn more{{/docLink}} about Stripe's Optimized Checkout Suite."
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:96
+#: client/settings/payment-settings/promotional-banner/oc-promotion-banner.js:97
 msgid "Try the Optimized Checkout Suite"
 msgstr ""
 
@@ -6528,23 +6687,23 @@ msgid "Optimized Checkout illustration"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:76
+#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:77
 msgid "New"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:79
+#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:80
 msgid "Make your store more secure"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:85
+#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:86
 msgid "Re-connect your Stripe account using the new authentication flow by clicking the \"Re-authenticate\" button and make your store safer."
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:94
-#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:109
+#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:95
+#: client/settings/payment-settings/promotional-banner/re-connect-account-banner.js:110
 msgid "Re-authenticate"
 msgstr ""
 
@@ -6799,17 +6958,17 @@ msgid "Configure webhooks"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/stripe-auth-account/connect-button.js:33
+#: client/settings/stripe-auth-account/connect-button.js:34
 msgid "Create or connect a test account"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/stripe-auth-account/connect-button.js:34
+#: client/settings/stripe-auth-account/connect-button.js:35
 msgid "Create or connect an account"
 msgstr ""
 
 #: build/upe-settings.js:1
-#: client/settings/stripe-auth-account/connect-button.js:101
+#: client/settings/stripe-auth-account/connect-button.js:106
 msgid "Live mode requires a valid SSL certificate. Please enable SSL on your site to connect a live Stripe account."
 msgstr ""
 
@@ -6935,6 +7094,13 @@ msgstr ""
 #: build/upe-classic.js:1
 #: client/stripe-utils/verify-stripe-js-origin.js:73
 msgid "Stripe.js provenance check failed."
+msgstr ""
+
+#: build/upe-blocks.js:1
+#: build/upe-classic.js:1
+#: client/stripe-utils/voucher-wallet-confirmation.js:142
+#: client/stripe-utils/voucher-wallet-confirmation.js:210
+msgid "There was a problem processing the payment. Please refresh the page to try again."
 msgstr ""
 
 
