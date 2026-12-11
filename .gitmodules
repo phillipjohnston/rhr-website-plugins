@@ -13,3 +13,7 @@
 	path = ea-sitemaps
 	url = git@github.com:phillipjohnston/wp-sitemaps.git
 	branch = main
+[submodule "woocommerce-name-your-price"]
+	path = woocommerce-name-your-price
+	url = git@github.com:phillipjohnston/wp-woocommerce-name-your-price.git
+	branch = main
